@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffd2bb8d76b23ae1fbe2dd5f598388f6, type: 3}
+  m_Name: Clownfish
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
+  displayName: Clownfish
+  water: 1
+  rarityWeight: 3
+  strength: 0.8
+  lengthRangeCm: {x: 5, y: 9}
+  tankSpace: 3
+  colour: {r: 1, g: 0.45, b: 0.1, a: 1}

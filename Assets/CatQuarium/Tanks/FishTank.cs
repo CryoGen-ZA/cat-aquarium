@@ -1,0 +1,135 @@
+using System;
+using System.Collections.Generic;
+using CatQuarium.Building;
+using CatQuarium.Fishing;
+using CatQuarium.Interaction;
+using FishNet.Connection;
+using FishNet.Object;
+using FishNet.Object.Synchronizing;
+using UnityEngine;
+
+namespace CatQuarium.Tanks
+{
+    /// A placed tank. Shared by all players; the host owns its fish.
+    public class FishTank : NetworkBehaviour, IPickUpRule, IInteractable
+    {
+        [SerializeField] private TankSO tank;
+        [SerializeField] private FishingSO fishing;
+        [SerializeField] private BuildCatalogSO catalog;
+
+        private readonly SyncList<FishRecord> _records = new SyncList<FishRecord>();
+        private readonly List<FishCatch> _contents = new List<FishCatch>();
+
+        private TankInventory _store;
+
+        /// Raised after the fish in the tank change.
+        public event Action Changed;
+        /// Raised when the tank is removed from the game.
+        public event Action Removed;
+
+        public TankSO Tank => tank;
+        public IReadOnlyList<FishCatch> Contents => _contents;
+        public bool CanPickUp => _records.Count == 0;
+
+        private void Awake()
+        {
+            _records.OnChange += OnRecordsChanged;
+        }
+
+        public override void OnStartServer()
+        {
+            _store = new TankInventory(tank);
+            _store.Changed += Mirror;
+        }
+
+        public override void OnStopServer()
+        {
+            _store.Changed -= Mirror;
+        }
+
+        public override void OnStopClient()
+        {
+            Removed?.Invoke();
+        }
+
+        public string GetPrompt(PlayerInteractor who)
+        {
+            return "E: open tank";
+        }
+
+        public void Interact(PlayerInteractor who)
+        {
+            who.GetComponent<TankPanel>().Open(this);
+        }
+
+        public FishRecord GetRecord(int index)
+        {
+            return _records[index];
+        }
+
+        /// Puts back a saved fish, unless the tank rules now refuse it. Host only.
+        [Server]
+        public bool TryRestore(FishCatch fishCatch)
+        {
+            return _store.TryAdd(fishCatch);
+        }
+
+        /// Asks the host to move a fish from the sender's bucket into this tank.
+        [ServerRpc(RequireOwnership = false)]
+        public void RequestDeposit(int bucketIndex, FishRecord expected, NetworkConnection sender = null)
+        {
+            if (!TryGetBucket(sender, out PlayerFishBucket bucket)) return;
+            if (bucketIndex < 0 || bucketIndex >= bucket.Count) return;
+            // Checked before taking the fish, so a refusal leaves it in the bucket.
+            if (!_store.CanAdd(bucket.Get(bucketIndex))) return;
+
+            if (bucket.TryRemove(bucketIndex, expected, out FishCatch fishCatch))
+            {
+                _store.TryAdd(fishCatch);
+            }
+        }
+
+        /// Asks the host to move a fish from this tank into the sender's bucket.
+        [ServerRpc(RequireOwnership = false)]
+        public void RequestWithdraw(int tankIndex, FishRecord expected, NetworkConnection sender = null)
+        {
+            if (!TryGetBucket(sender, out PlayerFishBucket bucket)) return;
+            if (tankIndex < 0 || tankIndex >= _store.Count) return;
+            if (!FishRecord.From(_store.Items[tankIndex], fishing).Matches(expected)) return;
+
+            if (bucket.TryAdd(_store.Items[tankIndex]))
+            {
+                _store.RemoveAt(tankIndex);
+            }
+        }
+
+        private bool TryGetBucket(NetworkConnection sender, out PlayerFishBucket bucket)
+        {
+            bucket = null;
+            NetworkObject player = sender?.FirstObject;
+            if (player == null) return false;
+            if (!catalog.IsWithinReach(player.transform.position, transform.position)) return false;
+
+            return player.TryGetComponent(out bucket);
+        }
+
+        private void Mirror()
+        {
+            FishRecord.Mirror(_store.Items, _records, fishing);
+        }
+
+        private void OnRecordsChanged(SyncListOperation operation, int index, FishRecord previous, FishRecord next,
+            bool asServer)
+        {
+            if (operation != SyncListOperation.Complete) return;
+
+            _contents.Clear();
+            for (int i = 0; i < _records.Count; i++)
+            {
+                _contents.Add(_records[i].ToCatch(fishing));
+            }
+
+            Changed?.Invoke();
+        }
+    }
+}

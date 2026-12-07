@@ -1,0 +1,205 @@
+# Fishing reserve
+
+A nature reserve with an ocean, a river and a lake, a small town next to it, a first-person controller and a fishing
+minigame, playable in co-op over FishNet.
+
+Open `Scenes/FishingReserve.unity`, press Play and click **Host**. You start in town; follow the dirt path west through
+the reserve gate to reach the lake.
+
+## Co-op
+One player hosts. Others type the host's IP address and click **Join** (default port 7770, UDP; over the internet the
+host must forward it). Settings are in `Config/Coop`. Up to 4 players. Closing the game leaves the session, and if the
+host leaves everyone is returned to the menu.
+
+| Thing | Decided by |
+| --- | --- |
+| Movement and look | Each player's machine (`NetworkTransform`) |
+| Casting, bobber, bites, reeling, catches | Host (`FishingController` runs `FishingSession`) |
+| Fish buckets | Host (`FishBucketStore`); only the owner receives their contents |
+
+Everything stays in one scene, so players can be anywhere in it at once. The player is `Generated/Player.prefab`;
+`LocalPlayerSetup` turns on input, camera and HUD only for your own cat.
+
+To test two players on one computer, use **Window > Multiplayer > Multiplayer Play Mode**: host in the main Editor and
+join with `localhost` from a virtual player.
+
+## Controls
+| Action | Keyboard and mouse | Gamepad |
+| --- | --- | --- |
+| Move / look | WASD / mouse | Left / right stick |
+| Sprint / jump | Shift / Space | Left stick press / A |
+| Cast, strike, reel | Left click | X |
+| Open / close the bucket | Tab | Select |
+| Use the computer, open a tank, pick up a rod, pick up or put down a crate | E | Y |
+| Choose a hotbar slot | 1-9, mouse wheel | D-pad left, right |
+| Drop the selected item | G | D-pad down |
+| Carrying a crate: stock the aimed shelf spot / take back (hold) | Left / right click | Right / left trigger |
+| Build menu (inside the Fish Shop) | B | Left shoulder |
+| Rotate | R | Right shoulder |
+| Place / cancel placing | Left / right click | Right / left trigger |
+| Pick up a placed item | X | Right stick press |
+| Get on / off a bicycle | E | North button |
+| Driving a bicycle: pedal and reverse, steer / brake / pedal hard | W, S, A, D / Space / Shift | Left stick / south button / left stick press |
+| Free the cursor | Escape (click to capture again) | |
+
+Hold to charge a cast and release to throw. Click when the bobber dips, then hold to reel. Ease off while the fish
+pulls: full tension snaps the line, and a slack line lets the fish go.
+
+## Bucket
+Each player has their own bucket (`PlayerFishBucket`). Open it to see each fish and release any of them. A full bucket
+stops you casting. The host keeps it across scene loads and drops it when you disconnect. Opening the bucket does not
+pause a fish on the line.
+
+## Hotbar and equipment
+The first slot is always empty paws. Four fishing rods stand on a rack in the Fish Shop's backroom: press **E** to take
+one, select its slot, and fish. **G** drops the selected item where you look, or at your feet; never into water.
+While carrying a crate or building, the hotbar is locked and the item is put away. A player who disconnects leaves
+their equipment where they stood.
+
+Each rod belongs to one rack position. Look at an empty position and press **E** to call its rod back from wherever it
+lies. A rod in someone's hotbar cannot be recalled.
+
+The slot count (2 to 9) is on `Config/Equipment/EquipmentCatalog`. New equipment needs an `EquipmentSO` in that
+catalog, a world prefab with an `EquipmentPickup`, and an entry in the player's `PlayerHotbar` held visuals.
+
+## Fins
+The shop's money, shared by everyone and shown at the top right. A new game starts with 500 (`Config/Economy`). Nothing
+earns or spends it yet; the host can change it from the developer console with `Add Fins <amount>`.
+
+## Opening the shop
+The sign beside the Fish Shop door opens and closes the shop (look at it and press E). It starts closed, and ending the
+day closes it. Nothing depends on it yet; read `ShopSign.IsOpen`.
+
+## Saving
+Host from one of three slots: **New game**, or **Continue** where it was left. The host's game saves when a day ends,
+when hosting stops and when the game is closed. It keeps what is built, shelf stock, tank fish, crates, the day and time,
+the Fins, whether the shop is open, and each player's bucket (a joined player is recognised by an id kept on their machine). Player positions, rods and
+bicycles start fresh.
+
+Saves are `saves/slot1.json` to `slot3.json` in Unity's `persistentDataPath`, with the previous session's file beside
+each as `.bak`. Assets are recorded by name: renaming or removing one drops its entries from old saves.
+
+## Bicycles
+The stand beside the Fish Shop holds one for each player in the game: one appears as each joins, and an empty one goes
+when someone leaves. Look at the stand and press **E** to recall every bicycle nobody is on.
+
+Look at a bicycle and press **E** to ride it, and **E** again to get off. The
+first cat on drives; a second can ride on the back and look around with the mouse. The camera follows from behind.
+Riding keeps your paws busy.
+
+The driving is Delivery Mayhem's motorbike simulation (a copy, tuned to bicycle speeds): sprung raycast wheels, a front
+wheel that turns less the faster you go, and a visual lean into corners. Pedalling uphill cancels most of the slope's
+pull, and a stopped, braked bicycle stays put on a hill. The driver's machine simulates the bicycle, and
+the host does while nobody drives, holding a parking brake. It cannot be ridden into the Fish Shop (any building with a
+`NoRidingZone`, which the builder gives every building you can enter) or into more than shallow water. Tune it in
+`Config/Bicycle`.
+
+## Fish Shop and tanks
+Walk into the Fish Shop and press **B** for the build menu, which has a tab for each category (gamepad: d-pad left and
+right). Choose an item to place it: **left click** places it and keeps it selected, **right click** stops. **X** picks up
+the item you look at. A see-through copy of the item shows where it will go, green if it fits and red if not. For things
+placed on the floor, an arrow in front points the way they face. Tank shelves go on the floor (0.5 m grid, doorway kept
+clear) and hold four tanks. Tanks go only into shelf slots. Only empty tanks, and shelves with no tanks, can be picked
+up. Product shelves and the cash register (visual only) also go on the floor.
+
+Press **E** at a tank to move fish between it and your bucket. A fish is accepted if it is no longer than the tank's
+limit, there is space for its species, and its water matches: salt and fresh never share a tank.
+
+Everything is shared between players and decided by the host. Tanks last until the host stops; nothing is saved.
+
+Tank sizes and limits are in `Config/Building/`; each species' space and colour are on its fish asset. To add something
+to the build menu, create a `PlaceableSO` or `TankSO`, give it a category and a prefab, and add it to `BuildCatalog`.
+New categories go in `PlaceableCategory`.
+
+## Day and night
+A day runs morning, afternoon, night. Night darkens over its set length, then holds until someone presses **End of
+Day** on the backroom computer, which starts the next morning for everyone. The host runs the clock; nothing is saved.
+
+The bar at the top of the screen shows the day: each part as wide as it is long, a marker for the time now and the day
+number.
+
+Lengths, timed events, lighting and the sunrise, sun and moon icons are in `Config/Day`. To put your own icon on the
+bar, give a timed event an **Icon** (any sprite); it sits under the bar at that time. The scene builder fills only empty
+icon slots with placeholders. A timed event has a name, a part of the day and how far through
+it (0 to 1). Night events not yet reached when the day is ended are skipped.
+
+### Event bus
+`EventBus<T>` (in `Events/`) is a global channel per payload struct. It is local to each machine: the clock publishes
+on all of them, so a reaction only the host may carry out must check for the server.
+
+```csharp
+private void OnEnable() => EventBus<DayEventReached>.Subscribe(OnDayEvent);
+private void OnDisable() => EventBus<DayEventReached>.Unsubscribe(OnDayEvent);
+EventBus<MyEvent>.Publish(new MyEvent());
+```
+
+The clock publishes `DayPhaseChanged` and `DayEventReached`. Someone joining mid-day hears the current part only.
+
+## Developer console
+Press `` ` `` in the Editor or a development build; release builds have none. `Help` lists the commands, Tab completes
+them and Esc closes. While it is open the cat ignores input.
+
+`Time Scale [scale]` (host only) speeds up or slows down the game, from 0 to 20; `Time Scale 1` is normal. It drives
+the day clock for everyone, but other players' movement stays at normal speed. It resets when the host stops.
+
+Adding commands is described in `DevConsole/README.md`; this game's own are in `DevCommands/`.
+
+## Stock
+The backroom has a computer: press **E** on it to order a crate. Ordering is free, and the crate appears at once on one
+of eight delivery spots. With all of them taken, nothing can be ordered until one is cleared.
+
+Press **E** to pick a crate up, then aim at a product shelf spot and hold **left click** to unload (**right click** takes
+items back). A spot holds one product. **E** puts the crate down on a floor or the desk; an empty crate disappears.
+
+Fixed shelving in the backroom holds 18 crates. Aim at a free spot and press **E**; the crate squares itself on it. It
+takes nothing but crates (dropped equipment lands at your feet) and cannot be moved. Its colliders carry
+`ReservedSpot`.
+While carrying you cannot fish or build. A player who disconnects drops their crate where they stood.
+
+Products, with their counts per crate and per spot, are in `Config/Products/`. To add one, create a `ProductSO` and add
+it to `ProductCatalog`; give it a `visual` prefab (about 0.2 m wide, pivot at its base).
+
+Bindings come from `Assets/InputSystem_Actions.inputactions` (the `Player` map).
+
+## Tuning
+Assets in `Config/`: `ReserveTerrain` (layout and water levels), `Town` (buildings, path, gate and player start),
+`PlayerMovement`, `Fishing` (cast, bite and reel
+values, bucket size, aquarium size limit and the fish list) and one asset per species in `Config/Fish/`.
+
+To add a fish, use **Create > Cat-Quarium > Fish**, give it one water type, and add it to the list in `Fishing`.
+Species that can grow past the aquarium limit never bite.
+
+## Rebuilding the scene
+Menu **Cat-Quarium > Build Fishing Reserve**. Do this after changing `ReserveTerrain` or `Town`. It overwrites the scene and
+everything in `Generated/`, so hand edits to those are lost. Config assets are kept.
+
+## Code
+| Folder | Contents |
+| --- | --- |
+| `DevConsole/` | The developer console, with no game code, and its tests |
+| `DevCommands/` | This game's console commands and input blocking |
+| `Day/` | The shared clock, its events, lighting, HUD timeline and End of Day button |
+| `Events/` | `EventBus<T>` |
+| `Economy/` | The business's Fins and their counter |
+| `Shop/` | The open/closed sign |
+| `World/` | Terrain and town settings, height function, `WaterBody`, water depth probe |
+| `Player/` | `FirstPersonController` |
+| `Building/` | Build mode, the shop floor grid and tank shelves |
+| `Tanks/` | Tank rules, networked tanks, their screen and fish visuals |
+| `Equipment/` | Hotbar, equipment pick-ups and the rod rack |
+| `Stock/` | Products, crates, carrying, product shelves and ordering |
+| `Interaction/` | The interact button and the screens it opens |
+| `UI/` | All screen and world UI (UI Toolkit): layouts, styles, theme and the shared scrolling list |
+| `Net/` | Co-op settings and the host/join menu |
+| `Vehicles/` | Bicycles: motor, wheels, lean, chase camera, the networked bike, the stand, the rider and no-riding zones |
+| `Items/` | `Inventory<T>`, a generic size-limited list |
+| `Fishing/` | `FishingSession` (rules), `FishingController` (input and scene), HUD, fish inventory and its screen |
+| `Editor/` | Scene, town, player, HUD, building, stock, equipment and co-op builders |
+| `Tests/EditMode/` | Height function, inventory, bucket store, fishing, tank, stock, hotbar, grid, resting place, event bus, day, bicycle, save, money and opening rules |
+
+Layouts are the `.uxml` files in `UI/`; change colours and sizes in `Game.uss` (screens) and `WorldText.uss` (signs and
+crate labels). Scripts find elements by name, so keep the names when editing a layout. The developer console keeps its
+own styles in `DevConsole/`.
+
+## Tests
+Test Runner window (EditMode), or with the Editor open: `unity command test run --mode editor`.

@@ -1,0 +1,8 @@
+{
+    "name": "CatQuarium.DevConsole",
+    "rootNamespace": "CatQuarium.DevConsole",
+    "references": [
+        "Unity.InputSystem"
+    ],
+    "autoReferenced": true
+}

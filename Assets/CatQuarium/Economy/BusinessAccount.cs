@@ -1,0 +1,45 @@
+using System;
+using FishNet.Object;
+using FishNet.Object.Synchronizing;
+using UnityEngine;
+
+namespace CatQuarium.Economy
+{
+    /// The money the shop has, shared by everyone. The host owns it.
+    public class BusinessAccount : NetworkBehaviour
+    {
+        [SerializeField] private EconomySO config;
+
+        private readonly SyncVar<int> _balance = new SyncVar<int>();
+
+        public EconomySO Config => config;
+
+        /// Fins held. Meaningful once spawned.
+        public int Balance => _balance.Value;
+
+        public override void OnStartServer()
+        {
+            _balance.Value = config.StartingFins;
+        }
+
+        /// Adds Fins, or takes them with a negative amount. Host only.
+        [Server]
+        public void Add(int amount)
+        {
+            _balance.Value = After(_balance.Value, amount);
+        }
+
+        /// Sets the balance to a saved one. Host only.
+        [Server]
+        public void Restore(int balance)
+        {
+            _balance.Value = After(0, balance);
+        }
+
+        /// A balance after a change: never below nothing, and never wrapping round at the top.
+        public static int After(int balance, int change)
+        {
+            return (int)Math.Clamp((long)balance + change, 0L, int.MaxValue);
+        }
+    }
+}

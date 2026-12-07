@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ad70174b079c2f4ebc7931d3dd1af6f, type: 3}
+  m_Name: DefaultPrefabObjects
+  m_EditorClassIdentifier: FishNet.Runtime::FishNet.Managing.Object.DefaultPrefabObjects
+  _prefabs:
+  - {fileID: 6483511222803585321, guid: b23bafde7db95d80a9b56ce112b6dd97, type: 3}
+  - {fileID: 8090872262496356894, guid: 288da63b35a342409ba4fa287d50b984, type: 3}
+  - {fileID: 3678768241153104962, guid: 09c34f53c21f3b9f2adcd862052293c4, type: 3}
+  - {fileID: 4415988652489454547, guid: a347f1488158e6e118e9acfee11cae0f, type: 3}
+  - {fileID: 4980286192164351623, guid: bad5879d7090e0d439e82243d09ffe5e, type: 3}
+  - {fileID: 2452220513278453008, guid: 1969b210d1533dc3c896740448ec017b, type: 3}
+  - {fileID: 6972904387245011426, guid: fff76aa0512684d699faf4457bf2a550, type: 3}
+  - {fileID: 3130274367396038038, guid: 4fa72bc007ec0ee6a853fa387b68818c, type: 3}
+  - {fileID: 3823464744990271151, guid: d065a01024b62f929bfb762db52d8a30, type: 3}
+  - {fileID: 7832496843019699488, guid: 2712ed494a1b61bc99e7450200a0f5e1, type: 3}

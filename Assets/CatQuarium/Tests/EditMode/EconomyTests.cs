@@ -1,0 +1,25 @@
+using CatQuarium.Economy;
+using CatQuarium.Save;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace CatQuarium.Tests.EditMode
+{
+    public class EconomyTests
+    {
+        [TestCase(500, 25, 525)]
+        [TestCase(500, -600, 0)]
+        [TestCase(int.MaxValue, 5, int.MaxValue)]
+        public void TheBalanceStaysWithinBounds(int balance, int change, int expected)
+        {
+            Assert.That(BusinessAccount.After(balance, change), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void ASaveFromBeforeMoneyIsToldApartFromAnEmptyAccount()
+        {
+            Assert.That(JsonUtility.FromJson<SaveData>("{\"version\": 1}").fins, Is.EqualTo(-1));
+            Assert.That(JsonUtility.FromJson<SaveData>("{\"version\": 1, \"fins\": 0}").fins, Is.Zero);
+        }
+    }
+}

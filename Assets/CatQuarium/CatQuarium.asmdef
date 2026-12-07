@@ -1,0 +1,6 @@
+{
+    "name": "CatQuarium",
+    "rootNamespace": "CatQuarium",
+    "references": [ "CatQuarium.DevConsole", "FishNet.Runtime", "Unity.InputSystem" ],
+    "autoReferenced": true
+}

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 553cde01ab7dc11f2af44abd21a53f8d, type: 3}
+  m_Name: MediumTank
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Tanks.TankSO
+  displayName: Medium tank
+  category: 1
+  size: {x: 0.8, y: 0.45, z: 0.45}
+  prefab: {fileID: 8090872262496356894, guid: 288da63b35a342409ba4fa287d50b984, type: 3}
+  maxFishLengthCm: 9
+  space: 14

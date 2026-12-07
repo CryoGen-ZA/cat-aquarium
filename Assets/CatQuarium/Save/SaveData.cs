@@ -1,0 +1,83 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CatQuarium.Save
+{
+    // Plain data for JsonUtility, which writes public fields. Assets are referred to by name, so reordering a catalog
+    // does not scramble a save.
+
+    /// Everything one save holds.
+    [Serializable]
+    public class SaveData
+    {
+        /// Raise when a change would stop older saves loading correctly.
+        public const int CurrentVersion = 1;
+
+        public int version;
+        public string savedAtUtc;
+        public int day = 1;
+        public float elapsed;
+        /// The business's money, or -1 in a save from before there was any.
+        public int fins = -1;
+        public bool shopOpen;
+        public List<SavedPlaceable> placed = new List<SavedPlaceable>();
+        public List<SavedCrate> crates = new List<SavedCrate>();
+        public List<SavedBucket> buckets = new List<SavedBucket>();
+    }
+
+    /// Something standing on the shop floor, with what it holds.
+    [Serializable]
+    public class SavedPlaceable
+    {
+        public string item;
+        public Vector3 position;
+        public float yaw;
+        public List<SavedSpot> stock = new List<SavedSpot>();
+        public List<SavedTank> tanks = new List<SavedTank>();
+    }
+
+    /// Products in one spot of a product shelf.
+    [Serializable]
+    public class SavedSpot
+    {
+        public int spot;
+        public string product;
+        public int count;
+    }
+
+    /// A tank in one slot of a tank shelf.
+    [Serializable]
+    public class SavedTank
+    {
+        public int slot;
+        public string item;
+        public List<SavedFish> fish = new List<SavedFish>();
+    }
+
+    [Serializable]
+    public class SavedFish
+    {
+        public string species;
+        public float lengthCm;
+    }
+
+    [Serializable]
+    public class SavedCrate
+    {
+        public string product;
+        public int count;
+        public Vector3 position;
+        public float yaw;
+        /// Being carried, so its position is not somewhere it can rest.
+        public bool held;
+    }
+
+    /// One player's caught fish.
+    [Serializable]
+    public class SavedBucket
+    {
+        public string player;
+        public List<SavedFish> fish = new List<SavedFish>();
+    }
+}

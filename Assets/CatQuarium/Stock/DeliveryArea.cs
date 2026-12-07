@@ -1,0 +1,40 @@
+using System;
+using CatQuarium.Building;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
+
+namespace CatQuarium.Stock
+{
+    /// The backroom spots where ordered crates appear.
+    public partial class DeliveryArea : MonoBehaviour
+    {
+        [SerializeField] private Transform[] spots;
+
+        /// Raised when a crate appears, moves or goes, which may free or fill a spot.
+        [AutoStaticsCleanup]
+        public static event Action Changed;
+
+        /// Finds an unobstructed spot for a crate.
+        public bool TryFindFreeSpot(Vector3 crateSize, out Transform free)
+        {
+            // Crates moved this frame are not in the physics scene until it is synced.
+            Physics.SyncTransforms();
+            foreach (Transform spot in spots)
+            {
+                if (ClearSpace.IsClear(crateSize, spot.position, spot.rotation))
+                {
+                    free = spot;
+                    return true;
+                }
+            }
+
+            free = null;
+            return false;
+        }
+
+        internal static void NotifyChanged()
+        {
+            Changed?.Invoke();
+        }
+    }
+}

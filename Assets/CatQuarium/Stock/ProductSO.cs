@@ -1,0 +1,33 @@
+using UnityEngine;
+
+namespace CatQuarium.Stock
+{
+    /// Something the shop sells from its shelves.
+    [CreateAssetMenu(menuName = "Cat-Quarium/Product", fileName = "Product")]
+    public class ProductSO : ScriptableObject
+    {
+        /// The most items one shelf spot has room to show.
+        public const int MaxPerSpot = 8;
+
+        [SerializeField] private string displayName;
+        [SerializeField] private int perCrate = 8;
+        [SerializeField] private int perSpot = 4;
+        [SerializeField] private Color colour = Color.white;
+        [Tooltip("One item, standing on its pivot, at most 0.2 m wide and deep. Filled in if empty.")]
+        [SerializeField] private GameObject visual;
+
+        public string DisplayName => displayName;
+        public int PerCrate => perCrate;
+        public int PerSpot => perSpot;
+        public Color Colour => colour;
+        public GameObject Visual => visual;
+
+        private void OnValidate()
+        {
+            if (string.IsNullOrWhiteSpace(displayName) || perCrate <= 0 || perSpot <= 0 || perSpot > MaxPerSpot)
+            {
+                Debug.LogError($"{name}: needs a name, a positive crate size and 1 to {MaxPerSpot} per spot.", this);
+            }
+        }
+    }
+}

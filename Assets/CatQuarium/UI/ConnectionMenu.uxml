@@ -1,0 +1,33 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Game.uss" />
+    <ui:VisualElement class="screen" picking-mode="Ignore">
+        <ui:VisualElement name="connectionPanel" class="overlay">
+            <ui:VisualElement class="panel connection">
+                <ui:Label text="Cat-Quarium" class="connection__title" />
+                <ui:VisualElement name="saveSlots" class="connection__slots">
+                    <ui:VisualElement class="row">
+                        <ui:Label name="slot1Label" class="row__label" />
+                        <ui:Button name="slot1Continue" text="Continue" class="button row__button" />
+                        <ui:Button name="slot1New" text="New game" class="button row__button" />
+                        <ui:Button name="slot1Delete" text="Delete" class="button row__button" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="row">
+                        <ui:Label name="slot2Label" class="row__label" />
+                        <ui:Button name="slot2Continue" text="Continue" class="button row__button" />
+                        <ui:Button name="slot2New" text="New game" class="button row__button" />
+                        <ui:Button name="slot2Delete" text="Delete" class="button row__button" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="row">
+                        <ui:Label name="slot3Label" class="row__label" />
+                        <ui:Button name="slot3Continue" text="Continue" class="button row__button" />
+                        <ui:Button name="slot3New" text="New game" class="button row__button" />
+                        <ui:Button name="slot3Delete" text="Delete" class="button row__button" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:TextField name="address" class="connection__address" />
+                <ui:Button name="joinButton" text="Join" class="button connection__button" />
+                <ui:Label name="status" class="connection__status" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

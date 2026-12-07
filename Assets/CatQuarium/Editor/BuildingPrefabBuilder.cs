@@ -1,0 +1,240 @@
+using System.Collections.Generic;
+using CatQuarium.Building;
+using CatQuarium.Fishing;
+using CatQuarium.Stock;
+using CatQuarium.Tanks;
+using FishNet.Object;
+using UnityEditor;
+using UnityEngine;
+using static CatQuarium.Editor.BuilderUtility;
+
+namespace CatQuarium.Editor
+{
+    /// Creates the build catalog and the networked prefab of everything in it.
+    internal static class BuildingPrefabBuilder
+    {
+        private const string Folder = Root + "/Config/Building";
+        private const string PrefabFolder = Root + "/Generated";
+        private const float BoardThickness = 0.06f;
+        private const float PostThickness = 0.08f;
+        private const float LowerBoardTop = 0.3f;
+        private const float UpperBoardTop = 1f;
+
+        internal static BuildCatalogSO Build(FishingSO fishing, ProductCatalogSO products)
+        {
+            EnsureFolder(Folder);
+            PlaceableSO shelf = LoadOrCreatePlaceable<PlaceableSO>("TankShelf", "Tank shelf",
+                new Vector3(2.6f, 1.6f, 0.7f), PlaceableCategory.Shelves, null);
+            TankSO[] tanks =
+            {
+                LoadOrCreateTank("SmallTank", "Small tank", new Vector3(0.55f, 0.35f, 0.4f), 5f, 6),
+                LoadOrCreateTank("MediumTank", "Medium tank", new Vector3(0.8f, 0.45f, 0.45f), 9f, 14),
+                LoadOrCreateTank("LargeTank", "Large tank", new Vector3(1.1f, 0.55f, 0.55f), 15f, 30)
+            };
+
+            Set(shelf, "prefab", CreateShelfPrefab(shelf));
+
+            PlaceableSO productShelf = LoadOrCreatePlaceable<PlaceableSO>("ProductShelf", "Product shelf",
+                new Vector3(2f, 1.7f, 0.55f), PlaceableCategory.Shelves, null);
+            Set(productShelf, "prefab", CreateProductShelfPrefab(productShelf, products));
+            PlaceableSO register = LoadOrCreatePlaceable<PlaceableSO>("CashRegister", "Cash register",
+                new Vector3(1.8f, 1.3f, 0.7f), PlaceableCategory.Counters, null);
+            Set(register, "prefab", CreateRegisterPrefab(register));
+
+            BuildCatalogSO catalog = LoadOrCreate<BuildCatalogSO>(Folder + "/BuildCatalog.asset");
+            Material water = CreateTransparentMaterial("TankWater", new Color(0.5f, 0.8f, 0.95f, 0.25f), 0.95f);
+            Material gravel = CreateLitMaterial("Gravel", new Color(0.6f, 0.52f, 0.4f));
+            Material rim = CreateLitMaterial("TankRim", new Color(0.1f, 0.1f, 0.12f));
+            Material scales = CreateLitMaterial("TankFish", Color.white);
+            foreach (TankSO tank in tanks)
+            {
+                Set(tank, "prefab", CreateTankPrefab(tank, fishing, catalog, water, gravel, rim, scales));
+            }
+
+            AddMissing(catalog, shelf, tanks[0], tanks[1], tanks[2], productShelf, register);
+            Set(catalog, "fishing", fishing);
+            return catalog;
+        }
+
+        // Appends, so an order or extra items set up by hand survive rebuilding.
+        private static void AddMissing(BuildCatalogSO catalog, params PlaceableSO[] wanted)
+        {
+            List<Object> items = new List<Object>(catalog.Items);
+            foreach (PlaceableSO item in wanted)
+            {
+                if (!items.Contains(item))
+                {
+                    items.Add(item);
+                }
+            }
+
+            SetArray(catalog, "items", items);
+        }
+
+        private static T LoadOrCreatePlaceable<T>(string fileName, string displayName, Vector3 size,
+            PlaceableCategory category, System.Action<SerializedObject> extra) where T : PlaceableSO
+        {
+            string path = $"{Folder}/{fileName}.asset";
+            T existing = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (existing != null) return existing;
+
+            T placeable = ScriptableObject.CreateInstance<T>();
+            SerializedObject serialized = new SerializedObject(placeable);
+            serialized.FindProperty("displayName").stringValue = displayName;
+            serialized.FindProperty("size").vector3Value = size;
+            serialized.FindProperty("category").enumValueIndex = (int)category;
+            extra?.Invoke(serialized);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.CreateAsset(placeable, path);
+            return placeable;
+        }
+
+        private static TankSO LoadOrCreateTank(string fileName, string displayName, Vector3 size, float maxLength,
+            int space)
+        {
+            return LoadOrCreatePlaceable<TankSO>(fileName, displayName, size, PlaceableCategory.Tanks, serialized =>
+            {
+                serialized.FindProperty("maxFishLengthCm").floatValue = maxLength;
+                serialized.FindProperty("space").intValue = space;
+            });
+        }
+
+        private static NetworkObject SavePlaceable(GameObject root, PlaceableSO item)
+        {
+            Set(root.AddComponent<PlacedItem>(), "item", item);
+            return SaveNetworkPrefab(root, $"{PrefabFolder}/{root.name}.prefab");
+        }
+
+        private static NetworkObject CreateShelfPrefab(PlaceableSO shelf)
+        {
+            Material wood = CreateLitMaterial("ShelfWood", new Color(0.55f, 0.38f, 0.22f));
+            GameObject root = new GameObject("TankShelf");
+            root.AddComponent<NetworkObject>();
+            TankShelf tankShelf = root.AddComponent<TankShelf>();
+            // A trigger smaller than every tank, so a placed tank is always hit before its slot.
+            SetArray(tankShelf, "slots", CreateShelving(tankShelf, shelf.Size, wood,
+                new[] { LowerBoardTop, UpperBoardTop }, new Vector3(0.45f, 0.2f, 0.35f)));
+            return SavePlaceable(root, shelf);
+        }
+
+        private static NetworkObject CreateProductShelfPrefab(PlaceableSO shelf, ProductCatalogSO products)
+        {
+            Material metal = CreateLitMaterial("ProductShelf", new Color(0.75f, 0.76f, 0.78f));
+            GameObject root = new GameObject("ProductShelf");
+            root.AddComponent<NetworkObject>();
+            ProductShelf productShelf = root.AddComponent<ProductShelf>();
+            Set(productShelf, "catalog", products);
+            SetArray(productShelf, "spots", CreateShelving(productShelf, shelf.Size, metal,
+                new[] { 0.25f, 0.75f, 1.25f }, new Vector3(0.9f, 0.34f, 0.5f)));
+            return SavePlaceable(root, shelf);
+        }
+
+        // Four posts and a board per level, each board with a left and a right slot.
+        private static List<Object> CreateShelving(NetworkBehaviour shelf, Vector3 size, Material material,
+            float[] boardTops, Vector3 slotSize)
+        {
+            Transform root = shelf.transform;
+            for (int x = -1; x <= 1; x += 2)
+            {
+                for (int z = -1; z <= 1; z += 2)
+                {
+                    CreateSolid("Post", root, material,
+                        new Vector3(x * (size.x - PostThickness) * 0.5f, size.y * 0.5f,
+                            z * (size.z - PostThickness) * 0.5f),
+                        new Vector3(PostThickness, size.y, PostThickness));
+                }
+            }
+
+            List<Object> slots = new List<Object>();
+            foreach (float top in boardTops)
+            {
+                CreateSolid("Board", root, material, new Vector3(0f, top - BoardThickness * 0.5f, 0f),
+                    new Vector3(size.x, BoardThickness, size.z));
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    slots.Add(CreateSlot(shelf, slots.Count, new Vector3(side * size.x * 0.23f, top, 0f), slotSize));
+                }
+            }
+
+            return slots;
+        }
+
+        private static ShelfSlot CreateSlot(NetworkBehaviour shelf, int index, Vector3 position, Vector3 size)
+        {
+            GameObject slotObject = new GameObject($"Slot{index + 1}");
+            slotObject.transform.SetParent(shelf.transform, false);
+            slotObject.transform.localPosition = position;
+            BoxCollider trigger = slotObject.AddComponent<BoxCollider>();
+            trigger.isTrigger = true;
+            trigger.center = new Vector3(0f, size.y * 0.5f, 0f);
+            trigger.size = size;
+
+            ShelfSlot slot = slotObject.AddComponent<ShelfSlot>();
+            Set(slot, "shelf", shelf);
+            Set(slot, "index", index);
+            return slot;
+        }
+
+        private static NetworkObject CreateRegisterPrefab(PlaceableSO register)
+        {
+            Vector3 size = register.Size;
+            Material counter = CreateLitMaterial("Counter", new Color(0.45f, 0.28f, 0.18f));
+            Material top = CreateLitMaterial("CounterTop", new Color(0.85f, 0.82f, 0.75f));
+            Material till = CreateLitMaterial("Till", new Color(0.75f, 0.2f, 0.2f));
+            Material dark = CreateLitMaterial("TillKeys", new Color(0.12f, 0.12f, 0.14f));
+            GameObject root = new GameObject("CashRegister");
+            root.AddComponent<NetworkObject>();
+            root.AddComponent<FreePickUp>();
+            Transform parent = root.transform;
+
+            CreateSolid("Counter", parent, counter, new Vector3(0f, 0.43f, 0f),
+                new Vector3(size.x - 0.1f, 0.86f, size.z - 0.1f));
+            CreateSolid("Top", parent, top, new Vector3(0f, 0.89f, 0f), new Vector3(size.x, 0.06f, size.z));
+            CreateSolid("Register", parent, till, new Vector3(0.4f, 1.02f, 0f), new Vector3(0.45f, 0.2f, 0.4f));
+            CreateBox("Keys", parent, dark, new Vector3(0.4f, 1.13f, -0.06f), new Vector3(0.36f, 0.03f, 0.22f));
+            CreateBox("Display", parent, dark, new Vector3(0.4f, 1.22f, 0.13f), new Vector3(0.3f, 0.14f, 0.05f));
+            return SavePlaceable(root, register);
+        }
+
+        private static NetworkObject CreateTankPrefab(TankSO tank, FishingSO fishing, BuildCatalogSO catalog,
+            Material water, Material gravel, Material rim, Material scales)
+        {
+            Vector3 size = tank.Size;
+            GameObject root = new GameObject(tank.name);
+            root.AddComponent<NetworkObject>();
+            BoxCollider body = root.AddComponent<BoxCollider>();
+            body.center = new Vector3(0f, size.y * 0.5f, 0f);
+            body.size = size;
+
+            CreateBox("Gravel", root.transform, gravel, new Vector3(0f, 0.02f, 0f),
+                new Vector3(size.x - 0.02f, 0.04f, size.z - 0.02f));
+            CreateBox("Water", root.transform, water, new Vector3(0f, size.y * 0.5f, 0f), size * 0.98f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreateBox("Rim", root.transform, rim, new Vector3(0f, size.y, side * size.z * 0.5f),
+                    new Vector3(size.x, 0.025f, 0.025f));
+                CreateBox("Rim", root.transform, rim, new Vector3(side * size.x * 0.5f, size.y, 0f),
+                    new Vector3(0.025f, 0.025f, size.z));
+            }
+
+            Transform template = new GameObject("FishTemplate").transform;
+            template.SetParent(root.transform, false);
+            Transform torso = CreateProp("Body", PrimitiveType.Sphere, template, scales);
+            torso.localScale = new Vector3(1f, 0.45f, 0.3f);
+            CreateBox("Tail", template, scales, new Vector3(-0.55f, 0f, 0f), new Vector3(0.22f, 0.35f, 0.05f));
+
+            // Off in the prefab, so only copies made for real fish are ever seen.
+            template.gameObject.SetActive(false);
+
+            root.AddComponent<ShelfItem>();
+            FishTank fishTank = root.AddComponent<FishTank>();
+            Set(fishTank, "tank", tank);
+            Set(fishTank, "fishing", fishing);
+            Set(fishTank, "catalog", catalog);
+            TankFishView view = root.AddComponent<TankFishView>();
+            Set(view, "tank", fishTank);
+            Set(view, "template", template);
+            return SavePlaceable(root, tank);
+        }
+    }
+}

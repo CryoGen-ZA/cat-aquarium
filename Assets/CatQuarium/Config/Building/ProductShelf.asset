@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61e08938efd1662ab83d1623d6cad0a6, type: 3}
+  m_Name: ProductShelf
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Building.PlaceableSO
+  displayName: Product shelf
+  size: {x: 2, y: 1.7, z: 0.55}
+  prefab: {fileID: 3130274367396038038, guid: 4fa72bc007ec0ee6a853fa387b68818c, type: 3}

@@ -1,0 +1,466 @@
+.screen {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    color: white;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.hidden {
+    display: none;
+}
+
+Label {
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-center;
+    /* Hints space their parts apart with several spaces. */
+    white-space: pre-wrap;
+}
+
+/* A full-width line of the HUD. */
+.line {
+    position: absolute;
+    left: 0;
+    right: 0;
+}
+
+.crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    margin-top: -3px;
+    background-color: white;
+}
+
+.interact-hint {
+    top: 50%;
+    margin-top: 30px;
+    height: 60px;
+    font-size: 30px;
+}
+
+.message {
+    bottom: 50%;
+    margin-bottom: 190px;
+    height: 60px;
+    font-size: 40px;
+}
+
+.fishing-prompt {
+    bottom: 140px;
+    height: 60px;
+    font-size: 32px;
+}
+
+.build-hint {
+    bottom: 66px;
+    height: 80px;
+    font-size: 24px;
+}
+
+/* Above a carried crate, which fills the bottom of the view. */
+.carry-hint {
+    bottom: 190px;
+    height: 80px;
+    font-size: 24px;
+}
+
+.bucket-count {
+    position: absolute;
+    left: 30px;
+    top: 20px;
+    height: 60px;
+    font-size: 30px;
+    -unity-text-align: middle-left;
+}
+
+/* The business's money */
+.fins {
+    position: absolute;
+    right: 30px;
+    top: 20px;
+    height: 60px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.fins__icon {
+    width: 56px;
+    height: 56px;
+    margin-right: 10px;
+}
+
+.fins__amount {
+    font-size: 34px;
+    color: rgb(255, 222, 90);
+}
+
+/* Fishing bars */
+.bar {
+    position: absolute;
+    left: 50%;
+    margin-left: -250px;
+    width: 500px;
+    height: 28px;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+.bar__fill {
+    height: 100%;
+    width: 0;
+}
+
+.bar__label {
+    position: absolute;
+    right: 50%;
+    margin-right: 265px;
+    height: 28px;
+    font-size: 24px;
+}
+
+.power-bar {
+    bottom: 216px;
+}
+
+.power-fill {
+    background-color: rgb(242, 204, 51);
+}
+
+.tension-bar {
+    bottom: 266px;
+}
+
+.progress-bar {
+    bottom: 226px;
+}
+
+.progress-fill {
+    background-color: rgb(77, 166, 242);
+}
+
+.tension-label {
+    bottom: 266px;
+}
+
+.progress-label {
+    bottom: 226px;
+}
+
+/* Hotbar */
+.hotbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 9px;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.slot {
+    width: 130px;
+    height: 66px;
+    margin: 0 3px;
+    font-size: 20px;
+    background-color: rgba(0, 0, 0, 0.45);
+}
+
+.slot--selected {
+    background-color: rgba(51, 140, 191, 0.9);
+}
+
+/* Day timeline */
+.day-bar {
+    position: absolute;
+    left: 50%;
+    top: 53px;
+    margin-left: -260px;
+    width: 520px;
+    height: 14px;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+.day-segment {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+}
+
+.day-segment--morning {
+    background-color: rgb(242, 153, 89);
+}
+
+.day-segment--afternoon {
+    background-color: rgb(115, 191, 242);
+}
+
+.day-segment--night {
+    background-color: rgb(64, 64, 128);
+}
+
+.day-icon {
+    position: absolute;
+    bottom: 16px;
+    width: 40px;
+    height: 40px;
+    margin-left: -20px;
+}
+
+.day-event-icon {
+    position: absolute;
+    top: 18px;
+    width: 32px;
+    height: 32px;
+    margin-left: -16px;
+}
+
+.day-marker {
+    position: absolute;
+    top: -6px;
+    width: 5px;
+    height: 26px;
+    margin-left: -2.5px;
+    background-color: white;
+}
+
+.day-label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 90px;
+    height: 60px;
+    font-size: 24px;
+}
+
+/* Screens */
+.overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.panel {
+    align-items: center;
+    padding: 10px 20px 18px 20px;
+    background-color: rgba(20, 31, 41, 0.94);
+}
+
+.panel--narrow {
+    width: 900px;
+    height: 700px;
+}
+
+.panel--wide {
+    width: 1600px;
+    height: 700px;
+}
+
+.panel__title {
+    height: 60px;
+    font-size: 40px;
+}
+
+.panel__close {
+    margin-top: 8px;
+    height: 30px;
+    font-size: 24px;
+}
+
+.panel__details {
+    height: 40px;
+    font-size: 26px;
+}
+
+.panel__header {
+    height: 40px;
+    font-size: 28px;
+}
+
+.panel__body {
+    flex-grow: 1;
+    align-self: stretch;
+}
+
+.panel__columns {
+    flex-direction: row;
+}
+
+.panel__column {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 10px;
+}
+
+/* Lists */
+.row-list {
+    flex-grow: 1;
+}
+
+.row-list__empty {
+    margin-top: 40px;
+    font-size: 28px;
+}
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    height: 56px;
+    margin-bottom: 6px;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.row__label {
+    flex-grow: 1;
+    margin-left: 14px;
+    font-size: 24px;
+    -unity-text-align: middle-left;
+}
+
+.button {
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    color: white;
+    background-color: rgb(51, 115, 166);
+}
+
+.button:hover,
+.button:focus {
+    background-color: rgb(71, 161, 232);
+}
+
+.button:disabled,
+.button--refused,
+.button--refused:hover,
+.button--refused:focus {
+    background-color: rgba(51, 115, 166, 0.35);
+}
+
+.button--refused:focus {
+    border-width: 2px;
+    border-color: white;
+}
+
+.row__button {
+    width: 130px;
+    height: 44px;
+    margin-right: 10px;
+    font-size: 24px;
+}
+
+.end-day {
+    width: 360px;
+    height: 56px;
+    margin-top: 8px;
+    font-size: 26px;
+}
+
+/* Build menu tabs */
+.build-tabs {
+    flex-grow: 1;
+    align-self: stretch;
+}
+
+.build-tabs .unity-tab-view__header-container {
+    justify-content: center;
+    margin-bottom: 12px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.build-tabs .unity-tab__header {
+    width: 200px;
+    justify-content: center;
+    padding: 8px 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.build-tabs .unity-tab__header:hover,
+.build-tabs .unity-tab__header:checked {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.build-tabs .unity-tab__header-label {
+    font-size: 28px;
+    color: rgb(170, 185, 200);
+}
+
+.build-tabs .unity-tab__header:hover .unity-tab__header-label,
+.build-tabs .unity-tab__header:checked .unity-tab__header-label {
+    color: white;
+}
+
+.build-tabs .unity-tab__header-underline {
+    height: 4px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.build-tabs .unity-tab__header:checked .unity-tab__header-underline {
+    background-color: rgb(71, 161, 232);
+}
+
+.build-tabs .unity-tab-view__content-container,
+.build-tabs .unity-tab,
+.build-tabs .unity-tab__content-container {
+    flex-grow: 1;
+}
+
+/* Host and join */
+.connection {
+    width: 960px;
+    height: 640px;
+    justify-content: center;
+}
+
+.connection__slots {
+    align-self: stretch;
+    margin-bottom: 20px;
+}
+
+/* Keeps its space, so the buttons of every slot line up. */
+.invisible {
+    visibility: hidden;
+}
+
+.connection__title {
+    margin-bottom: 20px;
+    font-size: 56px;
+}
+
+.connection__button {
+    width: 400px;
+    height: 64px;
+    margin: 8px 0;
+    font-size: 32px;
+}
+
+.connection__address {
+    width: 400px;
+    height: 56px;
+    margin: 8px 0;
+    font-size: 30px;
+}
+
+.connection__address .unity-base-text-field__input {
+    border-width: 0;
+    color: white;
+    background-color: rgb(64, 71, 82);
+    -unity-text-align: middle-center;
+    --unity-cursor-color: white;
+}
+
+.connection__status {
+    height: 40px;
+    font-size: 24px;
+}

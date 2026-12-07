@@ -1,0 +1,18 @@
+.world-text {
+    flex-grow: 1;
+    margin: 0;
+    padding: 0;
+    color: white;
+    -unity-text-align: middle-center;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+    white-space: normal;
+}
+
+.sign {
+    -unity-text-auto-size: best-fit 10px 64px;
+}
+
+.crate-label {
+    padding: 2px;
+    -unity-text-auto-size: best-fit 6px 40px;
+}

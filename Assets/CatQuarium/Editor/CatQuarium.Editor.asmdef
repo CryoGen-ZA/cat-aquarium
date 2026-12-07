@@ -1,0 +1,7 @@
+{
+    "name": "CatQuarium.Editor",
+    "rootNamespace": "CatQuarium.Editor",
+    "references": [ "CatQuarium", "FishNet.Runtime", "Unity.InputSystem" ],
+    "includePlatforms": [ "Editor" ],
+    "autoReferenced": false
+}

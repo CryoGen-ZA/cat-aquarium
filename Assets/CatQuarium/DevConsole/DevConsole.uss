@@ -1,0 +1,53 @@
+/* Along the bottom: the debug overlays of FishNet sit top left and draw over UI Toolkit. */
+.dev-console {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 45%;
+    padding: 8px;
+    background-color: rgba(10, 12, 16, 0.98);
+    border-top-width: 2px;
+    border-top-color: rgb(80, 200, 255);
+}
+
+.dev-console__log {
+    flex-grow: 1;
+}
+
+.dev-console__input {
+    flex-shrink: 0;
+    margin: 6px 0 0 0;
+    font-size: 18px;
+}
+
+/* The text box inside the field; the theme's own colours need at least this specificity to override. */
+.dev-console__input .unity-base-text-field__input {
+    color: rgb(255, 255, 255);
+    background-color: rgb(28, 32, 40);
+    border-width: 1px;
+    border-color: rgb(80, 90, 110);
+    padding: 4px 6px;
+    --unity-cursor-color: rgb(255, 255, 255);
+    --unity-selection-color: rgba(80, 200, 255, 0.4);
+}
+
+.dev-console__input .unity-text-element {
+    color: rgb(255, 255, 255);
+}
+
+.dev-console__line,
+.dev-console__line--input,
+.dev-console__line--error {
+    font-size: 18px;
+    white-space: pre-wrap;
+    color: rgb(225, 228, 235);
+}
+
+.dev-console__line--input {
+    color: rgb(80, 200, 255);
+}
+
+.dev-console__line--error {
+    color: rgb(255, 120, 110);
+}

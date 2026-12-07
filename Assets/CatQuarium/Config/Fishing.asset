@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37a055414896ab983a09fdfa7ff92d50, type: 3}
+  m_Name: Fishing
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishingSO
+  minCastSpeed: 6
+  maxCastSpeed: 18
+  chargeTime: 1.2
+  castLift: 3
+  castGravity: 12
+  maxLineLength: 40
+  biteDelay: {x: 2, y: 7}
+  hookWindow: 1
+  startTension: 0.3
+  startProgress: 0.15
+  reelRate: 0.18
+  pullingReelFactor: 0.35
+  escapeRate: 0.06
+  tensionRise: 0.35
+  pullTensionMultiplier: 2
+  tensionFall: 0.6
+  slackTension: 0.05
+  slackTimeLimit: 2.5
+  pullDuration: {x: 0.6, y: 1.5}
+  restDuration: {x: 1, y: 2.5}
+  maxAquariumLengthCm: 15
+  bucketCapacity: 20
+  fish:
+  - {fileID: 11400000, guid: d1b40f756ff8d7531ba599ca0ed867a4, type: 2}
+  - {fileID: 11400000, guid: 8c419030a8210822a95ad0f387421a82, type: 2}
+  - {fileID: 11400000, guid: c10aad512035b3d86a31c72b1c07c2c1, type: 2}
+  - {fileID: 11400000, guid: 85a56a7bde2a22a1cbb5ce780f59f60d, type: 2}
+  - {fileID: 11400000, guid: b1a87c0c45adf72dda0ff3ddb95f335f, type: 2}
+  - {fileID: 11400000, guid: a7f657881b24f94158712ad17c6e08e4, type: 2}
+  - {fileID: 11400000, guid: a7e8f78de34d04c58b32f68f7af05887, type: 2}
+  - {fileID: 11400000, guid: 23061a1a6195641e191ccafe15254e49, type: 2}
+  - {fileID: 11400000, guid: 8d484abf8a0c7422ab57e6936938b9f5, type: 2}
+  - {fileID: 11400000, guid: 7f47c478400cf8435843aa49e6ace79d, type: 2}
+  - {fileID: 11400000, guid: 45df66e51050f96f88d21fdc97087f80, type: 2}
+  - {fileID: 11400000, guid: d80537dc61f58cf5ea010542fd485cf5, type: 2}
