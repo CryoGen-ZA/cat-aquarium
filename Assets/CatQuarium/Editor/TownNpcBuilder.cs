@@ -10,7 +10,7 @@ using static CatQuarium.Editor.BuilderUtility;
 
 namespace CatQuarium.Editor
 {
-    /// Bakes the town's NavMesh and puts the townsfolk on the square.
+    /// Bakes the town's NavMesh and puts the townsfolk on its pavements.
     internal static class TownNpcBuilder
     {
         private const int DefaultLayer = 0;
@@ -22,15 +22,31 @@ namespace CatQuarium.Editor
             Vector3 centre = new Vector3(town.Centre.x, town.GroundLevel, town.Centre.y);
             BakeNavMesh(town, centre);
             BuildArea shop = Object.FindAnyObjectByType<BuildArea>();
-            CheckShopReachable(centre, shop);
+            Vector3 start = new Vector3(town.SpawnPosition.x, town.GroundLevel, town.SpawnPosition.y);
+            CheckShopReachable(start, shop);
 
             Material fur = CreateLitMaterial("NpcFur", config.FurColour);
             Transform parent = new GameObject("Townsfolk").transform;
-            for (int i = 0; i < config.Count; i++)
+            System.Random random = new System.Random(11);
+            int offRoad = NavMesh.AllAreas & ~(1 << NavMesh.GetAreaFromName(StreetBuilder.RoadArea));
+            NavMeshPath path = new NavMeshPath();
+            int placed = 0;
+            for (int attempt = 0; attempt < 1000 && placed < config.Count; attempt++)
             {
-                // Spaced around the square, clear of the well.
-                Vector3 position = TownNpc.PointInCircle(centre, town.SquareRadius, (i + 0.5f) / config.Count, 0.5f);
-                CreateNpc(parent, position, config, town, shop, fur);
+                Vector3 wanted = TownNpc.PointInCircle(centre, config.WanderRadius, (float)random.NextDouble(),
+                    (float)random.NextDouble());
+                // On foot paths only, and not on a roof or shut in somewhere.
+                if (!NavMesh.SamplePosition(wanted, out NavMeshHit hit, 1f, offRoad)) continue;
+                if (!NavMesh.CalculatePath(start, hit.position, NavMesh.AllAreas, path)
+                    || path.status != NavMeshPathStatus.PathComplete) continue;
+
+                CreateNpc(parent, hit.position, config, town, shop, fur);
+                placed++;
+            }
+
+            if (placed < config.Count)
+            {
+                Debug.LogError($"Only {placed} of {config.Count} townsfolk found somewhere to stand.");
             }
         }
 
@@ -47,15 +63,13 @@ namespace CatQuarium.Editor
             SaveGenerated(surface.navMeshData, "TownNavMesh.asset");
         }
 
-        private static void CheckShopReachable(Vector3 centre, BuildArea shop)
+        private static void CheckShopReachable(Vector3 start, BuildArea shop)
         {
             NavMeshPath path = new NavMeshPath();
-            // West of the middle, where the well is not.
-            Vector3 square = centre + Vector3.left * 3f;
-            if (!NavMesh.CalculatePath(square, shop.PointAt(Vector2.one * 0.5f), NavMesh.AllAreas, path)
+            if (!NavMesh.CalculatePath(start, shop.PointAt(Vector2.one * 0.5f), NavMesh.AllAreas, path)
                 || path.status != NavMeshPathStatus.PathComplete)
             {
-                Debug.LogError("Townsfolk cannot walk from the square into the shop.");
+                Debug.LogError("Townsfolk cannot walk from the street into the shop.");
             }
         }
 

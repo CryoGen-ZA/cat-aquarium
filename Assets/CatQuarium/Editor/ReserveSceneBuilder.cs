@@ -68,6 +68,7 @@ namespace CatQuarium.Editor
             CreateBoundaries(terrain);
             EquipmentCatalogSO equipment = EquipmentPrefabBuilder.Build(out EquipmentSO rod);
             new TownBuilder(town, heightmap, rod).Build();
+            new StreetBuilder(town).Build();
             ProductCatalogSO products = StockPrefabBuilder.Build();
             BuildCatalogSO catalog = BuildingPrefabBuilder.Build(fishing, products);
             NetworkObject player = new PlayerPrefabBuilder(movement, fishing, catalog, products, equipment, rod)
@@ -77,6 +78,7 @@ namespace CatQuarium.Editor
             BicycleBuilder.Build(LoadOrCreate<BicycleSO>(ConfigFolder + "/Bicycle.asset"), coop, town, heightmap);
             DayCycle cycle = CreateDayCycle(LoadOrCreate<DaySO>(ConfigFolder + "/Day.asset"));
             ShopSignBuilder.Build(town, heightmap, cycle);
+            Set(Object.FindAnyObjectByType<StreetLamps>(), "cycle", cycle);
             TownNpcBuilder.Build(LoadOrCreate<TownNpcSO>(ConfigFolder + "/TownNpc.asset"), town);
             CreateBusinessAccount(LoadOrCreate<EconomySO>(ConfigFolder + "/Economy.asset"));
 
@@ -179,8 +181,7 @@ namespace CatQuarium.Editor
                 CreateLayer("Sand", new Color(0.76f, 0.68f, 0.48f)),
                 CreateLayer("Grass", new Color(0.3f, 0.48f, 0.2f)),
                 CreateLayer("Rock", new Color(0.42f, 0.4f, 0.37f)),
-                CreateLayer("Path", new Color(0.55f, 0.4f, 0.24f)),
-                CreateLayer("Cobble", new Color(0.52f, 0.5f, 0.47f))
+                CreateLayer("Path", new Color(0.55f, 0.4f, 0.24f))
             };
             Paint(data, settings, town);
 
@@ -209,7 +210,7 @@ namespace CatQuarium.Editor
                     }
 
                     sand *= 1f - rock;
-                    float[] blend = { sand, 1f - sand - rock, rock, 0f, 0f };
+                    float[] blend = { sand, 1f - sand - rock, rock, 0f };
                     int paved = PavedLayer(town, position);
                     for (int layer = 0; layer < blend.Length; layer++)
                     {
@@ -221,13 +222,10 @@ namespace CatQuarium.Editor
             data.SetAlphamaps(0, 0, weights);
         }
 
-        // Layer index of the town's paving at a position, or -1 for open ground.
+        // Layer index of the reserve path at a position, or -1 for open ground. Streets are laid over the terrain.
         private static int PavedLayer(TownSO town, Vector2 position)
         {
             const int pathLayer = 3;
-            const int cobbleLayer = 4;
-            if ((position - town.Centre).sqrMagnitude < town.SquareRadius * town.SquareRadius) return cobbleLayer;
-
             float halfPath = town.PathWidth * 0.5f;
             bool onPath = Polyline.SqrDistance(town.PathPoints, position, out _, out _) < halfPath * halfPath;
             return onPath ? pathLayer : -1;

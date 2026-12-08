@@ -7,7 +7,7 @@ namespace CatQuarium.World
     [Serializable]
     public struct TownBuilding
     {
-        [Tooltip("Shown on a sign over the door. Leave empty for a house.")]
+        [Tooltip("Shown on a sign over the door. Leave empty for no sign.")]
         [SerializeField] private string signText;
         [SerializeField] private Vector2 offset;
         [Tooltip("Width, wall height and depth.")]
@@ -17,10 +17,14 @@ namespace CatQuarium.World
         [SerializeField] private bool enterable;
         [Tooltip("Part of an enterable building's depth walled off at the back for storage.")]
         [SerializeField] private float backroomDepth;
+        [SerializeField] private TownBuildingKind kind;
+        [SerializeField] private TownFacing facing;
 
-        public TownBuilding(string signText, Vector2 offset, Vector3 size, Color wallColour, bool enterable = false,
-            float backroomDepth = 0f)
+        public TownBuilding(string signText, TownBuildingKind kind, TownFacing facing, Vector2 offset, Vector3 size,
+            Color wallColour, bool enterable = false, float backroomDepth = 0f)
         {
+            this.kind = kind;
+            this.facing = facing;
             this.signText = signText;
             this.offset = offset;
             this.size = size;
@@ -36,10 +40,16 @@ namespace CatQuarium.World
         public bool Enterable => enterable;
         public float BackroomDepth => backroomDepth;
 
-        /// Axis-aligned direction of the front door, towards the town centre.
-        public Vector2 Facing => Mathf.Abs(offset.x) > Mathf.Abs(offset.y)
-            ? new Vector2(-Mathf.Sign(offset.x), 0f)
-            : new Vector2(0f, -Mathf.Sign(offset.y));
+        public TownBuildingKind Kind => kind;
+
+        /// Direction the front door looks.
+        public Vector2 Facing => facing switch
+        {
+            TownFacing.North => Vector2.up,
+            TownFacing.South => Vector2.down,
+            TownFacing.East => Vector2.right,
+            _ => Vector2.left
+        };
 
         /// Ground area covered, relative to the town centre.
         public Rect Footprint

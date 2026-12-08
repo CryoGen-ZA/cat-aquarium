@@ -13,16 +13,14 @@ using static CatQuarium.Editor.BuilderUtility;
 
 namespace CatQuarium.Editor
 {
-    /// Places the town's buildings and well, and the reserve entrance gate.
+    /// Places the town's buildings and the reserve entrance gate. Streets are <see cref="StreetBuilder"/>'s.
     internal class TownBuilder
     {
-        private const float RoofHeight = 2f;
-        private const float RoofOverhang = 0.8f;
         private const int FenceSections = 4;
         private const float FenceSpacing = 2.5f;
         private const float WallThickness = 0.25f;
         private const float FloorHeight = 0.04f;
-        private const float DoorWidth = 2.2f;
+        internal const float DoorWidth = 2.2f;
         private const float DoorHeight = 2.8f;
         private const float DoorClearDepth = 2f;
         // Room for the front of a bicycle, which reaches ahead of its rider.
@@ -45,11 +43,8 @@ namespace CatQuarium.Editor
         private readonly ReserveHeightmap _heightmap;
         private readonly EquipmentSO _rod;
 
-        private Material _roof;
         private Material _wood;
-        private Material _glass;
-        private Material _stone;
-        private Mesh _roofMesh;
+        private FacadeBuilder _facades;
 
         internal TownBuilder(TownSO town, ReserveHeightmap heightmap, EquipmentSO rod)
         {
@@ -60,11 +55,8 @@ namespace CatQuarium.Editor
 
         internal void Build()
         {
-            _roof = CreateLitMaterial("Roof", new Color(0.55f, 0.22f, 0.18f));
             _wood = CreateLitMaterial("Wood", new Color(0.4f, 0.26f, 0.14f));
-            _glass = CreateLitMaterial("Glass", new Color(0.65f, 0.85f, 0.95f));
-            _stone = CreateLitMaterial("Stone", new Color(0.55f, 0.55f, 0.52f));
-            _roofMesh = CreateRoofMesh();
+            _facades = new FacadeBuilder(_wood);
 
             Transform parent = new GameObject("Town").transform;
             for (int i = 0; i < _town.Buildings.Length; i++)
@@ -72,8 +64,6 @@ namespace CatQuarium.Editor
                 CreateBuilding(parent, i, _town.Buildings[i]);
             }
 
-            // East of the centre, leaving the path that runs west clear.
-            CreateWell(parent, _town.Centre + new Vector2(5f, 0f));
             CreateGate(parent);
         }
 
@@ -91,7 +81,6 @@ namespace CatQuarium.Editor
             root.rotation = Quaternion.LookRotation(new Vector3(building.Facing.x, 0f, building.Facing.y));
 
             Vector3 size = building.Size;
-            float front = size.z * 0.5f;
             Material walls = CreateLitMaterial($"Wall{index}", building.WallColour);
             if (building.Enterable)
             {
@@ -101,23 +90,16 @@ namespace CatQuarium.Editor
             else
             {
                 CreateSolid("Walls", root, walls, new Vector3(0f, size.y * 0.5f, 0f), size);
-                CreateBox("Door", root, _wood, new Vector3(0f, 1.1f, front), new Vector3(1.3f, 2.2f, 0.1f));
             }
 
-            CreateRoof(root, new Vector3(0f, size.y, 0f),
-                new Vector3(size.x + RoofOverhang, RoofHeight, size.z + RoofOverhang));
-
-            float windowOffset = building.Enterable ? (size.x + DoorWidth) * 0.25f : size.x * 0.3f;
-            for (int side = -1; side <= 1; side += 2)
+            _facades.Dress(root, building, index);
+            if (!building.Enterable)
             {
-                CreateBox("Window", root, _glass, new Vector3(side * windowOffset, 1.5f, front),
-                    new Vector3(1.4f, 1.2f, 0.1f));
-            }
-
-            if (!string.IsNullOrEmpty(building.SignText))
-            {
-                CreateSign(root, _wood, building.SignText, new Vector3(0f, size.y - 0.8f, front + 0.1f),
-                    new Vector2(size.x * 0.65f, 1.1f), Vector3.forward);
+                // Only plain scenery: the shop holds things that are looked up and used.
+                foreach (Renderer part in root.GetComponentsInChildren<Renderer>())
+                {
+                    GameObjectUtility.SetStaticEditorFlags(part.gameObject, StaticEditorFlags.BatchingStatic);
+                }
             }
         }
 
@@ -354,25 +336,6 @@ namespace CatQuarium.Editor
             CreateBox("Keyboard", desk, dark, new Vector3(0f, 0.835f, 0.12f), new Vector3(0.42f, 0.03f, 0.16f));
         }
 
-        private void CreateWell(Transform parent, Vector2 position)
-        {
-            Transform root = new GameObject("Well").transform;
-            root.SetParent(parent);
-            root.position = OnGround(position);
-
-            Transform basin = CreateProp("Basin", PrimitiveType.Cylinder, root, _stone);
-            basin.localPosition = new Vector3(0f, 0.5f, 0f);
-            basin.localScale = new Vector3(2.6f, 0.5f, 2.6f);
-            basin.gameObject.AddComponent<MeshCollider>().convex = true;
-
-            for (int side = -1; side <= 1; side += 2)
-            {
-                CreateBox("Post", root, _wood, new Vector3(side * 1.1f, 1.6f, 0f), new Vector3(0.2f, 2.2f, 0.2f));
-            }
-
-            CreateRoof(root, new Vector3(0f, 2.7f, 0f), new Vector3(3f, 0.9f, 2f));
-        }
-
         private void CreateGate(Transform parent)
         {
             Vector2[] path = _town.PathPoints;
@@ -415,56 +378,6 @@ namespace CatQuarium.Editor
                 box.rotation = Quaternion.LookRotation(rail);
                 previous = top;
             }
-        }
-
-        private void CreateRoof(Transform parent, Vector3 position, Vector3 size)
-        {
-            GameObject roof = new GameObject("Roof");
-            roof.transform.SetParent(parent, false);
-            roof.transform.localPosition = position;
-            roof.transform.localScale = size;
-            roof.AddComponent<MeshFilter>().sharedMesh = _roofMesh;
-            roof.AddComponent<MeshRenderer>().sharedMaterial = _roof;
-        }
-
-        // A unit-sized pitched roof with its ridge along X. Faces do not share vertices, to keep edges sharp.
-        private static Mesh CreateRoofMesh()
-        {
-            Vector3 frontLeft = new Vector3(-0.5f, 0f, 0.5f);
-            Vector3 frontRight = new Vector3(0.5f, 0f, 0.5f);
-            Vector3 backLeft = new Vector3(-0.5f, 0f, -0.5f);
-            Vector3 backRight = new Vector3(0.5f, 0f, -0.5f);
-            Vector3 ridgeLeft = new Vector3(-0.5f, 1f, 0f);
-            Vector3 ridgeRight = new Vector3(0.5f, 1f, 0f);
-
-            List<Vector3> vertices = new List<Vector3>();
-            AddTriangle(vertices, frontLeft, frontRight, ridgeRight);
-            AddTriangle(vertices, frontLeft, ridgeRight, ridgeLeft);
-            AddTriangle(vertices, backRight, backLeft, ridgeLeft);
-            AddTriangle(vertices, backRight, ridgeLeft, ridgeRight);
-            AddTriangle(vertices, backLeft, frontLeft, ridgeLeft);
-            AddTriangle(vertices, frontRight, backRight, ridgeRight);
-            AddTriangle(vertices, frontLeft, backLeft, backRight);
-            AddTriangle(vertices, frontLeft, backRight, frontRight);
-
-            int[] triangles = new int[vertices.Count];
-            for (int i = 0; i < triangles.Length; i++)
-            {
-                triangles[i] = i;
-            }
-
-            Mesh mesh = new Mesh { name = "Roof", vertices = vertices.ToArray(), triangles = triangles };
-            mesh.RecalculateNormals();
-            mesh.RecalculateBounds();
-            SaveGenerated(mesh, "RoofMesh.asset");
-            return mesh;
-        }
-
-        private static void AddTriangle(List<Vector3> vertices, Vector3 a, Vector3 b, Vector3 c)
-        {
-            vertices.Add(a);
-            vertices.Add(b);
-            vertices.Add(c);
         }
     }
 }

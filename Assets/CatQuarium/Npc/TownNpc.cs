@@ -27,6 +27,7 @@ namespace CatQuarium.Npc
         private bool _walking;
         private float _pause;
         private float _stuckTime;
+        private int _footAreas;
 
         private void Awake()
         {
@@ -54,6 +55,8 @@ namespace CatQuarium.Npc
         {
             agent.enabled = true;
             agent.speed = config.WalkSpeed;
+            // They cross roads, but never set out to stand in one.
+            _footAreas = agent.areaMask & ~(1 << NavMesh.GetAreaFromName("Road"));
             // Unequal priorities, so two meeting head on do not both give way.
             agent.avoidancePriority = Random.Range(30, 70);
             _walking = false;
@@ -96,7 +99,7 @@ namespace CatQuarium.Npc
                 ? shop.PointAt(new Vector2(Random.value, Random.value))
                 : PointInCircle(new Vector3(town.Centre.x, town.GroundLevel, town.Centre.y), config.WanderRadius,
                     Random.value, Random.value);
-            if (!NavMesh.SamplePosition(wanted, out NavMeshHit hit, SampleDistance, agent.areaMask)) return false;
+            if (!NavMesh.SamplePosition(wanted, out NavMeshHit hit, SampleDistance, _footAreas)) return false;
             if (!agent.CalculatePath(hit.position, _path) || _path.status != NavMeshPathStatus.PathComplete) return false;
 
             _stuckTime = 0f;

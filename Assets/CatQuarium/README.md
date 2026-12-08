@@ -1,10 +1,18 @@
 # Fishing reserve
 
-A nature reserve with an ocean, a river and a lake, a small town next to it, a first-person controller and a fishing
+A nature reserve with an ocean, a river and a lake, a town next to it, a first-person controller and a fishing
 minigame, playable in co-op over FishNet.
 
-Open `Scenes/FishingReserve.unity`, press Play and click **Host**. You start in town; follow the dirt path west through
-the reserve gate to reach the lake.
+Open `Scenes/FishingReserve.unity`, press Play and click **Host**. You start on Main Street facing the Fish Shop; walk
+west to the end of the street and follow the dirt path through the reserve gate to reach the lake.
+
+## The town
+A grid of streets with pavements and crossings, shops, apartment blocks, houses, a park with a fountain, street trees,
+benches and parked cars. Only the Fish Shop can be entered. Street lamps light at night. The cars do not move.
+
+`Config/Town` holds the streets (east-west or north-south), the park and each building's position, size, colour, style
+and facing. It logs an error if anything overlaps, leaves the flat ground or does not front a pavement. Furniture and
+parked cars are placed from the streets, the same way on every build, and kept away from the shop's front.
 
 ## Co-op
 One player hosts. Others type the host's IP address and click **Join** (default port 7770, UDP; over the internet the
@@ -136,7 +144,7 @@ particular fish is worth. Tags face both ways.
 Grey cats wander the town and the Fish Shop floor: they walk to a spot, pause and pick another. They stay out of the
 backroom and ignore the shop sign. They walk around buildings and floor items in the shop, and steer around players and
 each other. They have no colliders, so they never block players, and they pass through bicycles and dropped things.
-The host moves them; nothing is saved.
+The host moves them; nothing is saved. They prefer pavements and crossings to walking along the road.
 
 Their number, colour, speed, pauses, range and how often they visit the shop are in `Config/TownNpc`. Paths use a
 NavMesh (AI Navigation package) that the scene builder bakes over the town, so rebuild the scene after moving anything.
@@ -193,7 +201,7 @@ it to `ProductCatalog`; give it a `visual` prefab (about 0.2 m wide, pivot at it
 Bindings come from `Assets/InputSystem_Actions.inputactions` (the `Player` map).
 
 ## Tuning
-Assets in `Config/`: `ReserveTerrain` (layout and water levels), `Town` (buildings, path, gate and player start),
+Assets in `Config/`: `ReserveTerrain` (layout and water levels), `Town` (streets, park, buildings, path, gate and player start),
 `TownNpc` (townsfolk), `PlayerMovement`, `Fishing` (cast, bite and reel
 values, bucket size, mutation chance and the fish list) and one asset per species in `Config/Fish/`.
 

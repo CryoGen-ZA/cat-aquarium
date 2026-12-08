@@ -7,14 +7,14 @@ namespace CatQuarium.Npc
     public class TownNpcSO : ScriptableObject
     {
         [Tooltip("Rebuild the scene after changing.")]
-        [SerializeField] private int count = 6;
+        [SerializeField] private int count = 16;
         [Tooltip("Rebuild the scene after changing.")]
         [SerializeField] private Color furColour = new Color(0.55f, 0.55f, 0.6f);
         [SerializeField] private float walkSpeed = 1.8f;
         [Tooltip("Shortest and longest stop between walks, in seconds.")]
         [SerializeField] private Vector2 pauseSeconds = new Vector2(2f, 6f);
         [Tooltip("How far from the middle of the town they walk.")]
-        [SerializeField] private float wanderRadius = 35f;
+        [SerializeField] private float wanderRadius = 62f;
         [Tooltip("How often a walk ends on the shop floor, from 0 to 1.")]
         [SerializeField, Range(0f, 1f)] private float shopVisitChance = 0.2f;
 

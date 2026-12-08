@@ -76,7 +76,7 @@ namespace CatQuarium.Editor
         {
             GameObject menuCamera = new GameObject("MenuCamera", typeof(Camera), typeof(AudioListener));
             Vector3 centre = new Vector3(town.Centre.x, town.GroundLevel, town.Centre.y);
-            menuCamera.transform.position = centre + new Vector3(45f, 28f, -45f);
+            menuCamera.transform.position = centre + new Vector3(70f, 55f, -80f);
             menuCamera.transform.LookAt(centre);
             menuCamera.GetComponent<Camera>().farClipPlane = 1500f;
 
