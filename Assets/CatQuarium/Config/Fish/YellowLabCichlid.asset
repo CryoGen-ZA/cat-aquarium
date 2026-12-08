@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
   displayName: Yellow Lab Cichlid
   water: 4
+  rarity: 2
   rarityWeight: 1
   strength: 1.2
   defaultPrice: 25

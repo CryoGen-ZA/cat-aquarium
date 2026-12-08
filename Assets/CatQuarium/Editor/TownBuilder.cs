@@ -4,6 +4,7 @@ using CatQuarium.Equipment;
 using CatQuarium.Stock;
 using CatQuarium.World;
 using CatQuarium.UI;
+using CatQuarium.Upgrades;
 using CatQuarium.Vehicles;
 using Unity.AI.Navigation;
 using UnityEditor;
@@ -33,6 +34,9 @@ namespace CatQuarium.Editor
         private const int RackRods = 4;
         private const int RackMops = 2;
         private const float RackSpacing = 0.35f;
+        // Middle of the door from the backroom to the breeding room, measured forwards from the shop's middle.
+        private const float BreedingDoorFromPartition = 1f;
+        private const float BreedingDoorWidth = 1.2f;
         private const int CrateRackColumns = 6;
         private const float CrateSpotWidth = 0.7f;
         private const float CrateSpotDepth = 0.5f;
@@ -42,6 +46,7 @@ namespace CatQuarium.Editor
 
         /// NavMesh area of the shop floor, which only customers walk on.
         internal const string ShopArea = "Shop";
+        internal const string DeskName = "OrderDesk";
 
         private readonly TownSO _town;
         private readonly ReserveHeightmap _heightmap;
@@ -50,6 +55,8 @@ namespace CatQuarium.Editor
 
         private Material _wood;
         private FacadeBuilder _facades;
+        // Of the shop being built.
+        private readonly List<UpgradeGate.Part> _gated = new List<UpgradeGate.Part>();
 
         internal TownBuilder(TownSO town, ReserveHeightmap heightmap, EquipmentSO rod, EquipmentSO mop)
         {
@@ -90,8 +97,7 @@ namespace CatQuarium.Editor
             Material walls = CreateLitMaterial($"Wall{index}", building.WallColour);
             if (building.Enterable)
             {
-                CreateInterior(root, walls, size, building.BackroomDepth);
-                CreateNoRidingZone(root, size);
+                CreateShop(root, walls, building);
             }
             else
             {
@@ -109,20 +115,222 @@ namespace CatQuarium.Editor
             }
         }
 
-        private static void CreateNoRidingZone(Transform root, Vector3 size)
+        private static void CreateNoRidingZone(Transform root, Rect floor)
         {
             GameObject zoneObject = new GameObject("NoRidingZone");
             zoneObject.transform.SetParent(root, false);
+            zoneObject.transform.localPosition = new Vector3(floor.center.x, 0f, floor.center.y);
             SerializedObject zone = new SerializedObject(zoneObject.AddComponent<NoRidingZone>());
-            zone.FindProperty("size").vector2Value =
-                new Vector2(size.x, size.z) + Vector2.one * (NoRidingMargin * 2f);
+            zone.FindProperty("size").vector2Value = floor.size + Vector2.one * (NoRidingMargin * 2f);
             zone.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        // Outer walls with an open doorway at the front, a floor, a shop floor to build on and any backroom behind it.
-        private void CreateInterior(Transform root, Material walls, Vector3 size, float backroomDepth)
+        // The shop as it starts, with the rooms it can grow into built around it and shut off.
+        private void CreateShop(Transform root, Material walls, TownBuilding shop)
         {
+            Vector3 size = shop.Size;
+            ShopPlan plan = _town.PlanFor(shop);
+            _gated.Clear();
+            BuildArea floor = CreateInterior(root, walls, size, shop.BackroomDepth);
+            CreateExpansions(root, walls, size, shop.BackroomDepth, plan, floor);
+
             float halfWidth = size.x * 0.5f;
+            CreateNoRidingZone(root, Rect.MinMaxRect(-halfWidth, -size.z * 0.5f, plan.FarWing.xMax, size.z * 0.5f));
+            CreateNoRidingZone(root, plan.LeftWing);
+
+            UpgradeGate gate = root.gameObject.AddComponent<UpgradeGate>();
+            Set(gate, "floor", floor);
+            SerializedObject serialized = new SerializedObject(gate);
+            SerializedProperty parts = serialized.FindProperty("parts");
+            parts.arraySize = _gated.Count;
+            for (int i = 0; i < _gated.Count; i++)
+            {
+                SerializedProperty part = parts.GetArrayElementAtIndex(i);
+                part.FindPropertyRelative("Target").objectReferenceValue = _gated[i].Target;
+                part.FindPropertyRelative("Kind").intValue = (int)_gated[i].Kind;
+                part.FindPropertyRelative("Level").intValue = _gated[i].Level;
+                part.FindPropertyRelative("WhenOwned").boolValue = _gated[i].WhenOwned;
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private void CreateExpansions(Transform root, Material walls, Vector3 size, float backroomDepth, ShopPlan plan,
+            BuildArea floor)
+        {
+            float height = size.y;
+            float halfWidth = size.x * 0.5f;
+            float halfDepth = size.z * 0.5f;
+            float inset = WallThickness * 0.5f;
+            float partition = backroomDepth - halfDepth;
+            float shopBack = partition + inset;
+            float shopFront = halfDepth - WallThickness;
+            float backroomBack = WallThickness - halfDepth;
+            float backroomFront = partition - inset;
+            Rect left = plan.LeftWing;
+            float rightEnd = plan.FarWing.xMax;
+
+            // Floors.
+            Rect rightBlock = Rect.MinMaxRect(halfWidth, -halfDepth, rightEnd, halfDepth);
+            foreach (Rect part in new[] { left, rightBlock })
+            {
+                CreateSolid("Floor", root, _wood, new Vector3(part.center.x, FloorHeight * 0.5f, part.center.y),
+                    new Vector3(part.width, FloorHeight, part.height));
+            }
+
+            // The outer walls.
+            CreateWallAlongZ(root, walls, left.xMin + inset, partition - inset, halfDepth, height);
+            CreateWallAlongX(root, walls, left.xMin, -halfWidth, partition, height);
+            CreateWallAlongX(root, walls, left.xMin, -halfWidth, halfDepth - inset, height);
+            CreateWallAlongZ(root, walls, rightEnd - inset, -halfDepth, halfDepth, height);
+            CreateWallAlongX(root, walls, halfWidth, rightEnd, halfDepth - inset, height);
+            CreateWallAlongX(root, walls, halfWidth, rightEnd, inset - halfDepth, height);
+            // Between the wings and the breeding rooms.
+            CreateWallAlongX(root, walls, halfWidth, rightEnd, partition, height);
+
+            // The shop's own side walls. Their front parts come down with the wings.
+            float leftSide = inset - halfWidth;
+            float rightSide = halfWidth - inset;
+            CreateWallAlongZ(root, walls, leftSide, backroomBack, shopBack, height);
+            Barrier(CreateWallAlongZ(root, walls, leftSide, shopBack, shopFront, height),
+                UpgradeKind.StoreExpansion, 1);
+            Barrier(CreateWallAlongZ(root, walls, rightSide, shopBack, shopFront, height),
+                UpgradeKind.StoreExpansion, 2);
+
+            float door = partition - BreedingDoorFromPartition;
+            float doorNear = door - BreedingDoorWidth * 0.5f;
+            float doorFar = door + BreedingDoorWidth * 0.5f;
+            CreateWallAlongZ(root, walls, rightSide, backroomBack, doorNear, height);
+            CreateWallAlongZ(root, walls, rightSide, doorFar, shopBack, height);
+            CreateSolid("Lintel", root, walls, new Vector3(rightSide, (DoorHeight + height) * 0.5f, door),
+                new Vector3(WallThickness, height - DoorHeight, BreedingDoorWidth));
+            Barrier(CreateSolid("BreedingDoor", root, _wood, new Vector3(rightSide, DoorHeight * 0.5f, door),
+                new Vector3(WallThickness * 0.5f, DoorHeight, BreedingDoorWidth)), UpgradeKind.BreedingRoom, 1);
+
+            // Between the two right wings, and between the two halves of the breeding room.
+            float divide = plan.RightWing.xMax - inset;
+            Barrier(CreateWallAlongZ(root, walls, divide, shopBack, shopFront, height),
+                UpgradeKind.StoreExpansion, 3);
+            Barrier(CreateWallAlongZ(root, walls, divide, backroomBack, backroomFront, height),
+                UpgradeKind.BreedingRoom, 2);
+
+            Rect[] wings = { left, plan.RightWing, plan.FarWing };
+            for (int i = 0; i < wings.Length; i++)
+            {
+                _facades.DressWing(root, wings[i], height, i);
+                _facades.CreateRoofOver(root, wings[i], height);
+                Barrier(CreateBoards(root, wings[i]), UpgradeKind.StoreExpansion, i + 1);
+                AddRoomLamp(root, wings[i], height, wings[i].width + 2f, 6f, UpgradeKind.StoreExpansion, i + 1);
+                CreateAreaVolume("ShopFloorArea", root, Rect.MinMaxRect(wings[i].xMin, shopBack, wings[i].xMax,
+                    halfDepth), height, ShopArea);
+            }
+
+            Rect[] breeding = { plan.Breeding, plan.BreedingExtension };
+            for (int i = 0; i < breeding.Length; i++)
+            {
+                _facades.CreateRoofOver(root, breeding[i], height);
+                AddRoomLamp(root, breeding[i], height, breeding[i].width + 1f, 4f, UpgradeKind.BreedingRoom, i + 1);
+                CreateAreaVolume("StaffOnly", root, breeding[i], height, "Not Walkable");
+            }
+
+            CreateBreedingTanks(root, plan.Breeding, backroomBack, 2);
+            CreateBreedingTanks(root, plan.BreedingExtension, backroomBack, 3);
+
+            // Floor to build on, relative to the middle of the shop floor.
+            float middle = (shopBack + shopFront) * 0.5f;
+            Rect[] sections =
+            {
+                Rect.MinMaxRect(left.xMin + WallThickness, shopBack - middle, -halfWidth, shopFront - middle),
+                Rect.MinMaxRect(halfWidth, shopBack - middle, plan.RightWing.xMax - WallThickness, shopFront - middle),
+                Rect.MinMaxRect(plan.FarWing.xMin, shopBack - middle, rightEnd - WallThickness, shopFront - middle)
+            };
+            SerializedObject area = new SerializedObject(floor);
+            SerializedProperty list = area.FindProperty("sections");
+            list.arraySize = sections.Length;
+            for (int i = 0; i < sections.Length; i++)
+            {
+                list.GetArrayElementAtIndex(i).FindPropertyRelative("Area").rectValue = sections[i];
+                list.GetArrayElementAtIndex(i).FindPropertyRelative("Level").intValue = i + 1;
+            }
+
+            area.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static Transform CreateWallAlongX(Transform root, Material walls, float from, float to, float z,
+            float height)
+        {
+            return CreateSolid("Wall", root, walls, new Vector3((from + to) * 0.5f, height * 0.5f, z),
+                new Vector3(to - from, height, WallThickness));
+        }
+
+        private static Transform CreateWallAlongZ(Transform root, Material walls, float x, float from, float to,
+            float height)
+        {
+            return CreateSolid("Wall", root, walls, new Vector3(x, height * 0.5f, (from + to) * 0.5f),
+                new Vector3(WallThickness, height, to - from));
+        }
+
+        // In the way until bought. It cuts the navigation mesh only while there, as the mesh is baked without it.
+        private void Barrier(Transform barrier, UpgradeKind kind, int level)
+        {
+            if (barrier.TryGetComponent(out BoxCollider _))
+            {
+                NavMeshObstacle obstacle = barrier.gameObject.AddComponent<NavMeshObstacle>();
+                obstacle.shape = NavMeshObstacleShape.Box;
+                obstacle.size = Vector3.one;
+                obstacle.carving = true;
+            }
+
+            _gated.Add(new UpgradeGate.Part { Target = barrier.gameObject, Kind = kind, Level = level });
+        }
+
+        private void AddRoomLamp(Transform root, Rect room, float height, float range, float intensity, UpgradeKind kind,
+            int level)
+        {
+            Transform holder = new GameObject("RoomLamp").transform;
+            holder.SetParent(root, false);
+            CreateLamp(holder, new Vector3(room.center.x, height - 0.6f, room.center.y), range, intensity);
+            _gated.Add(new UpgradeGate.Part
+            {
+                Target = holder.gameObject, Kind = kind, Level = level, WhenOwned = true
+            });
+        }
+
+        // Planks over an unused wing's window, with a notice.
+        private Transform CreateBoards(Transform root, Rect wing)
+        {
+            Transform boards = new GameObject("Boards").transform;
+            boards.SetParent(root, false);
+            boards.localPosition = new Vector3(wing.center.x, 0f, wing.yMax);
+            for (int i = 0; i < 3; i++)
+            {
+                CreateBox("Plank", boards, _wood, new Vector3(0f, 1.1f + i * 0.4f, 0.08f),
+                    new Vector3(2.2f, 0.22f, 0.05f));
+            }
+
+            CreateSign(boards, _wood, "To Let", new Vector3(0f, 3.2f, 0.1f), new Vector2(2f, 0.6f), Vector3.forward);
+            return boards;
+        }
+
+        // Stand-ins against the back wall until fish can be bred.
+        private void CreateBreedingTanks(Transform root, Rect room, float wall, int count)
+        {
+            Material water = CreateTransparentMaterial("BreedingWater", new Color(0.35f, 0.7f, 0.9f, 0.55f), 0.8f);
+            float width = Mathf.Min(1.2f, (room.width - WallThickness) / count - 0.25f);
+            for (int i = 0; i < count; i++)
+            {
+                float x = room.xMin + (room.width - WallThickness) * (i + 0.5f) / count;
+                Transform tank = new GameObject("BreedingTank").transform;
+                tank.SetParent(root, false);
+                tank.localPosition = new Vector3(x, FloorHeight, wall + 0.3f);
+                CreateSolid("Stand", tank, _wood, new Vector3(0f, 0.3f, 0f), new Vector3(width, 0.6f, 0.5f));
+                CreateSolid("Water", tank, water, new Vector3(0f, 0.85f, 0f), new Vector3(width, 0.5f, 0.5f));
+            }
+        }
+
+        // Outer walls with an open doorway at the front, a floor, a shop floor to build on and any backroom behind it.
+        private BuildArea CreateInterior(Transform root, Material walls, Vector3 size, float backroomDepth)
+        {
             float halfDepth = size.z * 0.5f;
             float middle = size.y * 0.5f;
             float inset = WallThickness * 0.5f;
@@ -131,60 +339,40 @@ namespace CatQuarium.Editor
                 new Vector3(size.x, FloorHeight, size.z));
             CreateSolid("BackWall", root, walls, new Vector3(0f, middle, inset - halfDepth),
                 new Vector3(size.x, size.y, WallThickness));
-            for (int side = -1; side <= 1; side += 2)
-            {
-                CreateSolid("SideWall", root, walls, new Vector3(side * (halfWidth - inset), middle, 0f),
-                    new Vector3(WallThickness, size.y, size.z - WallThickness * 2f));
-            }
-
             CreateDoorWall(root, walls, size, halfDepth - inset, 0f, DoorWidth);
 
             // The shop floor runs from the inner face of the front wall to whatever is behind it.
             float shopFront = halfDepth - WallThickness;
-            float shopBack = WallThickness - halfDepth;
-            if (backroomDepth > 0f)
-            {
-                float partition = backroomDepth - halfDepth;
-                CreateDoorWall(root, walls, size, partition, InnerDoorX, InnerDoorWidth);
-                shopBack = partition + inset;
-                // Weaker than the shop's, as the backroom's walls are close enough to glare.
-                CreateLamp(root, new Vector3(0f, size.y - 0.6f, partition - backroomDepth * 0.5f), size.x * 0.7f, 5f);
-                CreateBackroom(root, size, partition - inset);
-                CreateStaffOnlyVolume(root, size, partition);
-            }
+            float partition = backroomDepth - halfDepth;
+            float shopBack = partition + inset;
+            CreateDoorWall(root, walls, size, partition, InnerDoorX, InnerDoorWidth);
+            // Weaker than the shop's, as the backroom's walls are close enough to glare.
+            CreateLamp(root, new Vector3(0f, size.y - 0.6f, partition - backroomDepth * 0.5f), size.x * 0.7f, 5f);
+            CreateBackroom(root, size, partition - inset);
+            // Keeps townsfolk out of the backroom.
+            CreateAreaVolume("StaffOnly", root,
+                Rect.MinMaxRect(-size.x * 0.5f, -halfDepth, size.x * 0.5f, partition), size.y, "Not Walkable");
 
             CreateLamp(root, new Vector3(0f, size.y - 0.6f, (shopFront + shopBack) * 0.5f), size.x, 8f);
-            CreateBuildArea(root, size.x - WallThickness * 2f, shopBack, shopFront, backroomDepth > 0f);
             // Out to the front of the wall, so the doorway counts too.
-            CreateShopVolume(root, size, shopBack, halfDepth);
+            CreateAreaVolume("ShopFloorArea", root,
+                Rect.MinMaxRect(-size.x * 0.5f, shopBack, size.x * 0.5f, halfDepth), size.y, ShopArea);
+            return CreateBuildArea(root, size.x - WallThickness * 2f, shopBack, shopFront);
         }
 
-        private static void CreateShopVolume(Transform root, Vector3 size, float back, float front)
+        private static void CreateAreaVolume(string name, Transform root, Rect floor, float height, string areaName)
         {
-            GameObject volumeObject = new GameObject("ShopFloorArea");
+            GameObject volumeObject = new GameObject(name);
             volumeObject.transform.SetParent(root, false);
-            volumeObject.transform.localPosition = new Vector3(0f, 0f, (back + front) * 0.5f);
+            volumeObject.transform.localPosition = new Vector3(floor.center.x, 0f, floor.center.y);
             NavMeshModifierVolume volume = volumeObject.AddComponent<NavMeshModifierVolume>();
-            volume.center = new Vector3(0f, size.y * 0.5f, 0f);
-            volume.size = new Vector3(size.x, size.y, front - back);
-            volume.area = NavMesh.GetAreaFromName(ShopArea);
+            volume.center = new Vector3(0f, height * 0.5f, 0f);
+            volume.size = new Vector3(floor.width, height, floor.height);
+            volume.area = NavMesh.GetAreaFromName(areaName);
             if (volume.area < 0)
             {
-                Debug.LogError($"Add a NavMesh area called {ShopArea} in Window > AI > Navigation.");
+                Debug.LogError($"Add a NavMesh area called {areaName} in Window > AI > Navigation.");
             }
-        }
-
-        // Keeps townsfolk out of the backroom.
-        private static void CreateStaffOnlyVolume(Transform root, Vector3 size, float partition)
-        {
-            GameObject volumeObject = new GameObject("StaffOnly");
-            volumeObject.transform.SetParent(root, false);
-            float back = -size.z * 0.5f;
-            volumeObject.transform.localPosition = new Vector3(0f, 0f, (back + partition) * 0.5f);
-            NavMeshModifierVolume volume = volumeObject.AddComponent<NavMeshModifierVolume>();
-            volume.center = new Vector3(0f, size.y * 0.5f, 0f);
-            volume.size = new Vector3(size.x, size.y, partition - back);
-            volume.area = NavMesh.GetAreaFromName("Not Walkable");
         }
 
         // A wall across the building with a doorway in it.
@@ -217,26 +405,24 @@ namespace CatQuarium.Editor
             light.shadows = LightShadows.Soft;
         }
 
-        private static void CreateBuildArea(Transform root, float width, float back, float front, bool innerDoor)
+        private static BuildArea CreateBuildArea(Transform root, float width, float back, float front)
         {
             GameObject areaObject = new GameObject("BuildArea");
             areaObject.transform.SetParent(root, false);
             areaObject.transform.localPosition = new Vector3(0f, FloorHeight, (back + front) * 0.5f);
-            SerializedObject area = new SerializedObject(areaObject.AddComponent<BuildArea>());
+            BuildArea built = areaObject.AddComponent<BuildArea>();
+            SerializedObject area = new SerializedObject(built);
             Vector2 floor = new Vector2(width, front - back);
             area.FindProperty("floorSize").vector2Value = floor;
 
             SerializedProperty keepClear = area.FindProperty("keepClear");
-            keepClear.arraySize = innerDoor ? 2 : 1;
+            keepClear.arraySize = 2;
             keepClear.GetArrayElementAtIndex(0).rectValue = new Rect(-(DoorWidth + 1f) * 0.5f,
                 floor.y * 0.5f - DoorClearDepth, DoorWidth + 1f, DoorClearDepth);
-            if (innerDoor)
-            {
-                keepClear.GetArrayElementAtIndex(1).rectValue = new Rect(InnerDoorX - InnerDoorWidth * 0.5f,
-                    -floor.y * 0.5f, InnerDoorWidth, DoorClearDepth * 0.5f);
-            }
-
+            keepClear.GetArrayElementAtIndex(1).rectValue = new Rect(InnerDoorX - InnerDoorWidth * 0.5f,
+                -floor.y * 0.5f, InnerDoorWidth, DoorClearDepth * 0.5f);
             area.ApplyModifiedPropertiesWithoutUndo();
+            return built;
         }
 
         // Delivery spots and crate shelving on the left, and the desk with the ordering computer on the right.
@@ -343,14 +529,13 @@ namespace CatQuarium.Editor
             Set(slot, "index", index);
         }
 
+        // The furniture only; ComputerBuilder adds what makes it work.
         private void CreateDesk(Transform root, Vector3 position)
         {
             Material dark = CreateLitMaterial("Computer", new Color(0.12f, 0.12f, 0.14f));
-            Material screen = CreateLitMaterial("Screen", new Color(0.25f, 0.75f, 0.9f));
-            Transform desk = new GameObject("OrderDesk").transform;
+            Transform desk = new GameObject(DeskName).transform;
             desk.SetParent(root, false);
             desk.localPosition = position;
-            desk.gameObject.AddComponent<OrderTerminal>();
 
             CreateSolid("Top", desk, _wood, new Vector3(0f, 0.78f, 0f), new Vector3(1.5f, 0.08f, 0.7f));
             for (int side = -1; side <= 1; side += 2)
@@ -359,7 +544,6 @@ namespace CatQuarium.Editor
             }
 
             CreateSolid("Monitor", desk, dark, new Vector3(0f, 1.12f, -0.15f), new Vector3(0.6f, 0.42f, 0.05f));
-            CreateBox("Display", desk, screen, new Vector3(0f, 1.12f, -0.12f), new Vector3(0.54f, 0.36f, 0.01f));
             CreateBox("Stand", desk, dark, new Vector3(0f, 0.88f, -0.16f), new Vector3(0.08f, 0.12f, 0.06f));
             CreateBox("Keyboard", desk, dark, new Vector3(0f, 0.835f, 0.12f), new Vector3(0.42f, 0.03f, 0.16f));
         }

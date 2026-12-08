@@ -11,6 +11,7 @@ using CatQuarium.Events;
 using CatQuarium.Fishing;
 using CatQuarium.Stock;
 using CatQuarium.Tanks;
+using CatQuarium.Upgrades;
 using FishNet.Managing;
 using FishNet.Object;
 using FishNet.Transporting;
@@ -131,7 +132,7 @@ namespace CatQuarium.Save
                 // Before anyone joins, so each player is handed their fish as they arrive.
                 foreach (SavedBucket bucket in data.buckets)
                 {
-                    _buckets.Keep(bucket.player, ToCatches(bucket.fish));
+                    _buckets.Keep(bucket.player, ToCatches(bucket.fish), bucket.upgrades);
                 }
             }
 
@@ -204,6 +205,12 @@ namespace CatQuarium.Save
                 data.prices.Add(new SavedPrice { item = price.Key, price = price.Value });
             }
 
+            BusinessUpgrades upgrades = _account.GetComponent<BusinessUpgrades>();
+            for (int i = 0; i < UpgradeCatalogSO.KindCount; i++)
+            {
+                data.upgrades.Add(upgrades.Level((UpgradeKind)i));
+            }
+
             CaptureUnpaid(data);
             CaptureDirt(data);
             foreach (PlacedItem placed in FindObjectsByType<PlacedItem>())
@@ -228,9 +235,12 @@ namespace CatQuarium.Save
                 });
             }
 
-            foreach ((string player, IReadOnlyList<FishCatch> fish) in _buckets.All())
+            foreach ((string player, IReadOnlyList<FishCatch> fish, int[] levels) in _buckets.All())
             {
-                data.buckets.Add(new SavedBucket { player = player, fish = ToSaved(fish) });
+                data.buckets.Add(new SavedBucket
+                {
+                    player = player, fish = ToSaved(fish), upgrades = new List<int>(levels)
+                });
             }
 
             return data;
@@ -307,6 +317,13 @@ namespace CatQuarium.Save
             if (data.fins >= 0)
             {
                 _account.Restore(data.fins);
+            }
+
+            // Before the shelves, so that the rooms they stand in are open.
+            BusinessUpgrades upgrades = _account.GetComponent<BusinessUpgrades>();
+            for (int i = 0; i < data.upgrades.Count && i < UpgradeCatalogSO.KindCount; i++)
+            {
+                upgrades.SetLevel((UpgradeKind)i, data.upgrades[i]);
             }
 
             PriceList prices = _account.GetComponent<PriceList>();

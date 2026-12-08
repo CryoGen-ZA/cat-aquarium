@@ -102,11 +102,12 @@ namespace CatQuarium.Vehicles
 
         /// <summary>
         /// Share of the drive force left at a forward speed: full until close to the limit in the direction pedalled.
+        /// <paramref name="boost"/> scales the forward limits.
         /// </summary>
-        public static float DriveScale(BicycleSO bike, float speed, float throttle, bool sprint)
+        public static float DriveScale(BicycleSO bike, float speed, float throttle, bool sprint, float boost = 1f)
         {
             float room = throttle > 0f
-                ? (sprint ? bike.SprintSpeed : bike.TopSpeed) - speed
+                ? (sprint ? bike.SprintSpeed : bike.TopSpeed) * boost - speed
                 : bike.ReverseSpeed + speed;
             return Mathf.Clamp01(room / SpeedFade);
         }
@@ -135,12 +136,13 @@ namespace CatQuarium.Vehicles
         /// <param name="throttle">-1 (backwards) to 1.</param>
         /// <param name="steer">-1 (left) to 1.</param>
         /// <param name="brake">0 to 1. Slows to a standstill without ever reversing.</param>
-        public void Simulate(float throttle, float steer, float brake, bool sprint, float deltaTime)
+        /// <param name="boost">Scales the pedal force and forward speed limits.</param>
+        public void Simulate(float throttle, float steer, float brake, bool sprint, float deltaTime, float boost = 1f)
         {
             float speed = Vector3.Dot(transform.forward, Body.linearVelocity);
             float maxSteer = MaxSteer(config, speed, _wheelbase);
-            float driveScale = DriveScale(config, speed, throttle, sprint);
-            float drive = throttle * config.PedalForce * driveScale;
+            float driveScale = DriveScale(config, speed, throttle, sprint, boost);
+            float drive = throttle * config.PedalForce * boost * driveScale;
             bool grounded = false;
             Vector3 ground = Vector3.zero;
             foreach (ArcadeWheel wheel in wheels)
@@ -175,9 +177,9 @@ namespace CatQuarium.Vehicles
                 if (throttle != 0f)
                 {
                     Vector3 direction = transform.forward * Mathf.Sign(throttle);
-                    float boost = HillBoost(config, ground, direction) * Mathf.Abs(throttle) * driveScale;
+                    float climb = HillBoost(config, ground, direction) * Mathf.Abs(throttle) * driveScale;
                     // At the centre of mass, so it never pitches the bicycle.
-                    Body.AddForce(Vector3.ProjectOnPlane(direction, ground).normalized * boost, ForceMode.Acceleration);
+                    Body.AddForce(Vector3.ProjectOnPlane(direction, ground).normalized * climb, ForceMode.Acceleration);
                 }
                 else if (brake > 0f && Body.linearVelocity.magnitude < HoldSpeed)
                 {

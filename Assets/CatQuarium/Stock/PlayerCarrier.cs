@@ -1,3 +1,4 @@
+using CatQuarium.Economy;
 using CatQuarium.Building;
 using CatQuarium.Interaction;
 using CatQuarium.Player;
@@ -120,12 +121,27 @@ namespace CatQuarium.Stock
             }
         }
 
-        /// Asks the host to deliver a crate of a product.
+        /// <summary>
+        /// Why a crate cannot be ordered, or null if it can.
+        /// </summary>
+        /// <param name="hasSpot">Whether a delivery spot is free.</param>
+        /// <param name="price">Cents the crate costs.</param>
+        /// <param name="balance">Cents held.</param>
+        public static string OrderRefusal(bool hasSpot, int price, int balance)
+        {
+            if (!hasSpot) return "No room";
+            return BusinessAccount.CanAfford(balance, price) ? null : "Not enough Fins";
+        }
+
+        /// Asks the host to deliver a crate of a product, paid for by the business.
         [ServerRpc]
         public void RequestOrder(int product)
         {
             if (product < 0 || product >= products.Products.Count) return;
             if (!_delivery.TryFindFreeSpot(products.CrateSize, out Transform spot)) return;
+
+            BusinessAccount account = FindAnyObjectByType<BusinessAccount>();
+            if (account == null || !account.TrySpend(products.Products[product].CratePrice)) return;
 
             NetworkObject delivered = Instantiate(products.CratePrefab, spot.position, spot.rotation);
             ServerManager.Spawn(delivered);

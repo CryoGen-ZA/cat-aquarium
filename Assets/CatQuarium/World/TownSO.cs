@@ -45,6 +45,12 @@ namespace CatQuarium.World
         [Header("Park (relative to the centre)")]
         [SerializeField] private Rect park = new Rect(-27.5f, -26.5f, 28f, 28.5f);
 
+        [Header("Shop expansions")]
+        [Tooltip("Width of the wing to the left of the shop, seen from above with its front away from you.")]
+        [SerializeField] private float leftWingWidth = 6f;
+        [Tooltip("Width of each of the two wings to its right.")]
+        [SerializeField] private float rightWingWidth = 4.5f;
+
         [Header("Buildings")]
         [Tooltip("How far a building's front may stand back from the pavement it faces.")]
         [SerializeField] private float maxSetback = 3f;
@@ -52,8 +58,6 @@ namespace CatQuarium.World
         {
             new TownBuilding("Fish Shop", TownBuildingKind.Shop, TownFacing.South, new Vector2(-12f, 24f),
                 new Vector3(12f, 4.5f, 14f), new Color(0.35f, 0.65f, 0.75f), true, 4f),
-            new TownBuilding("Bakery", TownBuildingKind.Shop, TownFacing.South, new Vector2(-23f, 23f),
-                new Vector3(8f, 7f, 12f), new Color(0.9f, 0.75f, 0.55f)),
             new TownBuilding("Hardware", TownBuildingKind.Shop, TownFacing.South, new Vector2(-48f, 23f),
                 new Vector3(10f, 7f, 12f), new Color(0.65f, 0.34f, 0.27f)),
             new TownBuilding("Pawn Shop", TownBuildingKind.Shop, TownFacing.South, new Vector2(19f, 22f),
@@ -125,6 +129,12 @@ namespace CatQuarium.World
         public TownStreet[] Streets => streets;
         public float PavementWidth => pavementWidth;
         public Rect Park => park;
+
+        /// The rooms that can be added to an enterable building.
+        public ShopPlan PlanFor(TownBuilding shop)
+        {
+            return new ShopPlan(shop.Size, shop.BackroomDepth, leftWingWidth, rightWingWidth);
+        }
 
         private void OnValidate()
         {
@@ -203,6 +213,11 @@ namespace CatQuarium.World
                 problems.Add($"building {index}'s backroom must be shallower than the building.");
             }
 
+            if (building.Enterable)
+            {
+                FindExpansionProblems(index, problems);
+            }
+
             if (OverlapsStreet(footprint) || footprint.Overlaps(park))
             {
                 problems.Add($"building {index} stands on a street or the park.");
@@ -218,6 +233,33 @@ namespace CatQuarium.World
                 if (footprint.Overlaps(buildings[other].Footprint))
                 {
                     problems.Add($"buildings {index} and {other} overlap.");
+                }
+            }
+        }
+
+        // The ground the shop will take up once it has grown.
+        private void FindExpansionProblems(int index, List<string> problems)
+        {
+            TownBuilding shop = buildings[index];
+            ShopPlan plan = PlanFor(shop);
+            Rect[] rooms = { plan.LeftWing, plan.RightWing, plan.FarWing, plan.Breeding, plan.BreedingExtension };
+            Vector2 right = new Vector2(shop.Facing.y, -shop.Facing.x);
+            foreach (Rect room in rooms)
+            {
+                Vector2 a = shop.Offset + right * room.xMin + shop.Facing * room.yMin;
+                Vector2 b = shop.Offset + right * room.xMax + shop.Facing * room.yMax;
+                Rect area = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x),
+                    Mathf.Max(a.y, b.y));
+                bool blocked = !OnFlatGround(area) || OverlapsStreet(area) || area.Overlaps(park);
+                for (int other = 0; other < buildings.Length; other++)
+                {
+                    blocked |= other != index && area.Overlaps(buildings[other].Footprint);
+                }
+
+                if (blocked)
+                {
+                    problems.Add($"building {index} has no space to expand into.");
+                    return;
                 }
             }
         }

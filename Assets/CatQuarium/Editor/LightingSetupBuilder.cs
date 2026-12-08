@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using CatQuarium.Upgrades;
 using FishNet.Object;
 using UnityEditor;
 using UnityEngine;
@@ -22,11 +24,18 @@ namespace CatQuarium.Editor
                 light.lightmapBakeType = LightmapBakeType.Mixed;
             }
 
+            // Walls an upgrade takes down are left out, or the probes where they stood would stay dark once they are gone.
+            List<GameObject> barriers = new List<GameObject>();
+            foreach (UpgradeGate gate in Object.FindObjectsByType<UpgradeGate>())
+            {
+                gate.GetBarriers(barriers);
+            }
+
             Bounds town = default;
             bool any = false;
             foreach (MeshRenderer renderer in Object.FindObjectsByType<MeshRenderer>())
             {
-                if (!Contributes(renderer)) continue;
+                if (!Contributes(renderer) || IsPartOf(renderer.transform, barriers)) continue;
 
                 GameObjectUtility.SetStaticEditorFlags(renderer.gameObject,
                     GameObjectUtility.GetStaticEditorFlags(renderer.gameObject) | StaticEditorFlags.ContributeGI);
@@ -57,6 +66,16 @@ namespace CatQuarium.Editor
             probes.size = town.size;
 
             AssignSettings();
+        }
+
+        private static bool IsPartOf(Transform part, List<GameObject> wholes)
+        {
+            foreach (GameObject whole in wholes)
+            {
+                if (part.IsChildOf(whole.transform)) return true;
+            }
+
+            return false;
         }
 
         private static bool Contributes(MeshRenderer renderer)

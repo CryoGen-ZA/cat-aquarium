@@ -324,7 +324,7 @@ namespace CatQuarium.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static UIDocument AddDocument(GameObject host, string layout, string panelName,
+        internal static UIDocument AddDocument(GameObject host, string layout, string panelName,
             System.Action<PanelSettings> configure)
         {
             const string folder = Root + "/UI";

@@ -40,7 +40,7 @@ namespace CatQuarium.Fishing
         [Header("Fish")]
         [Tooltip("Chance that a caught fish has a rare colour.")]
         [SerializeField, Range(0f, 1f)] private float mutationChance = 0.05f;
-        [SerializeField] private int bucketCapacity = 20;
+        [SerializeField] private int bucketCapacity = 5;
         [SerializeField] private FishSO[] fish = Array.Empty<FishSO>();
 
         public float MinCastSpeed => minCastSpeed;
@@ -65,6 +65,7 @@ namespace CatQuarium.Fishing
         public Vector2 RestDuration => restDuration;
 
         public float MutationChance => mutationChance;
+        /// Fish a bucket holds before any upgrade.
         public int BucketCapacity => bucketCapacity;
         public IReadOnlyList<FishSO> Fish => fish;
 
@@ -79,13 +80,14 @@ namespace CatQuarium.Fishing
         /// </summary>
         /// <param name="water">The water the line is in.</param>
         /// <param name="roll">Random value from 0 to 1.</param>
-        /// <returns>The fish, or null if nothing lives in that water.</returns>
-        public FishSO PickFish(WaterType water, float roll)
+        /// <param name="best">The rarest kind the angler's rod can take.</param>
+        /// <returns>The fish, or null if nothing the rod can take lives in that water.</returns>
+        public FishSO PickFish(WaterType water, float roll, FishRarity best = FishRarity.Common)
         {
             float total = 0f;
             foreach (FishSO candidate in fish)
             {
-                if (CanBite(candidate, water))
+                if (CanBite(candidate, water, best))
                 {
                     total += candidate.RarityWeight;
                 }
@@ -95,7 +97,7 @@ namespace CatQuarium.Fishing
             FishSO picked = null;
             foreach (FishSO candidate in fish)
             {
-                if (!CanBite(candidate, water)) continue;
+                if (!CanBite(candidate, water, best)) continue;
 
                 picked = candidate;
                 remaining -= candidate.RarityWeight;
@@ -105,9 +107,9 @@ namespace CatQuarium.Fishing
             return picked;
         }
 
-        private bool CanBite(FishSO candidate, WaterType water)
+        private static bool CanBite(FishSO candidate, WaterType water, FishRarity best)
         {
-            return candidate != null && candidate.Water == water;
+            return candidate != null && candidate.Water == water && candidate.Rarity <= best;
         }
 
         private void OnValidate()
@@ -142,7 +144,7 @@ namespace CatQuarium.Fishing
             {
                 if (PickFish(water, 0f) == null)
                 {
-                    Debug.LogError($"{name}: no fish lives in {water} water.", this);
+                    Debug.LogError($"{name}: no common fish lives in {water} water.", this);
                 }
             }
         }

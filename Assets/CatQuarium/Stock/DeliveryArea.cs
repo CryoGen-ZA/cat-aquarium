@@ -10,7 +10,7 @@ namespace CatQuarium.Stock
     {
         [SerializeField] private Transform[] spots;
 
-        /// Raised when a crate appears, moves or goes, which may free or fill a spot.
+        /// Raised when a crate appears, moves or goes, which may free or fill a spot, or when any stock changes.
         [AutoStaticsCleanup]
         public static event Action Changed;
 

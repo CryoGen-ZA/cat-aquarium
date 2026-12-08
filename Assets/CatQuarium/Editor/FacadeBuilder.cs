@@ -79,6 +79,29 @@ namespace CatQuarium.Editor
             }
         }
 
+        /// A wing added to the side of a building: its forecourt, window, awning and roof.
+        internal void DressWing(Transform root, Rect floor, float height, int index)
+        {
+            Transform wing = new GameObject("WingFront").transform;
+            wing.SetParent(root, false);
+            wing.localPosition = new Vector3(floor.center.x, 0f, 0f);
+            float front = floor.yMax;
+            CreateBox("Forecourt", wing, _paving, new Vector3(0f, 0.025f, front + 0.5f),
+                new Vector3(floor.width, 0.02f, 1.05f));
+            CreateWindow(wing, Vector3.forward, front, 0f, 1.5f, new Vector2(2f, 1.2f));
+            CreateAwning(wing, _awnings[index % _awnings.Length], new Vector3(floor.width, height, front * 2f), 0f,
+                2.5f, 2.8f);
+        }
+
+        /// A flat roof over part of a building, from its floor rectangle.
+        internal void CreateRoofOver(Transform root, Rect floor, float height)
+        {
+            Transform roof = new GameObject("WingRoof").transform;
+            roof.SetParent(root, false);
+            roof.localPosition = new Vector3(floor.center.x, 0f, floor.center.y);
+            CreateFlatRoof(roof, new Vector3(floor.width, height, floor.height));
+        }
+
         private void DressShop(Transform root, TownBuilding building, Material awning)
         {
             Vector3 size = building.Size;

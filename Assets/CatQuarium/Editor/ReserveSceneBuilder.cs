@@ -11,6 +11,7 @@ using CatQuarium.Fishing;
 using CatQuarium.Net;
 using CatQuarium.Npc;
 using CatQuarium.Stock;
+using CatQuarium.Upgrades;
 using CatQuarium.Vehicles;
 using CatQuarium.Player;
 using CatQuarium.World;
@@ -62,6 +63,7 @@ namespace CatQuarium.Editor
             ReserveTerrainSO terrain = LoadOrCreate<ReserveTerrainSO>(ConfigFolder + "/ReserveTerrain.asset");
             PlayerMovementSO movement = LoadOrCreate<PlayerMovementSO>(ConfigFolder + "/PlayerMovement.asset");
             FishingSO fishing = LoadOrCreateFishing();
+            UpgradeCatalogSO upgrades = LoadOrCreate<UpgradeCatalogSO>(ConfigFolder + "/Upgrades.asset");
             TownSO town = LoadOrCreateTown(terrain);
             ReserveHeightmap heightmap = new ReserveHeightmap(terrain, town);
 
@@ -73,9 +75,10 @@ namespace CatQuarium.Editor
             new TownBuilder(town, heightmap, rod, mop).Build();
             new StreetBuilder(town).Build();
             ProductCatalogSO products = StockPrefabBuilder.Build();
+            ComputerBuilder.Build(products);
             BuildCatalogSO catalog = BuildingPrefabBuilder.Build(fishing, products);
-            NetworkObject player = new PlayerPrefabBuilder(movement, fishing, catalog, products, equipment, rod, mop)
-                .Build();
+            NetworkObject player = new PlayerPrefabBuilder(movement, fishing, catalog, products, equipment, rod, mop,
+                upgrades).Build();
             CoopSO coop = LoadOrCreate<CoopSO>(ConfigFolder + "/Coop.asset");
             CoopSceneBuilder.Build(coop, town, heightmap, player, catalog, products, fishing);
             BicycleBuilder.Build(LoadOrCreate<BicycleSO>(ConfigFolder + "/Bicycle.asset"), coop, town, heightmap);
@@ -83,7 +86,7 @@ namespace CatQuarium.Editor
             ShopSignBuilder.Build(town, heightmap, cycle);
             Set(Object.FindAnyObjectByType<StreetLamps>(), "cycle", cycle);
             TownNpcBuilder.Build(LoadOrCreate<TownNpcSO>(ConfigFolder + "/TownNpc.asset"), town);
-            CreateBusinessAccount(LoadOrCreate<EconomySO>(ConfigFolder + "/Economy.asset"));
+            CreateBusinessAccount(LoadOrCreate<EconomySO>(ConfigFolder + "/Economy.asset"), upgrades);
             DirtBuilder.Build(LoadOrCreate<DirtSO>(ConfigFolder + "/Dirt.asset"), mop);
             CustomerBuilder.Build(LoadOrCreate<CustomerSO>(ConfigFolder + "/Customers.asset"), town, heightmap,
                 catalog, products, fishing);
@@ -176,12 +179,13 @@ namespace CatQuarium.Editor
             return cycle;
         }
 
-        private static void CreateBusinessAccount(EconomySO config)
+        private static void CreateBusinessAccount(EconomySO config, UpgradeCatalogSO upgrades)
         {
             FinIconBuilder.Assign(config);
             GameObject accountObject = new GameObject("BusinessAccount", typeof(NetworkObject));
             Set(accountObject.AddComponent<BusinessAccount>(), "config", config);
             Set(accountObject.AddComponent<PriceList>(), "config", config);
+            Set(accountObject.AddComponent<BusinessUpgrades>(), "catalog", upgrades);
         }
 
         private static void CreateTerrain(ReserveTerrainSO settings, TownSO town, ReserveHeightmap heightmap)
@@ -442,27 +446,27 @@ namespace CatQuarium.Editor
                 CreateFish("Clownfish", WaterType.Ocean, 3f, 0.8f, 20, 3,
                     new Color(1f, 0.45f, 0.1f)),
                 CreateFish("Royal Gramma", WaterType.Ocean, 2f, 0.9f, 25, 3,
-                    new Color(0.6f, 0.2f, 0.8f)),
+                    new Color(0.6f, 0.2f, 0.8f), FishRarity.Rare),
                 CreateFish("Yellowtail Damselfish", WaterType.Ocean, 3f, 1f, 15, 2,
                     new Color(0.15f, 0.35f, 0.95f)),
                 CreateFish("Firefish Goby", WaterType.Ocean, 1f, 1.1f, 30, 3,
-                    new Color(0.95f, 0.25f, 0.2f)),
+                    new Color(0.95f, 0.25f, 0.2f), FishRarity.Legendary),
                 CreateFish("Neon Tetra", WaterType.River, 3f, 0.6f, 8, 1,
                     new Color(0.1f, 0.85f, 0.95f)),
                 CreateFish("Zebra Danio", WaterType.River, 3f, 0.7f, 6, 1,
                     new Color(0.75f, 0.78f, 0.85f)),
                 CreateFish("Cherry Barb", WaterType.River, 2f, 0.8f, 10, 2,
-                    new Color(0.8f, 0.1f, 0.15f)),
+                    new Color(0.8f, 0.1f, 0.15f), FishRarity.Rare),
                 CreateFish("Corydoras", WaterType.River, 1f, 1.1f, 15, 2,
-                    new Color(0.55f, 0.45f, 0.3f)),
+                    new Color(0.55f, 0.45f, 0.3f), FishRarity.Epic),
                 CreateFish("Goldfish", WaterType.Lake, 3f, 0.9f, 12, 6,
                     new Color(1f, 0.65f, 0.05f)),
                 CreateFish("Guppy", WaterType.Lake, 3f, 0.6f, 6, 1,
                     new Color(0.5f, 0.9f, 0.35f)),
                 CreateFish("Dwarf Gourami", WaterType.Lake, 2f, 0.8f, 15, 3,
-                    new Color(0.95f, 0.45f, 0.55f)),
+                    new Color(0.95f, 0.45f, 0.55f), FishRarity.Rare),
                 CreateFish("Yellow Lab Cichlid", WaterType.Lake, 1f, 1.2f, 25, 4,
-                    new Color(1f, 0.9f, 0.1f))
+                    new Color(1f, 0.9f, 0.1f), FishRarity.Epic)
             };
 
             FishingSO fishing = ScriptableObject.CreateInstance<FishingSO>();
@@ -480,7 +484,7 @@ namespace CatQuarium.Editor
         }
 
         private static FishSO CreateFish(string name, WaterType water, float rarity, float strength, int price,
-            int space, Color colour)
+            int space, Color colour, FishRarity tier = FishRarity.Common)
         {
             string path = $"{FishFolder}/{name.Replace(" ", string.Empty)}.asset";
             FishSO existing = AssetDatabase.LoadAssetAtPath<FishSO>(path);
@@ -490,6 +494,7 @@ namespace CatQuarium.Editor
             SerializedObject serialized = new SerializedObject(fish);
             serialized.FindProperty("displayName").stringValue = name;
             serialized.FindProperty("water").intValue = (int)water;
+            serialized.FindProperty("rarity").intValue = (int)tier;
             serialized.FindProperty("rarityWeight").floatValue = rarity;
             serialized.FindProperty("strength").floatValue = strength;
             serialized.FindProperty("defaultPrice").intValue = price;

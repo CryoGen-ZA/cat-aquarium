@@ -62,6 +62,7 @@ namespace CatQuarium.Stock
         public override void OnStopNetwork()
         {
             Attach(null);
+            DeliveryArea.NotifyChanged();
         }
 
         public string GetPrompt(PlayerInteractor who)
@@ -139,6 +140,7 @@ namespace CatQuarium.Stock
 
         private void ShowContents()
         {
+            DeliveryArea.NotifyChanged();
             if (Contents.IsEmpty) return;
 
             ProductSO product = Product;

@@ -21,8 +21,8 @@ namespace CatQuarium.Editor
         private const float PlaceSpacing = 0.9f;
         // From the shop wall to the nearest place, clear of the shop's no-riding zone.
         private const float PlaceFromWall = 1.5f;
-        // How far back from the shop front the middle of a standing bicycle is.
-        private const float PlaceFromFront = 1f;
+        // How far in from the shop's back wall line the middle of a standing bicycle is.
+        private const float PlaceFromBack = 1f;
         // From the middle of a standing bicycle back to the rail behind it.
         private const float RailBehind = 0.95f;
 
@@ -35,22 +35,19 @@ namespace CatQuarium.Editor
             CreateStand(prefab, coop.MaxPlayers, town.Centre, shop, heightmap);
         }
 
-        // Beside the shop on the side facing the square, with the bicycles ready to ride out forwards.
+        // Behind the shop's left wing, with the bicycles ready to ride out forwards, away from the shop.
         private static void CreateStand(NetworkObject prefab, int count, Vector2 townCentre, TownBuilding shop,
             ReserveHeightmap heightmap)
         {
             Material wood = CreateLitMaterial("BicycleStand", new Color(0.4f, 0.26f, 0.14f));
-            Vector3 facing = new Vector3(shop.Facing.x, 0f, shop.Facing.y);
+            Vector3 shopFacing = new Vector3(shop.Facing.x, 0f, shop.Facing.y);
+            Vector3 side = Quaternion.LookRotation(shopFacing) * Vector3.left;
+            Vector3 facing = -shopFacing;
             Quaternion rotation = Quaternion.LookRotation(facing);
-            Vector3 side = rotation * Vector3.right;
-            if (Vector3.Dot(side, new Vector3(-shop.Offset.x, 0f, -shop.Offset.y)) < 0f)
-            {
-                side = -side;
-            }
 
             Vector2 centre = townCentre + shop.Offset;
             Vector3 first = new Vector3(centre.x, 0f, centre.y) + side * (shop.Size.x * 0.5f + PlaceFromWall)
-                + facing * (shop.Size.z * 0.5f - PlaceFromFront);
+                + facing * (shop.Size.z * 0.5f - PlaceFromBack);
             Vector3 middle = first + side * ((count - 1) * PlaceSpacing * 0.5f);
 
             Transform stand = new GameObject("BicycleStand").transform;

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
   displayName: Firefish Goby
   water: 1
+  rarity: 3
   rarityWeight: 1
   strength: 1.1
   defaultPrice: 30

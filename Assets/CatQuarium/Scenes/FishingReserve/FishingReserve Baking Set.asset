@@ -95,11 +95,11 @@ MonoBehaviour:
         hasOnlyBiggerBricks: 0
     - position: {x: 5, y: 0, z: 3}
       index: 9
-      probeCount: 81408
+      probeCount: 80320
       minSubdiv: 0
       indexChunkCount: 91
       shChunkCount: 10
-      bricksCount: 1272
+      bricksCount: 1255
       indirectionEntryInfo:
       - positionInBricks: {x: 135, y: 0, z: 81}
         minSubdiv: 0
@@ -123,11 +123,11 @@ MonoBehaviour:
         hasOnlyBiggerBricks: 0
     - position: {x: 6, y: 0, z: 3}
       index: 10
-      probeCount: 87744
+      probeCount: 88640
       minSubdiv: 0
       indexChunkCount: 91
       shChunkCount: 11
-      bricksCount: 1371
+      bricksCount: 1385
       indirectionEntryInfo:
       - positionInBricks: {x: 162, y: 0, z: 81}
         minSubdiv: 0
@@ -165,7 +165,7 @@ MonoBehaviour:
     - Night
     - Midday
     m_Values:
-    - sceneHash: -1757284842
+    - sceneHash: 1704525156
       cellDataAsset:
         m_AssetGUID: 72182f3c6c6613cbab5797e945bcb39d
         m_StreamableAssetPath: APVStreamingAssets/ece2db7e914d8854aa6a518165e85c32/72182f3c6c6613cbab5797e945bcb39d.bytes
@@ -226,7 +226,7 @@ MonoBehaviour:
           - offset: 0
             elementCount: 11
         m_Asset: {fileID: 0}
-    - sceneHash: -1757284842
+    - sceneHash: 1704525156
       cellDataAsset:
         m_AssetGUID: 765ee784eec70518392cd7a9f96c18c5
         m_StreamableAssetPath: APVStreamingAssets/ece2db7e914d8854aa6a518165e85c32/765ee784eec70518392cd7a9f96c18c5.bytes
@@ -287,7 +287,7 @@ MonoBehaviour:
           - offset: 0
             elementCount: 11
         m_Asset: {fileID: 0}
-    - sceneHash: -1757284842
+    - sceneHash: 1704525156
       cellDataAsset:
         m_AssetGUID: 620d1b3a203d2d855bae195cc303ee0f
         m_StreamableAssetPath: APVStreamingAssets/ece2db7e914d8854aa6a518165e85c32/620d1b3a203d2d855bae195cc303ee0f.bytes
@@ -348,7 +348,7 @@ MonoBehaviour:
           - offset: 0
             elementCount: 11
         m_Asset: {fileID: 0}
-    - sceneHash: -1757284842
+    - sceneHash: 1704525156
       cellDataAsset:
         m_AssetGUID: 3564b1429aec2851093954b249fd51c8
         m_StreamableAssetPath: APVStreamingAssets/ece2db7e914d8854aa6a518165e85c32/3564b1429aec2851093954b249fd51c8.bytes
@@ -423,11 +423,11 @@ MonoBehaviour:
       - offset: 3168
         elementCount: 1799
       - offset: 31952
-        elementCount: 1272
-      - offset: 52304
+        elementCount: 1255
+      - offset: 52032
         elementCount: 2104
-      - offset: 85968
-        elementCount: 1371
+      - offset: 85696
+        elementCount: 1385
     m_Asset: {fileID: 4900000, guid: fdaa5af13d1a649c79ed23620410dc75, type: 3}
   cellSupportDataAsset:
     m_AssetGUID: e6d29f5baa4c8ca78b84b680db1cc8de
@@ -482,7 +482,7 @@ MonoBehaviour:
   supportLayerMaskChunkSize: 0
   supportOffsetsChunkSize: 0
   supportDataChunkSize: 163840
-  lightingScenario: Evening
+  lightingScenario: Morning
   version: 2
   freezePlacement: 0
   probeOffset: {x: 0, y: 0, z: 0}

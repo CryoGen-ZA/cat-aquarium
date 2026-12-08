@@ -38,6 +38,13 @@ namespace CatQuarium.Items
             return true;
         }
 
+        /// Puts back an item already held, even over capacity, so that nothing saved is lost.
+        public void Restore(T item)
+        {
+            _items.Add(item);
+            Changed?.Invoke();
+        }
+
         /// Removes the item at a position in <see cref="Items"/>.
         public void RemoveAt(int index)
         {

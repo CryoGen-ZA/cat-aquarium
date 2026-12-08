@@ -417,11 +417,22 @@ Label {
     font-size: 22px;
 }
 
-.end-day {
-    width: 360px;
-    height: 56px;
-    margin-top: 8px;
-    font-size: 26px;
+.covered {
+    display: none;
+}
+
+.computer-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 40px;
+}
+
+.computer-hint {
+    bottom: 4px;
+    height: 30px;
+    font-size: 22px;
 }
 
 /* Build menu tabs */

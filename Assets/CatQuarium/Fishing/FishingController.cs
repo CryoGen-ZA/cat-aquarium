@@ -1,6 +1,7 @@
 using System;
 using CatQuarium.Equipment;
 using CatQuarium.Player;
+using CatQuarium.Upgrades;
 using CatQuarium.World;
 using FishNet.Connection;
 using FishNet.Object;
@@ -27,6 +28,7 @@ namespace CatQuarium.Fishing
         [SerializeField] private FirstPersonController player;
         [SerializeField] private PlayerFishBucket bucket;
         [SerializeField] private PlayerHotbar hotbar;
+        [SerializeField] private PlayerUpgrades upgrades;
         [SerializeField] private EquipmentSO rod;
         [SerializeField] private Transform aim;
         [SerializeField] private Transform rodTip;
@@ -229,6 +231,8 @@ namespace CatQuarium.Fishing
             // The origin comes from the client, so keep it near that client's cat.
             origin = transform.position + Vector3.ClampMagnitude(origin - transform.position, MaxCastOriginDistance);
             float speed = _session.ReleaseCast();
+            _session.BestRarity = (FishRarity)upgrades.Level(UpgradeKind.FishingRod);
+            _session.RodSpeed = upgrades.Value(UpgradeKind.FishingRod, 1f);
             _flightPosition = origin;
             _bobberVelocity = direction.normalized * speed + Vector3.up * config.CastLift;
             _bobberPosition.Value = origin;

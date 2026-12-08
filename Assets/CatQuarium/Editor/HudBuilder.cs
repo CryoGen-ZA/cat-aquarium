@@ -2,6 +2,7 @@ using CatQuarium.Checkout;
 using CatQuarium.Customers;
 using CatQuarium.Building;
 using CatQuarium.Cleaning;
+using CatQuarium.Computer;
 using CatQuarium.Day;
 using CatQuarium.Economy;
 using CatQuarium.Equipment;
@@ -11,6 +12,7 @@ using CatQuarium.Player;
 using CatQuarium.Stock;
 using CatQuarium.Tanks;
 using CatQuarium.UI;
+using CatQuarium.Upgrades;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static CatQuarium.Editor.BuilderUtility;
@@ -113,19 +115,16 @@ namespace CatQuarium.Editor
         }
 
         /// Added separately, once the player component it sends orders through exists.
-        internal static void BuildOrderPanel(Hud hud, FirstPersonController player, PlayerCarrier carrier,
-            ProductCatalogSO products)
+        internal static void BuildComputerPanel(Hud hud, FirstPersonController player, PlayerCarrier carrier,
+            PlayerUpgrades upgrades, Camera view)
         {
-            EndDayButton endDay = hud.Root.AddComponent<EndDayButton>();
-            Set(endDay, "document", hud.Document);
-
-            OrderPanel order = hud.Root.AddComponent<OrderPanel>();
-            Set(order, "player", player);
-            Set(order, "document", hud.Document);
-            Set(order, "interactor", hud.Interactor);
-            Set(order, "catalog", products);
-            Set(order, "carrier", carrier);
-            Set(order, "endDay", endDay);
+            ComputerPanel computer = hud.Root.AddComponent<ComputerPanel>();
+            Set(computer, "player", player);
+            Set(computer, "document", hud.Document);
+            Set(computer, "interactor", hud.Interactor);
+            Set(computer, "view", view);
+            Set(computer, "carrier", carrier);
+            Set(computer, "upgrades", upgrades);
         }
     }
 }

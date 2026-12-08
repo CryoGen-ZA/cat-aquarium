@@ -5,12 +5,22 @@ using UnityEngine;
 
 namespace CatQuarium.Fishing
 {
+    /// Which fishing rod a species needs: each step up takes one more rod upgrade.
+    public enum FishRarity
+    {
+        Common,
+        Rare,
+        Epic,
+        Legendary
+    }
+
     /// A catchable fish species.
     [CreateAssetMenu(menuName = "Cat-Quarium/Fish", fileName = "Fish")]
     public class FishSO : ScriptableObject, ISellable
     {
         [SerializeField] private string displayName;
         [SerializeField] private WaterType water = WaterType.Lake;
+        [SerializeField] private FishRarity rarity;
         [Tooltip("Relative chance of biting compared with other fish in the same water.")]
         [SerializeField] private float rarityWeight = 1f;
         [Tooltip("Higher values pull harder and reel in slower.")]
@@ -25,6 +35,7 @@ namespace CatQuarium.Fishing
 
         public string DisplayName => displayName;
         public WaterType Water => water;
+        public FishRarity Rarity => rarity;
         public float RarityWeight => rarityWeight;
         public float Strength => strength;
         public int DefaultPrice => Money.FromFins(defaultPrice);

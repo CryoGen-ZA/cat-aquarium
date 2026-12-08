@@ -49,6 +49,9 @@ namespace CatQuarium.Player
         public float LookYaw => _lookYaw;
         public float LookPitch => _pitch;
 
+        /// Scales walking and running.
+        public float SpeedMultiplier { get; set; } = 1f;
+
         private void Awake()
         {
             _body = GetComponent<CharacterController>();
@@ -164,7 +167,7 @@ namespace CatQuarium.Player
             Vector2 input = _menuOpen
                 ? Vector2.zero
                 : Vector2.ClampMagnitude(move.action.ReadValue<Vector2>(), 1f);
-            float speed = sprint.action.IsPressed() ? config.SprintSpeed : config.WalkSpeed;
+            float speed = (sprint.action.IsPressed() ? config.SprintSpeed : config.WalkSpeed) * SpeedMultiplier;
             Vector3 velocity = (transform.right * input.x + transform.forward * input.y) * speed;
             velocity = LimitToShallows(velocity);
 

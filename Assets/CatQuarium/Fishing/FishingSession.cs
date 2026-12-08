@@ -34,6 +34,12 @@ namespace CatQuarium.Fishing
         public float Progress { get; private set; }
         public bool IsFishPulling { get; private set; }
 
+        /// The rarest kind of fish the rod can take.
+        public FishRarity BestRarity { get; set; }
+
+        /// Shortens the wait for a bite and speeds up reeling.
+        public float RodSpeed { get; set; } = 1f;
+
         /// Starts building cast power. Only valid when idle.
         public void BeginCharge()
         {
@@ -58,7 +64,7 @@ namespace CatQuarium.Fishing
             if (State != FishingState.Casting) return;
 
             _water = water;
-            _timer = Roll(_config.BiteDelay);
+            _timer = Roll(_config.BiteDelay) / RodSpeed;
             SetState(FishingState.Waiting);
         }
 
@@ -132,10 +138,10 @@ namespace CatQuarium.Fishing
             _timer -= deltaTime;
             if (_timer > 0f) return;
 
-            _fish = _config.PickFish(_water, _random());
+            _fish = _config.PickFish(_water, _random(), BestRarity);
             if (_fish == null)
             {
-                _timer = Roll(_config.BiteDelay);
+                _timer = Roll(_config.BiteDelay) / RodSpeed;
                 return;
             }
 
@@ -152,7 +158,7 @@ namespace CatQuarium.Fishing
                 float strain = IsFishPulling ? _config.PullTensionMultiplier * _fish.Strength : 1f;
                 float gain = IsFishPulling ? _config.PullingReelFactor : 1f;
                 Tension += _config.TensionRise * strain * deltaTime;
-                Progress += _config.ReelRate * gain / _fish.Strength * deltaTime;
+                Progress += _config.ReelRate * RodSpeed * gain / _fish.Strength * deltaTime;
             }
             else
             {

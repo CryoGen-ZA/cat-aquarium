@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
   displayName: Cherry Barb
   water: 2
+  rarity: 1
   rarityWeight: 2
   strength: 0.8
   defaultPrice: 10

@@ -1,0 +1,46 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="project://database/Assets/CatQuarium/UI/Computer.uss" />
+    <ui:VisualElement name="monitor" class="monitor">
+        <ui:VisualElement name="screensaver" class="screensaver">
+            <ui:Label name="screensaverText" text="Cat-OS" class="screensaver__text" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="desktop" class="desktop hidden">
+            <ui:VisualElement class="desktop__area">
+                <ui:VisualElement class="icons">
+                    <ui:Button name="stockIcon" class="icon">
+                        <ui:VisualElement class="icon__picture icon__picture--stock">
+                            <ui:Label text="S" class="icon__letter" />
+                        </ui:VisualElement>
+                        <ui:Label text="Stock" class="icon__name" />
+                    </ui:Button>
+                    <ui:Button name="upgradesIcon" class="icon">
+                        <ui:VisualElement class="icon__picture icon__picture--upgrades">
+                            <ui:Label text="U" class="icon__letter" />
+                        </ui:VisualElement>
+                        <ui:Label text="Upgrades" class="icon__name" />
+                    </ui:Button>
+                </ui:VisualElement>
+
+                <ui:VisualElement name="window" class="window hidden">
+                    <ui:VisualElement class="window__bar">
+                        <ui:Label name="windowTitle" class="window__title" />
+                        <ui:Button name="windowClose" text="X" class="window__close" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="window__body">
+                        <ui:VisualElement name="stockApp" class="app" />
+                        <ui:VisualElement name="upgradesApp" class="app" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="taskbar">
+                <ui:Label text="Cat-OS" class="taskbar__start" />
+                <ui:VisualElement class="taskbar__space" />
+                <ui:Label name="balance" class="taskbar__text" />
+                <ui:Label name="clock" class="taskbar__text" />
+                <ui:Button name="endDay" text="End of Day" class="os-button taskbar__button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

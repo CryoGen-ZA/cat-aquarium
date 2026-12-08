@@ -102,13 +102,8 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="orderPanel" class="overlay hidden">
-            <ui:VisualElement class="panel panel--narrow">
-                <ui:Label text="Computer" class="panel__title" />
-                <ui:VisualElement name="orderList" class="panel__body" />
-                <ui:Button name="endDay" text="End of Day" class="button end-day" />
-                <ui:Label text="E to close" class="panel__close" />
-            </ui:VisualElement>
+        <ui:VisualElement name="computerPanel" class="computer-panel hidden" picking-mode="Ignore">
+            <ui:Label text="E or Esc to leave the computer" class="line computer-hint" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <ui:VisualElement name="buildMenu" class="overlay hidden">

@@ -24,6 +24,8 @@ host leaves everyone is returned to the menu.
 | Movement and look | Each player's machine (`NetworkTransform`) |
 | Casting, bobber, bites, reeling, catches | Host (`FishingController` runs `FishingSession`) |
 | Fish buckets | Host (`FishBucketStore`); only the owner receives their contents |
+| Upgrades | Host (`BusinessUpgrades` for the shop, `PlayerUpgrades` for each cat) |
+| Who is on the computer | Host (`ComputerTerminal`), one player at a time |
 
 Everything stays in one scene, so players can be anywhere in it at once. The player is `Generated/Player.prefab`;
 `LocalPlayerSetup` turns on input, camera and HUD only for your own cat.
@@ -53,9 +55,35 @@ join with `localhost` from a virtual player.
 Hold to charge a cast and release to throw. Click when the bobber dips, then hold to reel. Ease off while the fish
 pulls: full tension snaps the line, and a slack line lets the fish go.
 
+## Computer
+Press **E** at the backroom computer: the view moves up to the monitor and the mouse works its desktop. **E** or **Esc**
+leaves. One player uses it at a time. The taskbar shows the Fins and the day, and holds **End of Day**.
+
+- **Stock** lists each product's count on shelves and in crates, and orders crates.
+- **Upgrades** is a skill tree with a **Business** tab (shared by everyone) and a **Personal** tab (your cat only). Tiers
+  are bought in order, and both kinds are paid for with the business's Fins.
+
+The desktop is `UI/Computer.uxml`, drawn to a texture on the monitor (`ComputerDesktop`).
+
+## Upgrades
+| Upgrade | For | Effect |
+| --- | --- | --- |
+| Store Expansion I-III | Business | Opens a wing: first the east one, then two on the west |
+| Breeding Room I-II | Business | Opens a room off the backroom, then doubles it. Its tanks are stand-ins; fish cannot be bred yet |
+| Enhanced Fishing Rod I-III | Personal | Quicker bites and reeling; Rare, then Epic, then Legendary fish bite |
+| Enhanced Movement Speed | Personal | Faster walking and running |
+| Enhanced Bike Speed I-II | Personal | A faster bicycle while you drive |
+| Enhanced Bucket I-III | Personal | The bucket holds 8, 10, then 15 fish instead of 5 |
+
+Names, prices and strengths are in `Config/Upgrades`. Each species' rarity is in `Config/Fish/`; every water needs a
+common one. The host can set a level for free with the console command `Set Upgrade <kind> <level>`.
+
+The wings and breeding rooms are always built, shut off by walls that `UpgradeGate` removes. The lighting is baked once,
+with those walls left out, so growing the shop needs no extra scenarios.
+
 ## Bucket
 Each player has their own bucket (`PlayerFishBucket`). Open it to see each fish and release any of them. A full bucket
-stops you casting. The host keeps it across scene loads and drops it when you disconnect. Opening the bucket does not
+stops you casting. A save holding more fish than the bucket takes keeps them all; you cannot cast until there is room. The host keeps it across scene loads and drops it when you disconnect. Opening the bucket does not
 pause a fish on the line.
 
 ## Hotbar and equipment
@@ -83,14 +111,14 @@ only come while it is open.
 ## Saving
 Host from one of three slots: **New game**, or **Continue** where it was left. The host's game saves when a day ends,
 when hosting stops and when the game is closed. It keeps what is built, shelf stock, tank fish, crates, the day and time,
-the Fins, whether the shop is open, anything a customer had not yet paid for (it goes back on the shelves), and each player's bucket (a joined player is recognised by an id kept on their machine). Player positions, rods and
+the Fins, whether the shop is open, anything a customer had not yet paid for (it goes back on the shelves), the shop's upgrades, and each player's bucket and personal upgrades (a joined player is recognised by an id kept on their machine). Player positions, rods and
 bicycles start fresh.
 
 Saves are `saves/slot1.json` to `slot3.json` in Unity's `persistentDataPath`, with the previous session's file beside
 each as `.bak`. Assets are recorded by name: renaming or removing one drops its entries from old saves.
 
 ## Bicycles
-The stand beside the Fish Shop holds one for each player in the game: one appears as each joins, and an empty one goes
+The stand behind the Fish Shop's east wing holds one for each player in the game: one appears as each joins, and an empty one goes
 when someone leaves. Look at the stand and press **E** to recall every bicycle nobody is on.
 
 Look at a bicycle and press **E** to ride it, and **E** again to get off. The
@@ -223,7 +251,7 @@ The walker's size is the agent type in **Window > AI > Navigation**.
 
 ## Day and night
 A day runs morning, afternoon, night. Night darkens over its set length, then holds until someone presses **End of
-Day** on the backroom computer, which starts the next morning for everyone. The host runs the clock; nothing is saved.
+Day** on the backroom computer's taskbar, which starts the next morning for everyone. The host runs the clock; nothing is saved.
 
 As the sun reaches the horizon the moon rises opposite it, giving a faint blue light with shadows, and stays up until the
 day is ended. Its colour, strength, height, direction and the night sky's brightness are in `Config/Day`.
@@ -266,8 +294,8 @@ light from above the roof, held back by the **View Bias** of the Adaptive Probe 
 Walls, ground and street furniture bounce light (`Editor/LightingSetupBuilder`). Furniture you place, characters and
 bicycles are lit by the probes but do not change them. Only the PC quality level uses probes.
 
-**More shop sizes:** each size needs its own four scenarios over the same probe positions (in the Lighting window set
-**Probe Positions** to **Don't Recalculate** before baking another size), switched when the shop is upgraded.
+Walls that an upgrade removes (`UpgradeGate`) do not bounce or block light in the bake, which treats the whole shop as
+open. A wall still closing off a room may therefore show a little of that room's light.
 
 Keep **Light Layers** off in the pipeline assets: with it on, point and spot lights gave no direct light in this
 project. Materials are matte (`CreateLitMaterial` in `Editor/BuilderUtility`); only the water is shiny.
@@ -282,8 +310,8 @@ the day clock for everyone, but other players' movement stays at normal speed. I
 Adding commands is described in `DevConsole/README.md`; this game's own are in `DevCommands/`.
 
 ## Stock
-The backroom has a computer: press **E** on it to order a crate. Ordering is free, and the crate appears at once on one
-of eight delivery spots. With all of them taken, nothing can be ordered until one is cleared.
+Order crates in the computer's **Stock** app. Each costs its product's crate price and appears at once on one of eight
+delivery spots. With all of them taken, nothing can be ordered until one is cleared.
 
 Press **E** to pick a crate up, then aim at a product shelf spot and hold **left click** to unload (**right click** takes
 items back). A spot holds one product. **E** puts the crate down on a floor or the desk; an empty crate disappears.
@@ -293,7 +321,7 @@ takes nothing but crates (dropped equipment lands at your feet) and cannot be mo
 `ReservedSpot`.
 While carrying you cannot fish or build. A player who disconnects drops their crate where they stood.
 
-Products, with their counts per crate and per spot, are in `Config/Products/`. To add one, create a `ProductSO` and add
+Products, with their crate prices and counts per crate and per spot, are in `Config/Products/`. To add one, create a `ProductSO` and add
 it to `ProductCatalog`; give it a `visual` prefab (about 0.2 m wide, pivot at its base).
 
 Bindings come from `Assets/InputSystem_Actions.inputactions` (the `Player` map).
@@ -326,6 +354,8 @@ Then run **Cat-Quarium > Bake Lighting**.
 | `Tanks/` | Tank rules, networked tanks, their screen and fish visuals |
 | `Equipment/` | Hotbar, equipment pick-ups and the rod rack |
 | `Stock/` | Products, crates, carrying, product shelves and ordering |
+| `Computer/` | The backroom computer, its desktop and apps |
+| `Upgrades/` | The upgrade catalog, who owns what, and the shop's removable walls |
 | `Interaction/` | The interact button and the screens it opens |
 | `UI/` | All screen and world UI (UI Toolkit): layouts, styles, theme and the shared scrolling list |
 | `Net/` | Co-op settings and the host/join menu |
@@ -333,7 +363,7 @@ Then run **Cat-Quarium > Bake Lighting**.
 | `Items/` | `Inventory<T>`, a generic size-limited list |
 | `Fishing/` | `FishingSession` (rules), `FishingController` (input and scene), HUD, fish inventory and its screen |
 | `Editor/` | Scene, town, player, HUD, building, stock, equipment and co-op builders |
-| `Tests/EditMode/` | Height function, inventory, bucket store, fishing, tank, stock, hotbar, grid, resting place, event bus, day, bicycle, save, money, price, quality, tank care, opening and wander point rules |
+| `Tests/EditMode/` | Height function, inventory, bucket store, fishing, tank, stock, hotbar, grid, resting place, event bus, day, bicycle, save, money, price, quality, tank care, opening, wander point, upgrade, computer pointing and shop expansion rules |
 
 Layouts are the `.uxml` files in `UI/`; change colours and sizes in `Game.uss` (screens) and `WorldText.uss` (signs and
 crate labels). Scripts find elements by name, so keep the names when editing a layout. The developer console keeps its

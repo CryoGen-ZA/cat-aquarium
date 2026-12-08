@@ -2,6 +2,7 @@ using CatQuarium.Building;
 using CatQuarium.Interaction;
 using CatQuarium.Player;
 using CatQuarium.UI;
+using CatQuarium.Upgrades;
 using FishNet.Object;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -16,6 +17,7 @@ namespace CatQuarium.Vehicles
         [SerializeField] private BuildCatalogSO building;
         [SerializeField] private FirstPersonController player;
         [SerializeField] private PlayerHands hands;
+        [SerializeField] private PlayerUpgrades upgrades;
         [SerializeField] private PlayerInteractor interactor;
         [SerializeField] private DocumentLabel hint;
         [Tooltip("The cat other players see on foot.")]
@@ -30,6 +32,9 @@ namespace CatQuarium.Vehicles
         private Quaternion _eyeRotation;
 
         public Bicycle Mounted { get; private set; }
+
+        /// How much faster a bicycle goes with this player driving.
+        public float BikeBoost => upgrades.Value(UpgradeKind.BikeSpeed, 1f);
 
         // The owner travels with the bicycle, which keeps their position right for everyone and for reach checks.
         private void LateUpdate()

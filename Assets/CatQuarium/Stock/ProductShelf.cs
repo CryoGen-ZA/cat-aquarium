@@ -82,6 +82,12 @@ namespace CatQuarium.Stock
             }
 
             Changed?.Invoke();
+            DeliveryArea.NotifyChanged();
+        }
+
+        public override void OnStopNetwork()
+        {
+            DeliveryArea.NotifyChanged();
         }
 
         private void Show(int spot, SpotStock stock)

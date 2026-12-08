@@ -13,7 +13,7 @@ namespace CatQuarium.Save
     public class SaveData
     {
         /// Raise when a change would stop older saves loading correctly.
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         public int version;
         public string savedAtUtc;
@@ -22,6 +22,8 @@ namespace CatQuarium.Save
         /// The business's money in cents, or -1 in a save from before there was any.
         public int fins = -1;
         public bool shopOpen;
+        /// The shop's upgrade levels, indexed by <see cref="Upgrades.UpgradeKind"/>.
+        public List<int> upgrades = new List<int>();
         public List<SavedPlaceable> placed = new List<SavedPlaceable>();
         public List<SavedCrate> crates = new List<SavedCrate>();
         public List<SavedBucket> buckets = new List<SavedBucket>();
@@ -120,11 +122,13 @@ namespace CatQuarium.Save
         public bool held;
     }
 
-    /// One player's caught fish.
+    /// One player's caught fish and personal upgrades.
     [Serializable]
     public class SavedBucket
     {
         public string player;
         public List<SavedFish> fish = new List<SavedFish>();
+        /// This player's upgrade levels, indexed by <see cref="Upgrades.UpgradeKind"/>.
+        public List<int> upgrades = new List<int>();
     }
 }

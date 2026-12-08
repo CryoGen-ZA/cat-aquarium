@@ -5,6 +5,7 @@ using CatQuarium.Equipment;
 using CatQuarium.Fishing;
 using CatQuarium.Player;
 using CatQuarium.Stock;
+using CatQuarium.Upgrades;
 using CatQuarium.Vehicles;
 using FishNet.Component.Transforming;
 using FishNet.Object;
@@ -33,10 +34,14 @@ namespace CatQuarium.Editor
         private readonly EquipmentCatalogSO _equipment;
         private readonly EquipmentSO _rod;
         private readonly EquipmentSO _mop;
+        private readonly UpgradeCatalogSO _upgradeCatalog;
+        private PlayerUpgrades _upgrades;
 
         internal PlayerPrefabBuilder(PlayerMovementSO movement, FishingSO fishing, BuildCatalogSO catalog,
-            ProductCatalogSO products, EquipmentCatalogSO equipment, EquipmentSO rod, EquipmentSO mop)
+            ProductCatalogSO products, EquipmentCatalogSO equipment, EquipmentSO rod, EquipmentSO mop,
+            UpgradeCatalogSO upgrades)
         {
+            _upgradeCatalog = upgrades;
             _equipment = equipment;
             _rod = rod;
             _mop = mop;
@@ -125,8 +130,13 @@ namespace CatQuarium.Editor
             Set(controller, "groundMask", 1 << DefaultLayer);
             Set(controller, "waterMask", 1 << WaterLayer);
 
+            _upgrades = player.AddComponent<PlayerUpgrades>();
+            Set(_upgrades, "catalog", _upgradeCatalog);
+            Set(_upgrades, "player", controller);
+
             PlayerFishBucket bucket = player.AddComponent<PlayerFishBucket>();
             Set(bucket, "config", _fishing);
+            Set(bucket, "upgrades", _upgrades);
 
             PlayerHands hands = player.AddComponent<PlayerHands>();
             PlayerHotbar hotbar = CreateHotbar(player, controller, hands, cameraObject.transform, rod,
@@ -134,6 +144,7 @@ namespace CatQuarium.Editor
             CreateMopper(player, controller, hotbar, cameraObject.transform);
             FishingController angler = player.AddComponent<FishingController>();
             Set(angler, "hotbar", hotbar);
+            Set(angler, "upgrades", _upgrades);
             Set(angler, "rod", _rod);
             Set(angler, "config", _fishing);
             Set(angler, "player", controller);
@@ -310,7 +321,7 @@ namespace CatQuarium.Editor
             Set(carrier, "hint", hud.CarryHint);
             Set(carrier, "stock", PlayerAction("Place"));
             Set(carrier, "takeBack", PlayerAction("Remove"));
-            HudBuilder.BuildOrderPanel(hud, controller, carrier, _products);
+            HudBuilder.BuildComputerPanel(hud, controller, carrier, _upgrades, aim.GetComponent<Camera>());
         }
 
         private void CreateRider(GameObject player, FirstPersonController controller, PlayerHands hands,
@@ -320,6 +331,7 @@ namespace CatQuarium.Editor
             Set(rider, "building", _catalog);
             Set(rider, "player", controller);
             Set(rider, "hands", hands);
+            Set(rider, "upgrades", _upgrades);
             Set(rider, "interactor", hud.Interactor);
             Set(rider, "hint", hud.CarryHint);
             Set(rider, "model", model);

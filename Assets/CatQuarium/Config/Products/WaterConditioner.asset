@@ -16,5 +16,6 @@ MonoBehaviour:
   perCrate: 12
   perSpot: 8
   defaultPrice: 14
+  cratePrice: 84
   colour: {r: 0.2, g: 0.5, b: 0.95, a: 1}
   visual: {fileID: 4119638841248979779, guid: 537615091e04b45fca418cd09ff4ef63, type: 3}

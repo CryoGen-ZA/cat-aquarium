@@ -1,0 +1,338 @@
+/* The shop computer, drawn at 1200 x 800 onto its monitor. */
+.monitor {
+    flex-grow: 1;
+    color: rgb(20, 24, 32);
+    font-size: 24px;
+}
+
+.hidden {
+    display: none;
+}
+
+Label {
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+}
+
+.screensaver {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(12, 30, 52);
+}
+
+.screensaver__text {
+    color: rgb(120, 200, 230);
+    font-size: 110px;
+    -unity-font-style: bold;
+}
+
+.desktop {
+    flex-grow: 1;
+    background-color: rgb(34, 112, 148);
+}
+
+.desktop__area {
+    flex-grow: 1;
+}
+
+.icons {
+    align-items: flex-start;
+    padding: 24px;
+}
+
+.icon {
+    width: 160px;
+    margin: 0 0 24px 0;
+    padding: 10px;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 8px;
+}
+
+.icon:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.icon__picture {
+    width: 90px;
+    height: 90px;
+    border-radius: 16px;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon__picture--stock {
+    background-color: rgb(232, 155, 60);
+}
+
+.icon__picture--upgrades {
+    background-color: rgb(120, 90, 200);
+}
+
+.icon__letter {
+    color: white;
+    font-size: 56px;
+    -unity-font-style: bold;
+}
+
+.icon__name {
+    color: white;
+    margin-top: 6px;
+    -unity-text-align: middle-center;
+}
+
+.window {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 20px;
+    bottom: 20px;
+    background-color: rgb(238, 240, 244);
+    border-width: 2px;
+    border-color: rgb(30, 40, 60);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.window__bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    height: 52px;
+    padding-left: 16px;
+    padding-right: 6px;
+    background-color: rgb(30, 40, 60);
+}
+
+.window__title {
+    color: white;
+    -unity-font-style: bold;
+}
+
+.window__close {
+    width: 56px;
+    height: 40px;
+    margin: 0;
+    color: white;
+    font-size: 24px;
+    background-color: rgb(196, 60, 60);
+    border-width: 0;
+    border-radius: 6px;
+}
+
+.window__close:hover {
+    background-color: rgb(232, 80, 80);
+}
+
+.window__body {
+    flex-grow: 1;
+}
+
+.app {
+    flex-grow: 1;
+    padding: 14px 18px;
+}
+
+.os-button {
+    margin: 0;
+    padding: 6px 16px;
+    color: white;
+    font-size: 22px;
+    background-color: rgb(40, 110, 200);
+    border-width: 0;
+    border-radius: 6px;
+}
+
+.os-button:hover:enabled {
+    background-color: rgb(60, 140, 235);
+}
+
+.os-button:disabled {
+    background-color: rgb(150, 156, 168);
+}
+
+.app-status {
+    flex-shrink: 0;
+    margin-top: 8px;
+    font-size: 20px;
+}
+
+.taskbar {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    height: 60px;
+    padding: 0 10px;
+    background-color: rgb(30, 40, 60);
+}
+
+.taskbar__start {
+    padding: 4px 18px;
+    color: white;
+    -unity-font-style: bold;
+    background-color: rgb(40, 110, 200);
+    border-radius: 6px;
+}
+
+.taskbar__space {
+    flex-grow: 1;
+}
+
+.taskbar__text {
+    margin-right: 28px;
+    color: white;
+}
+
+.taskbar__button {
+    height: 42px;
+}
+
+/* Stock */
+.stock-line {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.stock-header {
+    height: 40px;
+    -unity-font-style: bold;
+    border-bottom-width: 2px;
+    border-color: rgb(30, 40, 60);
+}
+
+.stock-list {
+    flex-grow: 1;
+}
+
+.stock-row {
+    height: 62px;
+    border-bottom-width: 1px;
+    border-color: rgb(200, 204, 214);
+}
+
+.stock-name {
+    flex-grow: 1;
+}
+
+.stock-count {
+    width: 130px;
+    -unity-text-align: middle-center;
+}
+
+.stock-order {
+    width: 300px;
+    -unity-text-align: middle-center;
+}
+
+/* Upgrades */
+.tree-tabs {
+    flex-grow: 1;
+}
+
+.tree-tabs .unity-tab__header {
+    padding: 6px 28px;
+}
+
+.tree-tabs .unity-tab__header-label {
+    color: rgb(20, 24, 32);
+    font-size: 24px;
+}
+
+.tree-tabs .unity-tab__header-underline {
+    background-color: rgb(40, 110, 200);
+}
+
+.tree {
+    flex-direction: row;
+    justify-content: center;
+    padding-top: 12px;
+}
+
+.tree-column {
+    width: 270px;
+    margin: 0 4px;
+    align-items: center;
+}
+
+.tree-column__title {
+    height: 36px;
+    -unity-font-style: bold;
+}
+
+.tree-link {
+    width: 6px;
+    height: 22px;
+    background-color: rgb(150, 156, 168);
+}
+
+.node {
+    width: 262px;
+    height: 84px;
+    margin: 0;
+    padding: 4px 8px;
+    font-size: 21px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: rgb(20, 24, 32);
+    background-color: white;
+    border-width: 4px;
+    border-radius: 10px;
+}
+
+.node--owned {
+    background-color: rgb(175, 226, 160);
+    border-color: rgb(60, 140, 60);
+}
+
+.node--available {
+    border-color: rgb(40, 110, 200);
+}
+
+.node--poor {
+    border-color: rgb(200, 130, 40);
+}
+
+.node--locked {
+    color: rgb(110, 116, 128);
+    background-color: rgb(212, 215, 222);
+    border-color: rgb(150, 156, 168);
+}
+
+.node--selected {
+    background-color: rgb(255, 236, 150);
+}
+
+.tree-detail {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    height: 120px;
+    padding: 8px 14px;
+    background-color: white;
+    border-radius: 10px;
+}
+
+.tree-detail__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.tree-detail__name {
+    -unity-font-style: bold;
+}
+
+.tree-detail__description {
+    font-size: 21px;
+}
+
+.tree-detail__buy {
+    width: 260px;
+    height: 60px;
+}

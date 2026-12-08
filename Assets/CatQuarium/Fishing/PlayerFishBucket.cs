@@ -1,6 +1,7 @@
 using System;
 using CatQuarium.Items;
 using CatQuarium.Net;
+using CatQuarium.Upgrades;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
@@ -13,6 +14,7 @@ namespace CatQuarium.Fishing
         private const int MaxPlayerIdLength = 64;
 
         [SerializeField] private FishingSO config;
+        [SerializeField] private PlayerUpgrades upgrades;
 
         private readonly SyncList<FishRecord> _records =
             new SyncList<FishRecord>(new SyncTypeSettings(ReadPermission.OwnerOnly));
@@ -23,12 +25,18 @@ namespace CatQuarium.Fishing
         public event Action Changed;
 
         public int Count => _records.Count;
-        public int Capacity => config.BucketCapacity;
+        public int Capacity => Mathf.RoundToInt(upgrades.Value(UpgradeKind.Bucket, config.BucketCapacity));
         public bool IsFull => Count >= Capacity;
 
         private void Awake()
         {
             _records.OnChange += OnRecordsChanged;
+            upgrades.Changed += OnUpgraded;
+        }
+
+        private void OnDestroy()
+        {
+            upgrades.Changed -= OnUpgraded;
         }
 
         public override void OnStartServer()
@@ -42,6 +50,7 @@ namespace CatQuarium.Fishing
         public override void OnStopServer()
         {
             _store.Changed -= Mirror;
+            _store = null;
         }
 
         public override void OnStartClient()
@@ -100,7 +109,19 @@ namespace CatQuarium.Fishing
             if (!string.IsNullOrEmpty(player) && player.Length <= MaxPlayerIdLength)
             {
                 NetworkManager.GetComponent<FishBucketStore>().Identify(Owner.ClientId, player);
+                upgrades.Refresh();
             }
+        }
+
+        // A bigger bucket changes what the owner is shown even though the fish are the same.
+        private void OnUpgraded()
+        {
+            if (_store != null)
+            {
+                _store.Capacity = Capacity;
+            }
+
+            Changed?.Invoke();
         }
 
         private void Mirror()

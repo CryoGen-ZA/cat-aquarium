@@ -64,14 +64,6 @@ MonoBehaviour:
     backroomDepth: 4
     kind: 0
     facing: 1
-  - signText: Bakery
-    offset: {x: -23, y: 23}
-    size: {x: 8, y: 7, z: 12}
-    wallColour: {r: 0.9, g: 0.75, b: 0.55, a: 1}
-    enterable: 0
-    backroomDepth: 0
-    kind: 0
-    facing: 1
   - signText: Hardware
     offset: {x: -48, y: 23}
     size: {x: 10, y: 7, z: 12}

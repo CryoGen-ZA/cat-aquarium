@@ -15,6 +15,8 @@ namespace CatQuarium.Stock
         [SerializeField] private int perSpot = 4;
         [Tooltip("Fins one sells for, until the players set their own price.")]
         [SerializeField] private int defaultPrice = 10;
+        [Tooltip("Fins a full crate costs to order.")]
+        [SerializeField] private int cratePrice = 40;
         [SerializeField] private Color colour = Color.white;
         [Tooltip("One item, standing on its pivot, at most 0.2 m wide and deep. Filled in if empty.")]
         [SerializeField] private GameObject visual;
@@ -24,12 +26,14 @@ namespace CatQuarium.Stock
         public int PerSpot => perSpot;
         public int DefaultPrice => Money.FromFins(defaultPrice);
         public string PriceKey => name;
+        /// Cents a full crate costs.
+        public int CratePrice => Money.FromFins(cratePrice);
         public Color Colour => colour;
         public GameObject Visual => visual;
 
         private void OnValidate()
         {
-            if (defaultPrice < 0)
+            if (defaultPrice < 0 || cratePrice < 0)
             {
                 Debug.LogError($"{name}: the price cannot be negative.", this);
             }

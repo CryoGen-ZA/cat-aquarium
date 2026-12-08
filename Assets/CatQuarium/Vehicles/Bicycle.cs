@@ -79,13 +79,15 @@ namespace CatQuarium.Vehicles
             float steer = 0f;
             float brake = _motor.Config.ParkingBrake;
             bool sprint = false;
+            float boost = 1f;
             if (IsOwner && _driving != null)
             {
                 _driving.ReadControls(out throttle, out steer, out brake, out sprint);
+                boost = _driving.BikeBoost;
             }
 
             StayAllowed(ref throttle);
-            _motor.Simulate(throttle, steer, brake, sprint, Time.fixedDeltaTime);
+            _motor.Simulate(throttle, steer, brake, sprint, Time.fixedDeltaTime, boost);
             Report();
         }
 

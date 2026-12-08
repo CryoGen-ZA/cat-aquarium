@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
   displayName: Royal Gramma
   water: 1
+  rarity: 1
   rarityWeight: 2
   strength: 0.9
   defaultPrice: 25

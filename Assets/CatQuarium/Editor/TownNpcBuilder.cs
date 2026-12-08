@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using CatQuarium.Upgrades;
 using CatQuarium.Building;
 using CatQuarium.Npc;
 using CatQuarium.World;
@@ -20,7 +22,16 @@ namespace CatQuarium.Editor
         internal static void Build(TownNpcSO config, TownSO town)
         {
             Vector3 centre = new Vector3(town.Centre.x, town.GroundLevel, town.Centre.y);
+            // Baked as if the whole shop were open; what is not yet bought cuts the mesh while it stands.
+            List<GameObject> barriers = new List<GameObject>();
+            foreach (UpgradeGate gate in Object.FindObjectsByType<UpgradeGate>())
+            {
+                gate.GetBarriers(barriers);
+            }
+
+            barriers.ForEach(barrier => barrier.SetActive(false));
             BakeNavMesh(town, centre);
+            barriers.ForEach(barrier => barrier.SetActive(true));
             BuildArea shop = Object.FindAnyObjectByType<BuildArea>();
             Vector3 start = new Vector3(town.SpawnPosition.x, town.GroundLevel, town.SpawnPosition.y);
             CheckShopReachable(start, shop);
