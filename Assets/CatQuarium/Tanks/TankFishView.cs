@@ -7,14 +7,16 @@ namespace CatQuarium.Tanks
     /// Shows a tank's fish as simple swimming shapes.
     public class TankFishView : MonoBehaviour
     {
-        private const float MetresPerCm = 0.016f;
+        private const float FishLength = 0.09f;
         private const float SwimSpeed = 0.7f;
         private const float WallGap = 0.12f;
         private static readonly int BaseColour = Shader.PropertyToID("_BaseColor");
+        private static readonly Color Murk = new Color(0.35f, 0.33f, 0.1f, 0.7f);
 
         [SerializeField] private FishTank tank;
         [Tooltip("One metre long along X; copied for each fish.")]
         [SerializeField] private Transform template;
+        [SerializeField] private Renderer water;
 
         private readonly List<Transform> _fish = new List<Transform>();
         private MaterialPropertyBlock _properties;
@@ -57,6 +59,9 @@ namespace CatQuarium.Tanks
 
         private void Refresh()
         {
+            _properties.SetColor(BaseColour, Color.Lerp(water.sharedMaterial.GetColor(BaseColour), Murk, tank.Dirt));
+            water.SetPropertyBlock(_properties);
+
             _shown = tank.Contents.Count;
             while (_fish.Count < _shown)
             {
@@ -75,8 +80,9 @@ namespace CatQuarium.Tanks
 
         private void Dress(Transform fish, FishCatch fishCatch)
         {
-            fish.localScale = Vector3.one * (fishCatch.LengthCm * MetresPerCm);
-            _properties.SetColor(BaseColour, fishCatch.Species.Colour);
+            fish.localScale = Vector3.one * FishLength;
+            FishSO species = fishCatch.Species;
+            _properties.SetColor(BaseColour, fishCatch.Mutated ? species.MutantColour : species.Colour);
             foreach (Renderer part in fish.GetComponentsInChildren<Renderer>(true))
             {
                 part.SetPropertyBlock(_properties);

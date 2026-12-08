@@ -24,6 +24,7 @@ namespace CatQuarium.Save
         public List<SavedPlaceable> placed = new List<SavedPlaceable>();
         public List<SavedCrate> crates = new List<SavedCrate>();
         public List<SavedBucket> buckets = new List<SavedBucket>();
+        public List<SavedPrice> prices = new List<SavedPrice>();
     }
 
     /// Something standing on the shop floor, with what it holds.
@@ -52,6 +53,7 @@ namespace CatQuarium.Save
     {
         public int slot;
         public string item;
+        public float dirt;
         public List<SavedFish> fish = new List<SavedFish>();
     }
 
@@ -59,7 +61,18 @@ namespace CatQuarium.Save
     public class SavedFish
     {
         public string species;
-        public float lengthCm;
+        public float baseQuality;
+        public float condition;
+        public float conditionLost;
+        public bool mutated;
+    }
+
+    /// A price the players set for a product or species.
+    [Serializable]
+    public class SavedPrice
+    {
+        public string item;
+        public int price;
     }
 
     [Serializable]

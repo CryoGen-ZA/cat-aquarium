@@ -17,5 +17,24 @@ namespace CatQuarium.Tanks
         {
             return TankRules.Check(_tank, Items, fishCatch) == TankRefusal.None;
         }
+
+        /// Raises or lowers every fish's condition, announcing it once and only if any fish changed.
+        public void ChangeCondition(float change)
+        {
+            bool changed = false;
+            for (int i = 0; i < Count; i++)
+            {
+                FishCatch next = Items[i].WithConditionChange(change);
+                if (next.Condition == Items[i].Condition) continue;
+
+                Replace(i, next);
+                changed = true;
+            }
+
+            if (changed)
+            {
+                NotifyChanged();
+            }
+        }
     }
 }

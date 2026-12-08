@@ -3,9 +3,11 @@ using CatQuarium.Building;
 using CatQuarium.Fishing;
 using CatQuarium.Stock;
 using CatQuarium.Tanks;
+using CatQuarium.UI;
 using FishNet.Object;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.AI;
 using static CatQuarium.Editor.BuilderUtility;
 
 namespace CatQuarium.Editor
@@ -19,6 +21,11 @@ namespace CatQuarium.Editor
         private const float PostThickness = 0.08f;
         private const float LowerBoardTop = 0.3f;
         private const float UpperBoardTop = 1f;
+        private const float TagThickness = 0.01f;
+        private const float TagPixelsPerMetre = 400f;
+        private const int TankTagLines = 4;
+        private const float TankTagHeight = 0.045f;
+        private const float GravelTop = 0.04f;
 
         internal static BuildCatalogSO Build(FishingSO fishing, ProductCatalogSO products)
         {
@@ -27,9 +34,9 @@ namespace CatQuarium.Editor
                 new Vector3(2.6f, 1.6f, 0.7f), PlaceableCategory.Shelves, null);
             TankSO[] tanks =
             {
-                LoadOrCreateTank("SmallTank", "Small tank", new Vector3(0.55f, 0.35f, 0.4f), 5f, 6),
-                LoadOrCreateTank("MediumTank", "Medium tank", new Vector3(0.8f, 0.45f, 0.45f), 9f, 14),
-                LoadOrCreateTank("LargeTank", "Large tank", new Vector3(1.1f, 0.55f, 0.55f), 15f, 30)
+                LoadOrCreateTank("SmallTank", "Small tank", new Vector3(0.55f, 0.35f, 0.4f), 6),
+                LoadOrCreateTank("MediumTank", "Medium tank", new Vector3(0.8f, 0.45f, 0.45f), 14),
+                LoadOrCreateTank("LargeTank", "Large tank", new Vector3(1.1f, 0.55f, 0.55f), 30)
             };
 
             Set(shelf, "prefab", CreateShelfPrefab(shelf));
@@ -89,12 +96,10 @@ namespace CatQuarium.Editor
             return placeable;
         }
 
-        private static TankSO LoadOrCreateTank(string fileName, string displayName, Vector3 size, float maxLength,
-            int space)
+        private static TankSO LoadOrCreateTank(string fileName, string displayName, Vector3 size, int space)
         {
             return LoadOrCreatePlaceable<TankSO>(fileName, displayName, size, PlaceableCategory.Tanks, serialized =>
             {
-                serialized.FindProperty("maxFishLengthCm").floatValue = maxLength;
                 serialized.FindProperty("space").intValue = space;
             });
         }
@@ -102,6 +107,15 @@ namespace CatQuarium.Editor
         private static NetworkObject SavePlaceable(GameObject root, PlaceableSO item)
         {
             Set(root.AddComponent<PlacedItem>(), "item", item);
+            if (!item.GoesInShelfSlot)
+            {
+                // Cuts the item out of the NavMesh, so townsfolk walk around it.
+                NavMeshObstacle obstacle = root.AddComponent<NavMeshObstacle>();
+                obstacle.center = new Vector3(0f, item.Size.y * 0.5f, 0f);
+                obstacle.size = item.Size;
+                obstacle.carving = true;
+            }
+
             return SaveNetworkPrefab(root, $"{PrefabFolder}/{root.name}.prefab");
         }
 
@@ -124,9 +138,53 @@ namespace CatQuarium.Editor
             root.AddComponent<NetworkObject>();
             ProductShelf productShelf = root.AddComponent<ProductShelf>();
             Set(productShelf, "catalog", products);
-            SetArray(productShelf, "spots", CreateShelving(productShelf, shelf.Size, metal,
-                new[] { 0.25f, 0.75f, 1.25f }, new Vector3(0.9f, 0.34f, 0.5f)));
+            List<Object> spots = CreateShelving(productShelf, shelf.Size, metal, new[] { 0.25f, 0.75f, 1.25f },
+                new Vector3(0.9f, 0.34f, 0.5f));
+            SetArray(productShelf, "spots", spots);
+            foreach (ShelfSlot slot in spots)
+            {
+                PriceSpot price = slot.gameObject.AddComponent<PriceSpot>();
+                Set(price, "slot", slot);
+                Set(price, "catalog", products);
+            }
+
+            List<Object> tags = new List<Object>();
+            foreach (ShelfSlot slot in spots)
+            {
+                // On the edge of the board the spot stands on.
+                Vector3 edge = slot.transform.localPosition + Vector3.down * (BoardThickness * 0.5f);
+                AddPriceTags(tags, root.transform, edge, shelf.Size.z * 0.5f, new Vector2(0.6f, 0.08f));
+            }
+
+            ShelfPriceTags shelfTags = root.AddComponent<ShelfPriceTags>();
+            Set(shelfTags, "shelf", productShelf);
+            Set(shelfTags, "catalog", products);
+            SetArray(shelfTags, "tags", tags);
+
             return SavePlaceable(root, shelf);
+        }
+
+        // One tag facing each way, so it reads whichever way round the item is put down.
+        private static void AddPriceTags(List<Object> tags, Transform parent, Vector3 middle, float halfDepth,
+            Vector2 size)
+        {
+            Material card = CreateLitMaterial("PriceTag", new Color(0.08f, 0.09f, 0.12f));
+            for (int side = 1; side >= -1; side -= 2)
+            {
+                Vector3 facing = Vector3.forward * side;
+                Transform root = new GameObject("PriceTag").transform;
+                root.SetParent(parent, false);
+                root.localPosition = middle + facing * (halfDepth + TagThickness * 0.5f);
+                CreateBox("Card", root, card, Vector3.zero, new Vector3(size.x, size.y, TagThickness));
+
+                // Text is readable from its negative Z side.
+                DocumentLabel label = CreateWorldText("Sign", root, facing * (TagThickness * 0.5f + 0.002f),
+                    Quaternion.LookRotation(-facing), size, TagPixelsPerMetre);
+                PriceTag priceTag = root.gameObject.AddComponent<PriceTag>();
+                Set(priceTag, "label", label);
+                root.gameObject.SetActive(false);
+                tags.Add(priceTag);
+            }
         }
 
         // Four posts and a board per level, each board with a left and a right slot.
@@ -208,7 +266,8 @@ namespace CatQuarium.Editor
 
             CreateBox("Gravel", root.transform, gravel, new Vector3(0f, 0.02f, 0f),
                 new Vector3(size.x - 0.02f, 0.04f, size.z - 0.02f));
-            CreateBox("Water", root.transform, water, new Vector3(0f, size.y * 0.5f, 0f), size * 0.98f);
+            Transform fill = CreateBox("Water", root.transform, water, new Vector3(0f, size.y * 0.5f, 0f),
+                size * 0.98f);
             for (int side = -1; side <= 1; side += 2)
             {
                 CreateBox("Rim", root.transform, rim, new Vector3(0f, size.y, side * size.z * 0.5f),
@@ -231,9 +290,23 @@ namespace CatQuarium.Editor
             Set(fishTank, "tank", tank);
             Set(fishTank, "fishing", fishing);
             Set(fishTank, "catalog", catalog);
+            Set(fishTank, "care", LoadOrCreate<TankCareSO>(Root + "/Config/TankCare.asset"));
             TankFishView view = root.AddComponent<TankFishView>();
             Set(view, "tank", fishTank);
             Set(view, "template", template);
+            Set(view, "water", fill.GetComponent<Renderer>());
+
+            List<Object> tags = new List<Object>();
+            for (int line = 0; line < TankTagLines; line++)
+            {
+                AddPriceTags(tags, root.transform,
+                    new Vector3(0f, GravelTop + (line + 0.5f) * TankTagHeight, 0f), size.z * 0.5f,
+                    new Vector2(0.42f, TankTagHeight));
+            }
+
+            TankPriceTags tankTags = root.AddComponent<TankPriceTags>();
+            Set(tankTags, "tank", fishTank);
+            SetArray(tankTags, "tags", tags);
             return SavePlaceable(root, tank);
         }
     }

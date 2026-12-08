@@ -1,0 +1,72 @@
+using CatQuarium.Interaction;
+using CatQuarium.UI;
+using UnityEngine.UIElements;
+
+namespace CatQuarium.Economy
+{
+    /// Screen for setting the price of one kind of item.
+    public class PricePanel : InteractionPanel
+    {
+        private PriceRow _row;
+        private PriceList _prices;
+        private ISellable _item;
+
+        protected override string PanelName => "pricePanel";
+
+        private void OnEnable()
+        {
+            VisualElement host = Panel.Q("priceList");
+            host.Clear();
+            _row = new PriceRow();
+            host.Add(_row.Element);
+            _row.Stepped += Step;
+            Hide();
+        }
+
+        private void OnDisable()
+        {
+            _row.Stepped -= Step;
+            Forget();
+        }
+
+        /// Shows an item's price, unless another screen is open.
+        public void Open(ISellable item)
+        {
+            if (_prices == null)
+            {
+                _prices = FindAnyObjectByType<PriceList>();
+            }
+
+            if (_prices == null || !TryOpenPanel()) return;
+
+            _item = item;
+            _prices.Changed += Refresh;
+            Refresh();
+            _row.Focus();
+        }
+
+        protected override void OnClosed()
+        {
+            base.OnClosed();
+            Forget();
+        }
+
+        private void Forget()
+        {
+            if (_item == null) return;
+
+            _prices.Changed -= Refresh;
+            _item = null;
+        }
+
+        private void Refresh()
+        {
+            _row.Show(_item.DisplayName, $"{_prices.Get(_item)} Fins");
+        }
+
+        private void Step(int step)
+        {
+            _prices.RequestStep(_item.PriceKey, _item.DefaultPrice, step);
+        }
+    }
+}

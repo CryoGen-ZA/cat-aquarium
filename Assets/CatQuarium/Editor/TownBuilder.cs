@@ -5,8 +5,10 @@ using CatQuarium.Stock;
 using CatQuarium.World;
 using CatQuarium.UI;
 using CatQuarium.Vehicles;
+using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.AI;
 using static CatQuarium.Editor.BuilderUtility;
 
 namespace CatQuarium.Editor
@@ -159,10 +161,24 @@ namespace CatQuarium.Editor
                 shopBack = partition + inset;
                 CreateLamp(root, new Vector3(0f, size.y - 0.6f, partition - backroomDepth * 0.5f), size.x * 0.7f);
                 CreateBackroom(root, size, partition - inset);
+                CreateStaffOnlyVolume(root, size, partition);
             }
 
             CreateLamp(root, new Vector3(0f, size.y - 0.6f, (shopFront + shopBack) * 0.5f), size.x);
             CreateBuildArea(root, size.x - WallThickness * 2f, shopBack, shopFront, backroomDepth > 0f);
+        }
+
+        // Keeps townsfolk out of the backroom.
+        private static void CreateStaffOnlyVolume(Transform root, Vector3 size, float partition)
+        {
+            GameObject volumeObject = new GameObject("StaffOnly");
+            volumeObject.transform.SetParent(root, false);
+            float back = -size.z * 0.5f;
+            volumeObject.transform.localPosition = new Vector3(0f, 0f, (back + partition) * 0.5f);
+            NavMeshModifierVolume volume = volumeObject.AddComponent<NavMeshModifierVolume>();
+            volume.center = new Vector3(0f, size.y * 0.5f, 0f);
+            volume.size = new Vector3(size.x, size.y, partition - back);
+            volume.area = NavMesh.GetAreaFromName("Not Walkable");
         }
 
         // A wall across the building with a doorway in it.

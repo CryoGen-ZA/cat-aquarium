@@ -17,6 +17,13 @@ namespace CatQuarium.Building
             return Mathf.Abs(local.x) <= floorSize.x * 0.5f && Mathf.Abs(local.z) <= floorSize.y * 0.5f;
         }
 
+        /// The world position on the floor at a fraction, 0 to 1, of its width and depth.
+        public Vector3 PointAt(Vector2 fraction)
+        {
+            Vector2 local = Vector2.Scale(fraction - Vector2.one * 0.5f, floorSize);
+            return transform.TransformPoint(new Vector3(local.x, 0f, local.y));
+        }
+
         /// <summary>
         /// Snaps a wanted position to the floor grid.
         /// </summary>

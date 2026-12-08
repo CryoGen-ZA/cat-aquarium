@@ -70,7 +70,8 @@ namespace CatQuarium.Fishing
             _list.Begin();
             for (int i = 0; i < bucket.Count; i++)
             {
-                _list.Add(bucket.Get(i).Describe());
+                FishCatch fishCatch = bucket.Get(i);
+                _list.Add($"{fishCatch.Describe()}   {fishCatch.Species.Water}");
             }
 
             _list.End();

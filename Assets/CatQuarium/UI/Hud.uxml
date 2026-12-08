@@ -40,9 +40,10 @@
         </ui:VisualElement>
 
         <ui:VisualElement name="tankPanel" class="overlay hidden">
-            <ui:VisualElement class="panel panel--wide">
+            <ui:VisualElement class="panel panel--tank">
                 <ui:Label name="tankTitle" class="panel__title" />
                 <ui:Label name="tankDetails" class="panel__details" />
+                <ui:Button name="tankClean" text="Clean tank" class="button clean-tank" />
                 <ui:VisualElement class="panel__body panel__columns">
                     <ui:VisualElement class="panel__column">
                         <ui:Label text="Your bucket" class="panel__header" />
@@ -52,7 +53,19 @@
                         <ui:Label text="In the tank" class="panel__header" />
                         <ui:VisualElement name="tankFishList" class="panel__body" />
                     </ui:VisualElement>
+                    <ui:VisualElement class="panel__prices">
+                        <ui:Label text="Prices" class="panel__header" />
+                        <ui:ScrollView name="tankPrices" class="panel__body" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
+                <ui:Label text="E to close" class="panel__close" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="pricePanel" class="overlay hidden">
+            <ui:VisualElement class="panel panel--price">
+                <ui:Label text="Set price" class="panel__title" />
+                <ui:VisualElement name="priceList" class="panel__body" />
                 <ui:Label text="E to close" class="panel__close" />
             </ui:VisualElement>
         </ui:VisualElement>

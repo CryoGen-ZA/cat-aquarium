@@ -51,8 +51,7 @@ namespace CatQuarium.Building
                 bool housed = false;
                 foreach (PlaceableSO item in items)
                 {
-                    if (item is TankSO tank && species.LengthRangeCm.y <= tank.MaxFishLengthCm
-                        && species.TankSpace <= tank.Space)
+                    if (item is TankSO tank && species.TankSpace <= tank.Space)
                     {
                         housed = true;
                         used.Add(tank);
@@ -61,7 +60,7 @@ namespace CatQuarium.Building
 
                 if (!housed)
                 {
-                    Debug.LogError($"{name}: no tank can take a full-grown {species.DisplayName}.", this);
+                    Debug.LogError($"{name}: no tank can take a {species.DisplayName}.", this);
                 }
             }
 

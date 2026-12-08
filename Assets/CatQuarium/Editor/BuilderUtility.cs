@@ -154,10 +154,14 @@ namespace CatQuarium.Editor
                 .First(reference => reference.action.actionMap.name == "Player" && reference.action.name == name);
         }
 
-        /// The cat other players see, standing on its parent's origin and facing forward.
-        internal static GameObject CreateCatFigure(string name, Transform parent)
+        /// A placeholder cat standing on its parent's origin and facing forward; ginger unless given other fur.
+        internal static GameObject CreateCatFigure(string name, Transform parent, Material fur = null)
         {
-            Material fur = CreateLitMaterial("Fur", new Color(0.9f, 0.55f, 0.2f));
+            if (fur == null)
+            {
+                fur = CreateLitMaterial("Fur", new Color(0.9f, 0.55f, 0.2f));
+            }
+
             Material eyes = CreateLitMaterial("Eyes", new Color(0.05f, 0.05f, 0.05f));
             Transform root = new GameObject(name).transform;
             root.SetParent(parent, false);

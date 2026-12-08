@@ -259,9 +259,14 @@ Label {
     height: 700px;
 }
 
-.panel--wide {
-    width: 1600px;
-    height: 700px;
+.panel--tank {
+    width: 1880px;
+    height: 760px;
+}
+
+.panel--price {
+    width: 900px;
+    height: 220px;
 }
 
 .panel__title {
@@ -320,6 +325,9 @@ Label {
 
 .row__label {
     flex-grow: 1;
+    /* Long text wraps instead of pushing the buttons off the row. */
+    flex-shrink: 1;
+    min-width: 0;
     margin-left: 14px;
     font-size: 24px;
     -unity-text-align: middle-left;
@@ -352,10 +360,39 @@ Label {
 }
 
 .row__button {
+    flex-shrink: 0;
     width: 130px;
     height: 44px;
     margin-right: 10px;
     font-size: 24px;
+}
+
+.clean-tank {
+    width: 260px;
+    height: 44px;
+    margin-bottom: 6px;
+    font-size: 24px;
+}
+
+/* Prices */
+.panel__prices {
+    width: 520px;
+    margin: 0 10px;
+}
+
+.price__amount {
+    flex-shrink: 0;
+    width: 120px;
+    font-size: 24px;
+    color: rgb(255, 222, 90);
+}
+
+.price__button {
+    flex-shrink: 0;
+    width: 56px;
+    height: 44px;
+    margin-right: 6px;
+    font-size: 22px;
 }
 
 .end-day {

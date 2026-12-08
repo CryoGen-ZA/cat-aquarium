@@ -52,10 +52,23 @@ namespace CatQuarium.Interaction
 
         private IInteractable FindTarget()
         {
-            if (!Physics.Raycast(aim.position, aim.forward, out RaycastHit hit, catalog.Reach, AimMask,
-                    QueryTriggerInteraction.Ignore))
+            // Triggers count only if they can be interacted with; the rest are looked straight through.
+            if (!TryAim(QueryTriggerInteraction.Collide, out IInteractable target, out bool trigger)) return null;
+            if (target == null && trigger)
             {
-                return null;
+                TryAim(QueryTriggerInteraction.Ignore, out target, out _);
+            }
+
+            return target;
+        }
+
+        private bool TryAim(QueryTriggerInteraction triggers, out IInteractable target, out bool trigger)
+        {
+            target = null;
+            trigger = false;
+            if (!Physics.Raycast(aim.position, aim.forward, out RaycastHit hit, catalog.Reach, AimMask, triggers))
+            {
+                return false;
             }
 
             if (hit.collider != _aimed)
@@ -64,7 +77,9 @@ namespace CatQuarium.Interaction
                 _target = _aimed.GetComponentInParent<IInteractable>();
             }
 
-            return _target;
+            target = _target;
+            trigger = hit.collider.isTrigger;
+            return true;
         }
 
         private void OnInteract(InputAction.CallbackContext context)

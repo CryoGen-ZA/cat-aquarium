@@ -44,5 +44,16 @@ namespace CatQuarium.Items
             _items.RemoveAt(index);
             Changed?.Invoke();
         }
+
+        /// Swaps an item without announcing it; call <see cref="NotifyChanged"/> after the last one.
+        protected void Replace(int index, T item)
+        {
+            _items[index] = item;
+        }
+
+        protected void NotifyChanged()
+        {
+            Changed?.Invoke();
+        }
     }
 }

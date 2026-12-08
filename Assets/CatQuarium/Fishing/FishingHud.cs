@@ -115,7 +115,8 @@ namespace CatQuarium.Fishing
 
         private void OnCaught(FishCatch fishCatch)
         {
-            _message.text = $"You caught a {fishCatch.Species.DisplayName} ({fishCatch.LengthCm:0.0} cm)!";
+            string rare = fishCatch.Mutated ? "rare " : string.Empty;
+            _message.text = $"You caught a {rare}{fishCatch.Species.DisplayName} ({fishCatch.Multiplier:0.00}x)!";
         }
 
         private void OnBucketChanged()

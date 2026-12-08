@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using CatQuarium.Building;
 using FishNet.Object;
@@ -19,6 +20,9 @@ namespace CatQuarium.Stock
 
         private List<GameObject>[] _items;
         private int[] _shownProduct;
+
+        /// Raised after what the shelf holds changes.
+        public event Action Changed;
 
         public int SpotCount => spots.Length;
 
@@ -76,6 +80,8 @@ namespace CatQuarium.Stock
             {
                 Show(i, _stock[i]);
             }
+
+            Changed?.Invoke();
         }
 
         private void Show(int spot, SpotStock stock)

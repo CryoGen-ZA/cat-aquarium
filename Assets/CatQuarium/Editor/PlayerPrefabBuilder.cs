@@ -8,6 +8,7 @@ using FishNet.Component.Transforming;
 using FishNet.Object;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.Rendering;
 using static CatQuarium.Editor.BuilderUtility;
 
@@ -51,6 +52,13 @@ namespace CatQuarium.Editor
             body.center = new Vector3(0f, 0.7f, 0f);
             body.excludeLayers = 1 << WaterLayer;
             body.enabled = false;
+
+            // Townsfolk steer around players. Not carving, as players keep moving.
+            NavMeshObstacle obstacle = player.AddComponent<NavMeshObstacle>();
+            obstacle.shape = NavMeshObstacleShape.Capsule;
+            obstacle.center = body.center;
+            obstacle.radius = body.radius;
+            obstacle.height = body.height;
 
             GameObject cameraObject = new GameObject("Camera") { tag = "MainCamera" };
             cameraObject.transform.SetParent(player.transform, false);

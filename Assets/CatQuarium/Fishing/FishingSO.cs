@@ -38,8 +38,8 @@ namespace CatQuarium.Fishing
         [SerializeField] private Vector2 restDuration = new Vector2(1f, 2.5f);
 
         [Header("Fish")]
-        [Tooltip("Species that can grow longer than this never bite.")]
-        [SerializeField] private float maxAquariumLengthCm = 15f;
+        [Tooltip("Chance that a caught fish has a rare colour.")]
+        [SerializeField, Range(0f, 1f)] private float mutationChance = 0.05f;
         [SerializeField] private int bucketCapacity = 20;
         [SerializeField] private FishSO[] fish = Array.Empty<FishSO>();
 
@@ -64,7 +64,7 @@ namespace CatQuarium.Fishing
         public Vector2 PullDuration => pullDuration;
         public Vector2 RestDuration => restDuration;
 
-        public float MaxAquariumLengthCm => maxAquariumLengthCm;
+        public float MutationChance => mutationChance;
         public int BucketCapacity => bucketCapacity;
         public IReadOnlyList<FishSO> Fish => fish;
 
@@ -75,7 +75,7 @@ namespace CatQuarium.Fishing
         }
 
         /// <summary>
-        /// Picks an aquarium-sized fish living in the given water, weighted by rarity.
+        /// Picks a fish living in the given water, weighted by rarity.
         /// </summary>
         /// <param name="water">The water the line is in.</param>
         /// <param name="roll">Random value from 0 to 1.</param>
@@ -107,12 +107,7 @@ namespace CatQuarium.Fishing
 
         private bool CanBite(FishSO candidate, WaterType water)
         {
-            return candidate != null && candidate.Water == water && FitsAquarium(candidate);
-        }
-
-        private bool FitsAquarium(FishSO candidate)
-        {
-            return candidate.LengthRangeCm.y <= maxAquariumLengthCm;
+            return candidate != null && candidate.Water == water;
         }
 
         private void OnValidate()
@@ -141,14 +136,6 @@ namespace CatQuarium.Fishing
             if (bucketCapacity <= 0)
             {
                 Debug.LogError($"{name}: the bucket must hold at least one fish.", this);
-            }
-
-            foreach (FishSO candidate in fish)
-            {
-                if (candidate != null && !FitsAquarium(candidate))
-                {
-                    Debug.LogError($"{name}: {candidate.name} is too long for an aquarium and will never bite.", this);
-                }
             }
 
             foreach (WaterType water in (WaterType[])Enum.GetValues(typeof(WaterType)))

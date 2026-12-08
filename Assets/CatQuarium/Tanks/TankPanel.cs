@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using CatQuarium.Economy;
 using CatQuarium.Fishing;
 using CatQuarium.Interaction;
 using CatQuarium.UI;
@@ -6,19 +8,27 @@ using UnityEngine.UIElements;
 
 namespace CatQuarium.Tanks
 {
-    /// Screen for moving fish between your bucket and the tank you are looking at.
+    /// Screen for the tank you are looking at: moving fish, cleaning it and pricing what is in it.
     public class TankPanel : InteractionPanel
     {
         [SerializeField] private PlayerFishBucket bucket;
 
+        private readonly List<FishSO> _species = new List<FishSO>();
+        private readonly List<PriceRow> _priceRows = new List<PriceRow>();
+
         private Label _title;
         private Label _details;
+        private Button _clean;
+        private ScrollView _priceList;
         private RowList _bucketList;
         private RowList _tankList;
         private FishTank _tank;
+        private PriceList _prices;
         // Where the last button was used, so a gamepad stays there while the rows change under it.
         private RowList _usedList;
         private int _usedIndex;
+        // Focus only follows when fish move; the tank also changes on its own as it gets dirty.
+        private (int, int) _counts;
 
         protected override string PanelName => "tankPanel";
 
@@ -26,11 +36,16 @@ namespace CatQuarium.Tanks
         {
             _title = Panel.Q<Label>("tankTitle");
             _details = Panel.Q<Label>("tankDetails");
+            _clean = Panel.Q<Button>("tankClean");
+            _priceList = Panel.Q<ScrollView>("tankPrices");
+            _priceList.Clear();
+            _priceRows.Clear();
             _bucketList = CreateList("tankBucketList", "Add", "No fish in your bucket.");
             _tankList = CreateList("tankFishList", "Take", "No fish in this tank.");
             bucket.Changed += Refresh;
             _bucketList.Clicked += Deposit;
             _tankList.Clicked += Withdraw;
+            _clean.clicked += Clean;
             Hide();
         }
 
@@ -39,6 +54,7 @@ namespace CatQuarium.Tanks
             bucket.Changed -= Refresh;
             _bucketList.Clicked -= Deposit;
             _tankList.Clicked -= Withdraw;
+            _clean.clicked -= Clean;
             Forget();
         }
 
@@ -52,13 +68,20 @@ namespace CatQuarium.Tanks
         /// Shows a tank, unless another screen is open.
         public void Open(FishTank tank)
         {
-            if (!TryOpenPanel()) return;
+            if (_prices == null)
+            {
+                _prices = FindAnyObjectByType<PriceList>();
+            }
+
+            if (_prices == null || !TryOpenPanel()) return;
 
             _tank = tank;
             _tank.Changed += Refresh;
             _tank.Removed += Close;
+            _prices.Changed += Refresh;
             _usedList = _bucketList;
             _usedIndex = 0;
+            _counts = (-1, -1);
             Refresh();
         }
 
@@ -74,6 +97,7 @@ namespace CatQuarium.Tanks
 
             _tank.Changed -= Refresh;
             _tank.Removed -= Close;
+            _prices.Changed -= Refresh;
             _tank = null;
         }
 
@@ -86,7 +110,7 @@ namespace CatQuarium.Tanks
                 : _tank.Contents[0].Species.IsSaltwater ? "Salt water" : "Fresh water";
             _title.text = size.DisplayName;
             _details.text = $"{water}   Space {TankRules.UsedSpace(_tank.Contents)}/{size.Space}"
-                + $"   Fish up to {size.MaxFishLengthCm:0} cm   Bucket {bucket.Count}/{bucket.Capacity}";
+                + $"   Dirt {_tank.Dirt * 100f:0}%   Bucket {bucket.Count}/{bucket.Capacity}";
 
             _bucketList.Begin();
             for (int i = 0; i < bucket.Count; i++)
@@ -100,11 +124,56 @@ namespace CatQuarium.Tanks
             _tankList.Begin();
             for (int i = 0; i < _tank.Contents.Count; i++)
             {
-                _tankList.Add(_tank.Contents[i].Describe(), bucket.IsFull ? "bucket full" : null);
+                FishCatch fishCatch = _tank.Contents[i];
+                int value = fishCatch.SaleValue(_prices.Get(fishCatch.Species));
+                _tankList.Add($"{fishCatch.Describe()}   {value} Fins", bucket.IsFull ? "bucket full" : null);
             }
 
             _tankList.End();
-            Reselect();
+            RefreshPrices();
+
+            if (_counts != (bucket.Count, _tank.Contents.Count))
+            {
+                _counts = (bucket.Count, _tank.Contents.Count);
+                Reselect();
+            }
+        }
+
+        // One row for each species in the tank.
+        private void RefreshPrices()
+        {
+            _species.Clear();
+            for (int i = 0; i < _tank.Contents.Count; i++)
+            {
+                FishSO species = _tank.Contents[i].Species;
+                if (!_species.Contains(species))
+                {
+                    _species.Add(species);
+                }
+            }
+
+            for (int i = 0; i < _species.Count; i++)
+            {
+                if (i == _priceRows.Count)
+                {
+                    AddPriceRow(i);
+                }
+
+                _priceRows[i].Show(_species[i].DisplayName, $"{_prices.Get(_species[i])} Fins");
+            }
+
+            for (int i = _species.Count; i < _priceRows.Count; i++)
+            {
+                _priceRows[i].Element.AddToClassList("hidden");
+            }
+        }
+
+        private void AddPriceRow(int index)
+        {
+            PriceRow row = new PriceRow();
+            row.Stepped += step => _prices.RequestStep(_species[index].PriceKey, _species[index].DefaultPrice, step);
+            _priceRows.Add(row);
+            _priceList.Add(row.Element);
         }
 
         private void Reselect()
@@ -117,7 +186,6 @@ namespace CatQuarium.Tanks
         {
             switch (refusal)
             {
-                case TankRefusal.TooLong: return "too long";
                 case TankRefusal.NoSpace: return "no space";
                 case TankRefusal.WrongWater: return "wrong water";
                 default: return null;
@@ -136,6 +204,11 @@ namespace CatQuarium.Tanks
             _usedList = _tankList;
             _usedIndex = index;
             _tank.RequestWithdraw(index, _tank.GetRecord(index));
+        }
+
+        private void Clean()
+        {
+            _tank.RequestClean();
         }
     }
 }

@@ -7,7 +7,6 @@ namespace CatQuarium.Tanks
     public enum TankRefusal
     {
         None,
-        TooLong,
         NoSpace,
         WrongWater
     }
@@ -29,8 +28,6 @@ namespace CatQuarium.Tanks
         /// Checks a fish against a tank holding <paramref name="contents"/>. An empty tank takes either water.
         public static TankRefusal Check(TankSO tank, IReadOnlyList<FishCatch> contents, FishCatch fishCatch)
         {
-            if (fishCatch.LengthCm > tank.MaxFishLengthCm) return TankRefusal.TooLong;
-
             FishSO species = fishCatch.Species;
             if (contents.Count > 0 && contents[0].Species.IsSaltwater != species.IsSaltwater)
             {

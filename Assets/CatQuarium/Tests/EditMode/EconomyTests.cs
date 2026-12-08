@@ -15,6 +15,14 @@ namespace CatQuarium.Tests.EditMode
             Assert.That(BusinessAccount.After(balance, change), Is.EqualTo(expected));
         }
 
+        [TestCase(10, -1, 9)]
+        [TestCase(3, -10, 0)]
+        [TestCase(95, 10, 100)]
+        public void APriceStaysBetweenNothingAndTheMost(int price, int step, int expected)
+        {
+            Assert.That(PriceList.Stepped(price, step, 100), Is.EqualTo(expected));
+        }
+
         [Test]
         public void ASaveFromBeforeMoneyIsToldApartFromAnEmptyAccount()
         {

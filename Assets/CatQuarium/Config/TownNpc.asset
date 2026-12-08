@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 972213aecde4d1a5082e0467fb6886c7, type: 3}
+  m_Name: TownNpc
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Npc.TownNpcSO
+  count: 6
+  furColour: {r: 0.55, g: 0.55, b: 0.6, a: 1}
+  walkSpeed: 1.8
+  pauseSeconds: {x: 2, y: 6}
+  wanderRadius: 35
+  shopVisitChance: 0.2

@@ -16,5 +16,4 @@ MonoBehaviour:
   category: 1
   size: {x: 1.1, y: 0.55, z: 0.55}
   prefab: {fileID: 3823464744990271151, guid: d065a01024b62f929bfb762db52d8a30, type: 3}
-  maxFishLengthCm: 15
   space: 30

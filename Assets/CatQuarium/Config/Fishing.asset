@@ -32,7 +32,7 @@ MonoBehaviour:
   slackTimeLimit: 2.5
   pullDuration: {x: 0.6, y: 1.5}
   restDuration: {x: 1, y: 2.5}
-  maxAquariumLengthCm: 15
+  mutationChance: 0.05
   bucketCapacity: 20
   fish:
   - {fileID: 11400000, guid: d1b40f756ff8d7531ba599ca0ed867a4, type: 2}

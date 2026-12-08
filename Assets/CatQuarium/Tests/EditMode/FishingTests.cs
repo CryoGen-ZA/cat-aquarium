@@ -67,21 +67,12 @@ namespace CatQuarium.Tests.EditMode
         }
 
         [Test]
-        public void FishTooLongForAnAquariumNeverBite()
-        {
-            SetField(_lakeFish, "lengthRangeCm", new Vector2(10f, _config.MaxAquariumLengthCm + 1f));
-
-            Assert.IsNull(_config.PickFish(WaterType.Lake, 0.5f));
-        }
-
-        [Test]
-        public void ConfiguredFishFitAnAquariumAndEveryWaterHasSeveral()
+        public void EveryWaterHasSeveralConfiguredFish()
         {
             FishingSO config = AssetDatabase.LoadAssetAtPath<FishingSO>("Assets/CatQuarium/Config/Fishing.asset");
             Dictionary<WaterType, int> speciesPerWater = new Dictionary<WaterType, int>();
             foreach (FishSO fish in config.Fish)
             {
-                Assert.LessOrEqual(fish.LengthRangeCm.y, config.MaxAquariumLengthCm, fish.name);
                 speciesPerWater.TryGetValue(fish.Water, out int count);
                 speciesPerWater[fish.Water] = count + 1;
             }

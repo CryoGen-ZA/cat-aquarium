@@ -40,15 +40,24 @@ namespace CatQuarium.Tests.EditMode
                 {
                     new SavedTank
                     {
-                        slot = 2, item = "Tank", fish = new List<SavedFish> { new SavedFish { species = "Guppy" } }
+                        slot = 2, item = "Tank", dirt = 0.4f, fish = new List<SavedFish>
+                        {
+                            new SavedFish { species = "Guppy", condition = -0.25f, mutated = true }
+                        }
                     }
                 }
             });
             data.crates.Add(new SavedCrate { product = "Food", count = 4, held = true });
 
+            data.prices.Add(new SavedPrice { item = "Guppy", price = 17 });
+
             _store.Write(1, data, false);
 
             Assert.That(_store.Read(1, out SaveData read), Is.EqualTo(SlotState.Used));
+            Assert.That(read.placed[0].tanks[0].dirt, Is.EqualTo(0.4f));
+            Assert.That(read.placed[0].tanks[0].fish[0].condition, Is.EqualTo(-0.25f));
+            Assert.That(read.placed[0].tanks[0].fish[0].mutated, Is.True);
+            Assert.That(read.prices[0].price, Is.EqualTo(17));
             Assert.That(read.day, Is.EqualTo(3));
             Assert.That(read.elapsed, Is.EqualTo(12.5f));
             Assert.That(read.placed[0].position, Is.EqualTo(new Vector3(1f, 2f, 3f)));

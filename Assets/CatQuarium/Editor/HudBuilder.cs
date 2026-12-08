@@ -61,6 +61,11 @@ namespace CatQuarium.Editor
             Set(tank, "bucket", bucket);
             Set(tank, "interactor", interactor);
 
+            PricePanel price = root.AddComponent<PricePanel>();
+            Set(price, "player", player);
+            Set(price, "document", document);
+            Set(price, "interactor", interactor);
+
             return new Hud
             {
                 Root = root,

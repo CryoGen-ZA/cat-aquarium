@@ -7,6 +7,7 @@ using CatQuarium.Economy;
 using CatQuarium.Equipment;
 using CatQuarium.Fishing;
 using CatQuarium.Net;
+using CatQuarium.Npc;
 using CatQuarium.Stock;
 using CatQuarium.Vehicles;
 using CatQuarium.Player;
@@ -76,6 +77,7 @@ namespace CatQuarium.Editor
             BicycleBuilder.Build(LoadOrCreate<BicycleSO>(ConfigFolder + "/Bicycle.asset"), coop, town, heightmap);
             DayCycle cycle = CreateDayCycle(LoadOrCreate<DaySO>(ConfigFolder + "/Day.asset"));
             ShopSignBuilder.Build(town, heightmap, cycle);
+            TownNpcBuilder.Build(LoadOrCreate<TownNpcSO>(ConfigFolder + "/TownNpc.asset"), town);
             CreateBusinessAccount(LoadOrCreate<EconomySO>(ConfigFolder + "/Economy.asset"));
 
             AssetDatabase.SaveAssets();
@@ -150,6 +152,7 @@ namespace CatQuarium.Editor
             FinIconBuilder.Assign(config);
             GameObject accountObject = new GameObject("BusinessAccount", typeof(NetworkObject));
             Set(accountObject.AddComponent<BusinessAccount>(), "config", config);
+            Set(accountObject.AddComponent<PriceList>(), "config", config);
         }
 
         private static void CreateTerrain(ReserveTerrainSO settings, TownSO town, ReserveHeightmap heightmap)
@@ -411,29 +414,29 @@ namespace CatQuarium.Editor
 
             FishSO[] fish =
             {
-                CreateFish("Clownfish", WaterType.Ocean, 3f, 0.8f, new Vector2(5f, 9f), 3,
+                CreateFish("Clownfish", WaterType.Ocean, 3f, 0.8f, 20, 3,
                     new Color(1f, 0.45f, 0.1f)),
-                CreateFish("Royal Gramma", WaterType.Ocean, 2f, 0.9f, new Vector2(5f, 8f), 3,
+                CreateFish("Royal Gramma", WaterType.Ocean, 2f, 0.9f, 25, 3,
                     new Color(0.6f, 0.2f, 0.8f)),
-                CreateFish("Yellowtail Damselfish", WaterType.Ocean, 3f, 1f, new Vector2(4f, 7f), 2,
+                CreateFish("Yellowtail Damselfish", WaterType.Ocean, 3f, 1f, 15, 2,
                     new Color(0.15f, 0.35f, 0.95f)),
-                CreateFish("Firefish Goby", WaterType.Ocean, 1f, 1.1f, new Vector2(5f, 8f), 3,
+                CreateFish("Firefish Goby", WaterType.Ocean, 1f, 1.1f, 30, 3,
                     new Color(0.95f, 0.25f, 0.2f)),
-                CreateFish("Neon Tetra", WaterType.River, 3f, 0.6f, new Vector2(2f, 4f), 1,
+                CreateFish("Neon Tetra", WaterType.River, 3f, 0.6f, 8, 1,
                     new Color(0.1f, 0.85f, 0.95f)),
-                CreateFish("Zebra Danio", WaterType.River, 3f, 0.7f, new Vector2(3f, 5f), 1,
+                CreateFish("Zebra Danio", WaterType.River, 3f, 0.7f, 6, 1,
                     new Color(0.75f, 0.78f, 0.85f)),
-                CreateFish("Cherry Barb", WaterType.River, 2f, 0.8f, new Vector2(3f, 5f), 2,
+                CreateFish("Cherry Barb", WaterType.River, 2f, 0.8f, 10, 2,
                     new Color(0.8f, 0.1f, 0.15f)),
-                CreateFish("Corydoras", WaterType.River, 1f, 1.1f, new Vector2(3f, 7f), 2,
+                CreateFish("Corydoras", WaterType.River, 1f, 1.1f, 15, 2,
                     new Color(0.55f, 0.45f, 0.3f)),
-                CreateFish("Goldfish", WaterType.Lake, 3f, 0.9f, new Vector2(5f, 15f), 6,
+                CreateFish("Goldfish", WaterType.Lake, 3f, 0.9f, 12, 6,
                     new Color(1f, 0.65f, 0.05f)),
-                CreateFish("Guppy", WaterType.Lake, 3f, 0.6f, new Vector2(3f, 6f), 1,
+                CreateFish("Guppy", WaterType.Lake, 3f, 0.6f, 6, 1,
                     new Color(0.5f, 0.9f, 0.35f)),
-                CreateFish("Dwarf Gourami", WaterType.Lake, 2f, 0.8f, new Vector2(5f, 9f), 3,
+                CreateFish("Dwarf Gourami", WaterType.Lake, 2f, 0.8f, 15, 3,
                     new Color(0.95f, 0.45f, 0.55f)),
-                CreateFish("Yellow Lab Cichlid", WaterType.Lake, 1f, 1.2f, new Vector2(6f, 10f), 4,
+                CreateFish("Yellow Lab Cichlid", WaterType.Lake, 1f, 1.2f, 25, 4,
                     new Color(1f, 0.9f, 0.1f))
             };
 
@@ -451,7 +454,7 @@ namespace CatQuarium.Editor
             return fishing;
         }
 
-        private static FishSO CreateFish(string name, WaterType water, float rarity, float strength, Vector2 length,
+        private static FishSO CreateFish(string name, WaterType water, float rarity, float strength, int price,
             int space, Color colour)
         {
             string path = $"{FishFolder}/{name.Replace(" ", string.Empty)}.asset";
@@ -464,7 +467,7 @@ namespace CatQuarium.Editor
             serialized.FindProperty("water").intValue = (int)water;
             serialized.FindProperty("rarityWeight").floatValue = rarity;
             serialized.FindProperty("strength").floatValue = strength;
-            serialized.FindProperty("lengthRangeCm").vector2Value = length;
+            serialized.FindProperty("defaultPrice").intValue = price;
             serialized.FindProperty("tankSpace").intValue = space;
             serialized.FindProperty("colour").colorValue = colour;
             serialized.ApplyModifiedPropertiesWithoutUndo();

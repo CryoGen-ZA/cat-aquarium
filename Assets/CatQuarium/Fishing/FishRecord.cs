@@ -7,11 +7,21 @@ namespace CatQuarium.Fishing
     public struct FishRecord
     {
         public int Species;
-        public float LengthCm;
+        public float BaseQuality;
+        public float Condition;
+        public float ConditionLost;
+        public bool Mutated;
 
         public static FishRecord From(FishCatch fishCatch, FishingSO config)
         {
-            return new FishRecord { Species = config.IndexOf(fishCatch.Species), LengthCm = fishCatch.LengthCm };
+            return new FishRecord
+            {
+                Species = config.IndexOf(fishCatch.Species),
+                BaseQuality = fishCatch.BaseQuality,
+                Condition = fishCatch.Condition,
+                ConditionLost = fishCatch.ConditionLost,
+                Mutated = fishCatch.Mutated
+            };
         }
 
         /// Replaces a synced list with the contents of a host-side one.
@@ -26,13 +36,16 @@ namespace CatQuarium.Fishing
 
         public FishCatch ToCatch(FishingSO config)
         {
-            return new FishCatch(config.Fish[Species], LengthCm);
+            return new FishCatch(config.Fish[Species], BaseQuality, Mutated, Condition, ConditionLost);
         }
 
+        /// <summary>
         /// Guards requests by position: the list may have changed since the player saw it.
+        /// Condition is left out, as it drifts while a request is on its way.
+        /// </summary>
         public bool Matches(FishRecord other)
         {
-            return Species == other.Species && LengthCm == other.LengthCm;
+            return Species == other.Species && BaseQuality == other.BaseQuality && Mutated == other.Mutated;
         }
     }
 }

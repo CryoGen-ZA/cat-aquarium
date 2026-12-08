@@ -102,14 +102,45 @@ placed on the floor, an arrow in front points the way they face. Tank shelves go
 clear) and hold four tanks. Tanks go only into shelf slots. Only empty tanks, and shelves with no tanks, can be picked
 up. Product shelves and the cash register (visual only) also go on the floor.
 
-Press **E** at a tank to move fish between it and your bucket. A fish is accepted if it is no longer than the tank's
-limit, there is space for its species, and its water matches: salt and fresh never share a tank.
+Press **E** at a tank to move fish between it and your bucket, clean it and price its fish. A fish is accepted if there
+is space for its species and its water matches: salt and fresh never share a tank.
 
-Everything is shared between players and decided by the host. Tanks last until the host stops; nothing is saved.
+Everything is shared between players and decided by the host.
 
 Tank sizes and limits are in `Config/Building/`; each species' space and colour are on its fish asset. To add something
 to the build menu, create a `PlaceableSO` or `TankSO`, give it a category and a prefab, and add it to `BuildCatalog`.
 New categories go in `PlaceableCategory`.
+
+## Fish quality
+All fish are the same size. Each sells for its species' price times its quality, from 0x to 4x:
+1 + base quality + condition + mutation.
+
+* **Base quality** (0 to 1) is rolled when the fish is caught.
+* **Condition** (-1 to 1) starts at 0. Whatever a fish loses comes off the best it can ever reach.
+* **Mutation** (+1) is a rare colour, rolled when caught (`Config/Fishing` has the chance).
+
+A tank with fish gets dirty; the water turns murky and **Clean tank** in its screen resets it. Fish gain condition
+while the tank is under half dirty and lose it above that. Fish in a bucket do not change. Rates are in
+`Config/TankCare`.
+
+## Prices
+One price covers every item of a product or species, and is shared by all players. For a product, look at a stocked
+shelf spot with empty hands and press **E**. For fish, use the price column of a tank holding that species. Starting
+prices are on each product and fish asset; the highest allowed is in `Config/Economy`. Nothing sells yet.
+
+Prices show in the world: a tag on the shelf edge under each stocked product, and tags low on a tank's glass for the
+species inside (up to four lines, the last counting any that do not fit). Fish tags show the species price, not what a
+particular fish is worth. Tags face both ways.
+
+## Townsfolk
+Grey cats wander the town and the Fish Shop floor: they walk to a spot, pause and pick another. They stay out of the
+backroom and ignore the shop sign. They walk around buildings and floor items in the shop, and steer around players and
+each other. They have no colliders, so they never block players, and they pass through bicycles and dropped things.
+The host moves them; nothing is saved.
+
+Their number, colour, speed, pauses, range and how often they visit the shop are in `Config/TownNpc`. Paths use a
+NavMesh (AI Navigation package) that the scene builder bakes over the town, so rebuild the scene after moving anything.
+The walker's size is the agent type in **Window > AI > Navigation**.
 
 ## Day and night
 A day runs morning, afternoon, night. Night darkens over its set length, then holds until someone presses **End of
@@ -163,11 +194,10 @@ Bindings come from `Assets/InputSystem_Actions.inputactions` (the `Player` map).
 
 ## Tuning
 Assets in `Config/`: `ReserveTerrain` (layout and water levels), `Town` (buildings, path, gate and player start),
-`PlayerMovement`, `Fishing` (cast, bite and reel
-values, bucket size, aquarium size limit and the fish list) and one asset per species in `Config/Fish/`.
+`TownNpc` (townsfolk), `PlayerMovement`, `Fishing` (cast, bite and reel
+values, bucket size, mutation chance and the fish list) and one asset per species in `Config/Fish/`.
 
 To add a fish, use **Create > Cat-Quarium > Fish**, give it one water type, and add it to the list in `Fishing`.
-Species that can grow past the aquarium limit never bite.
 
 ## Rebuilding the scene
 Menu **Cat-Quarium > Build Fishing Reserve**. Do this after changing `ReserveTerrain` or `Town`. It overwrites the scene and
@@ -180,8 +210,9 @@ everything in `Generated/`, so hand edits to those are lost. Config assets are k
 | `DevCommands/` | This game's console commands and input blocking |
 | `Day/` | The shared clock, its events, lighting, HUD timeline and End of Day button |
 | `Events/` | `EventBus<T>` |
-| `Economy/` | The business's Fins and their counter |
+| `Economy/` | The business's Fins, their counter, and prices |
 | `Shop/` | The open/closed sign |
+| `Npc/` | The wandering townsfolk and their settings |
 | `World/` | Terrain and town settings, height function, `WaterBody`, water depth probe |
 | `Player/` | `FirstPersonController` |
 | `Building/` | Build mode, the shop floor grid and tank shelves |
@@ -195,7 +226,7 @@ everything in `Generated/`, so hand edits to those are lost. Config assets are k
 | `Items/` | `Inventory<T>`, a generic size-limited list |
 | `Fishing/` | `FishingSession` (rules), `FishingController` (input and scene), HUD, fish inventory and its screen |
 | `Editor/` | Scene, town, player, HUD, building, stock, equipment and co-op builders |
-| `Tests/EditMode/` | Height function, inventory, bucket store, fishing, tank, stock, hotbar, grid, resting place, event bus, day, bicycle, save, money and opening rules |
+| `Tests/EditMode/` | Height function, inventory, bucket store, fishing, tank, stock, hotbar, grid, resting place, event bus, day, bicycle, save, money, price, quality, tank care, opening and wander point rules |
 
 Layouts are the `.uxml` files in `UI/`; change colours and sizes in `Game.uss` (screens) and `WorldText.uss` (signs and
 crate labels). Scripts find elements by name, so keep the names when editing a layout. The developer console keeps its

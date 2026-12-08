@@ -194,7 +194,7 @@ namespace CatQuarium.Fishing
 
         private void CatchFish()
         {
-            FishCatch fishCatch = new FishCatch(_fish, Roll(_fish.LengthRangeCm));
+            FishCatch fishCatch = new FishCatch(_fish, _random(), _random() < _config.MutationChance);
             Cancel();
             Caught?.Invoke(fishCatch);
         }

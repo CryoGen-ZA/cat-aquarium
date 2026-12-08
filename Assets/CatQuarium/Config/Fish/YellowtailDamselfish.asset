@@ -16,6 +16,6 @@ MonoBehaviour:
   water: 1
   rarityWeight: 3
   strength: 1
-  lengthRangeCm: {x: 4, y: 7}
+  defaultPrice: 15
   tankSpace: 2
   colour: {r: 0.15, g: 0.35, b: 0.95, a: 1}

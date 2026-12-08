@@ -16,35 +16,44 @@ namespace CatQuarium.Tanks
         [SerializeField] private TankSO tank;
         [SerializeField] private FishingSO fishing;
         [SerializeField] private BuildCatalogSO catalog;
+        [SerializeField] private TankCareSO care;
 
         private readonly SyncList<FishRecord> _records = new SyncList<FishRecord>();
         private readonly List<FishCatch> _contents = new List<FishCatch>();
 
+        private readonly SyncVar<float> _dirt = new SyncVar<float>();
+
         private TankInventory _store;
 
-        /// Raised after the fish in the tank change.
+        /// Raised after the fish in the tank, or its dirt, change.
         public event Action Changed;
         /// Raised when the tank is removed from the game.
         public event Action Removed;
 
         public TankSO Tank => tank;
         public IReadOnlyList<FishCatch> Contents => _contents;
+        /// From 0 (clean) to 1.
+        public float Dirt => _dirt.Value;
         public bool CanPickUp => _records.Count == 0;
 
         private void Awake()
         {
             _records.OnChange += OnRecordsChanged;
+            _dirt.OnChange += OnDirtChanged;
         }
 
         public override void OnStartServer()
         {
             _store = new TankInventory(tank);
             _store.Changed += Mirror;
+            _dirt.Value = 0f;
+            InvokeRepeating(nameof(Tick), care.TickSeconds, care.TickSeconds);
         }
 
         public override void OnStopServer()
         {
             _store.Changed -= Mirror;
+            CancelInvoke(nameof(Tick));
         }
 
         public override void OnStopClient()
@@ -72,6 +81,23 @@ namespace CatQuarium.Tanks
         public bool TryRestore(FishCatch fishCatch)
         {
             return _store.TryAdd(fishCatch);
+        }
+
+        /// Sets the dirt to a saved level. Host only.
+        [Server]
+        public void RestoreDirt(float dirt)
+        {
+            _dirt.Value = Mathf.Clamp01(dirt);
+        }
+
+        /// Asks the host to clean the tank.
+        [ServerRpc(RequireOwnership = false)]
+        public void RequestClean(NetworkConnection sender = null)
+        {
+            if (TryGetBucket(sender, out _))
+            {
+                _dirt.Value = 0f;
+            }
         }
 
         /// Asks the host to move a fish from the sender's bucket into this tank.
@@ -111,6 +137,20 @@ namespace CatQuarium.Tanks
             if (!catalog.IsWithinReach(player.transform.position, transform.position)) return false;
 
             return player.TryGetComponent(out bucket);
+        }
+
+        // Only fish make a mess.
+        private void Tick()
+        {
+            if (_store.Count == 0) return;
+
+            _dirt.Value = care.DirtAfter(_dirt.Value, care.TickSeconds);
+            _store.ChangeCondition(care.ConditionChange(_dirt.Value, care.TickSeconds));
+        }
+
+        private void OnDirtChanged(float previous, float next, bool asServer)
+        {
+            Changed?.Invoke();
         }
 
         private void Mirror()

@@ -197,6 +197,11 @@ namespace CatQuarium.Save
             (int day, float elapsed) = _cycle.Clock;
             SaveData data = new SaveData { day = day, elapsed = elapsed, fins = _account.Balance,
                 shopOpen = _sign.IsOpen };
+            foreach (KeyValuePair<string, int> price in _account.GetComponent<PriceList>().Chosen)
+            {
+                data.prices.Add(new SavedPrice { item = price.Key, price = price.Value });
+            }
+
             foreach (PlacedItem placed in FindObjectsByType<PlacedItem>())
             {
                 // Tanks are saved with the shelf they stand on.
@@ -259,7 +264,7 @@ namespace CatQuarium.Save
 
                     saved.tanks.Add(new SavedTank
                     {
-                        slot = i, item = tank.Tank.name, fish = ToSaved(tank.Contents)
+                        slot = i, item = tank.Tank.name, dirt = tank.Dirt, fish = ToSaved(tank.Contents)
                     });
                 }
             }
@@ -275,6 +280,12 @@ namespace CatQuarium.Save
             if (data.fins >= 0)
             {
                 _account.Restore(data.fins);
+            }
+
+            PriceList prices = _account.GetComponent<PriceList>();
+            foreach (SavedPrice price in data.prices)
+            {
+                prices.Restore(price.item, price.price);
             }
 
             foreach (SavedPlaceable saved in data.placed)
@@ -324,6 +335,7 @@ namespace CatQuarium.Save
                 NetworkObject spawned = Spawn(catalog.Items[item].Prefab, slot.position, slot.rotation);
                 tankShelf.Occupy(tank.slot, spawned.GetComponent<ShelfItem>());
                 FishTank fishTank = spawned.GetComponent<FishTank>();
+                fishTank.RestoreDirt(tank.dirt);
                 foreach (FishCatch fishCatch in ToCatches(tank.fish))
                 {
                     if (!fishTank.TryRestore(fishCatch))
@@ -379,7 +391,14 @@ namespace CatQuarium.Save
             List<SavedFish> saved = new List<SavedFish>(fish.Count);
             foreach (FishCatch fishCatch in fish)
             {
-                saved.Add(new SavedFish { species = fishCatch.Species.name, lengthCm = fishCatch.LengthCm });
+                saved.Add(new SavedFish
+                {
+                    species = fishCatch.Species.name,
+                    baseQuality = fishCatch.BaseQuality,
+                    condition = fishCatch.Condition,
+                    conditionLost = fishCatch.ConditionLost,
+                    mutated = fishCatch.Mutated
+                });
             }
 
             return saved;
@@ -392,7 +411,8 @@ namespace CatQuarium.Save
             {
                 if (TryFind(fishing.Fish, each.species, out int species))
                 {
-                    fish.Add(new FishCatch(fishing.Fish[species], each.lengthCm));
+                    fish.Add(new FishCatch(fishing.Fish[species], each.baseQuality, each.mutated, each.condition,
+                        each.conditionLost));
                 }
             }
 
