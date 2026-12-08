@@ -106,10 +106,8 @@ namespace CatQuarium.Tanks
             if (_tank == null) return;
 
             TankSO size = _tank.Tank;
-            string water = _tank.Contents.Count == 0 ? "Empty"
-                : _tank.Contents[0].Species.IsSaltwater ? "Salt water" : "Fresh water";
             _title.text = size.DisplayName;
-            _details.text = $"{water}   Space {TankRules.UsedSpace(_tank.Contents)}/{size.Space}"
+            _details.text = $"{_tank.WaterName}   Space {TankRules.UsedSpace(_tank.Contents)}/{size.Space}"
                 + $"   Dirt {_tank.Dirt * 100f:0}%   Bucket {bucket.Count}/{bucket.Capacity}";
 
             _bucketList.Begin();

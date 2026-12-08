@@ -16,7 +16,6 @@ namespace CatQuarium.Cleaning
         [SerializeField, Min(0f)] private float mergeDistance = 0.5f;
         [SerializeField, Min(1)] private int mostPerSpot = 3;
         [SerializeField, Min(1)] private int mostSpots = 40;
-        [SerializeField] private Color colour = new Color(0.24f, 0.18f, 0.1f, 0.9f);
 
         [Header("Effects (total dirt, counting layers in the same patch)")]
         [SerializeField, Min(1)] private int dirtyAt = 10;
@@ -26,7 +25,7 @@ namespace CatQuarium.Cleaning
 
         [Header("Cleaning")]
         [SerializeField, Min(0.1f)] private float mopSeconds = 1.5f;
-        [Tooltip("The tool that cleans. Assigned by the scene builder.")]
+        [Tooltip("The tool that cleans.")]
         [SerializeField] private EquipmentSO mop;
 
         public float StepMetres => stepMetres;
@@ -34,7 +33,6 @@ namespace CatQuarium.Cleaning
         public float MergeDistance => mergeDistance;
         public int MostPerSpot => mostPerSpot;
         public int MostSpots => mostSpots;
-        public Color Colour => colour;
         public float DirtyPatience => dirtyPatience;
         public float MopSeconds => mopSeconds;
         public EquipmentSO Mop => mop;

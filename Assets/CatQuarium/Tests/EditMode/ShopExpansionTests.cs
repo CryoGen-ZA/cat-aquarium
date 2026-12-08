@@ -1,5 +1,4 @@
 using CatQuarium.Building;
-using CatQuarium.World;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -52,24 +51,6 @@ namespace CatQuarium.Tests.EditMode
 
             Assert.IsTrue(_floor.Contains(_floor.PointAt(new Vector2(0.99f, 0.5f))));
             Assert.That(_floor.PointAt(new Vector2(0.99f, 0.5f)).x, Is.LessThan(-6f));
-        }
-
-        [Test]
-        public void TheRoomsStandBesideTheShopWithoutOverlapping()
-        {
-            Vector3 size = new Vector3(12f, 4.5f, 14f);
-            ShopPlan plan = new ShopPlan(size, 4f, 6f, 4.5f);
-            Rect shop = new Rect(-6f, -7f, 12f, 14f);
-            Rect[] rooms = { plan.LeftWing, plan.RightWing, plan.FarWing, plan.Breeding, plan.BreedingExtension };
-
-            for (int i = 0; i < rooms.Length; i++)
-            {
-                Assert.IsFalse(rooms[i].Overlaps(shop), $"room {i} and the shop");
-                for (int other = i + 1; other < rooms.Length; other++)
-                {
-                    Assert.IsFalse(rooms[i].Overlaps(rooms[other]), $"rooms {i} and {other}");
-                }
-            }
         }
     }
 }

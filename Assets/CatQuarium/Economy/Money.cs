@@ -19,6 +19,12 @@ namespace CatQuarium.Economy
         /// The notes and coins, in cents, largest first.
         public static IReadOnlyList<int> Denominations => Faces;
 
+        /// Where a note or coin comes in <see cref="Denominations"/>, or -1 if there is no such one.
+        public static int IndexOf(int face)
+        {
+            return Array.IndexOf(Faces, face);
+        }
+
         /// Cents in a whole number of Fins, as written in the config assets.
         public static int FromFins(int fins)
         {

@@ -16,7 +16,7 @@ namespace CatQuarium.Building
         [SerializeField] private PlaceableSO[] items = Array.Empty<PlaceableSO>();
         [Tooltip("How far a player can place, pick up or open a tank.")]
         [SerializeField] private float reach = 5f;
-        [Tooltip("Fish the tanks are checked against. Assigned by the scene builder.")]
+        [Tooltip("Fish the tanks are checked against.")]
         [SerializeField] private FishingSO fishing;
 
         public IReadOnlyList<PlaceableSO> Items => items;

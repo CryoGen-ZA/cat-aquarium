@@ -88,6 +88,8 @@ namespace CatQuarium.Customers
         public Till Till => _till.Value;
         /// Whether it found the floor dirty, which makes it less patient.
         public bool IsGrumbling => _grumbling.Value;
+        /// While paying: whether the sale is complete and it is only still here until it walks off.
+        public bool IsSettled => GoodsCount == 0;
         /// Cents held out in payment, or 0.
         public int Cash => _cash.Value;
         public bool IsWaiting => Step == CustomerStep.WaitingForFish || Step == CustomerStep.Queuing

@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.unity.splines": "2.9.2",
     "com.firstgeargames.fishnet": "https://github.com/FirstGearGames/FishNet.git?path=Assets/FishNet#4.7.4",
     "com.unity.ai.navigation": "2.0.17",
     "com.unity.behavior": "1.0.17",

@@ -450,6 +450,7 @@ GameObject:
   - component: {fileID: 3111515319859029186}
   - component: {fileID: 563576257850106217}
   - component: {fileID: 459870954838015023}
+  - component: {fileID: 3111092015903629370}
   m_Layer: 0
   m_Name: HUD
   m_TagString: Untagged
@@ -663,6 +664,8 @@ MonoBehaviour:
   player: {fileID: 2830076117649074953}
   document: {fileID: 1960285610803788654}
   interactor: {fileID: 1788388536459108767}
+  view: {fileID: 6140761360386526017}
+  glideSeconds: 0.35
 --- !u!114 &3742114276264990863
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -746,6 +749,24 @@ MonoBehaviour:
   upgrades: {fileID: 5441341855425056698}
   glideSeconds: 0.35
   fill: 0.88
+--- !u!114 &3111092015903629370
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2005365252226361987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 237ae40a62d8cf69cbbf40b5a5e66ee4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Tanks.TankWheel
+  player: {fileID: 2830076117649074953}
+  interactor: {fileID: 1788388536459108767}
+  document: {fileID: 1960285610803788654}
+  panel: {fileID: 2702323157595949508}
+  interact: {fileID: 1781555164194001046, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  look: {fileID: -5630151704836100654, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!1 &2611621138194381269
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,7 +1,31 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:cq="CatQuarium.UI">
     <ui:Style src="Game.uss" />
     <ui:VisualElement name="hud" class="screen" picking-mode="Ignore">
         <ui:VisualElement name="hotbar" class="hotbar" picking-mode="Ignore" />
+        <ui:VisualElement name="tankWheel" class="wheel hidden" picking-mode="Ignore">
+            <ui:VisualElement name="wheelSlices" class="wheel__slices hidden" picking-mode="Ignore">
+                <cq:PieSlice name="wheelInfo" start-angle="93" sweep="174" class="wheel__slice" picking-mode="Ignore" />
+                <cq:PieSlice name="wheelClean" start-angle="-87" sweep="174" class="wheel__slice" picking-mode="Ignore" />
+                <ui:VisualElement class="wheel__icon wheel__icon--left" picking-mode="Ignore">
+                    <ui:Label text="i" class="info-icon" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="wheel__icon wheel__icon--right" picking-mode="Ignore">
+                    <ui:VisualElement class="sponge" picking-mode="Ignore">
+                        <ui:VisualElement class="sponge__scourer" picking-mode="Ignore" />
+                        <ui:VisualElement class="sponge__hole sponge__hole--first" picking-mode="Ignore" />
+                        <ui:VisualElement class="sponge__hole sponge__hole--second" picking-mode="Ignore" />
+                        <ui:VisualElement class="sponge__hole sponge__hole--third" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="wheel__centre" picking-mode="Ignore">
+                <ui:Label name="wheelName" class="wheel__name" picking-mode="Ignore" />
+                <ui:Label name="wheelWater" class="wheel__line" picking-mode="Ignore" />
+                <ui:VisualElement class="wheel__gap" picking-mode="Ignore" />
+                <ui:Label name="wheelSpace" class="wheel__line" picking-mode="Ignore" />
+                <ui:Label name="wheelDirt" class="wheel__line" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement class="crosshair" picking-mode="Ignore" />
         <ui:Label name="fishingPrompt" class="line fishing-prompt" picking-mode="Ignore" />
         <ui:Label name="message" class="line message" picking-mode="Ignore" />
@@ -79,27 +103,9 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="tillPanel" class="overlay hidden">
-            <ui:VisualElement class="panel panel--till">
-                <ui:Label text="Till" class="panel__title" />
-                <ui:Label name="tillSummary" class="panel__details" />
-                <ui:VisualElement class="panel__body">
-                    <ui:Label name="tillCashHeader" text="Their cash: click each into the drawer" class="panel__header" />
-                    <ui:VisualElement name="tillCash" class="money-row" />
-                    <ui:VisualElement name="tillChange" class="hidden">
-                        <ui:Label name="tillDue" class="till-due" />
-                        <ui:VisualElement name="tillDrawerSection">
-                            <ui:Label text="Drawer: click to take out change" class="panel__header" />
-                            <ui:VisualElement name="tillDrawer" class="money-row" />
-                            <ui:Label text="Change to give: click to put back" class="panel__header" />
-                            <ui:VisualElement name="tillTray" class="money-row money-row--tray" />
-                        </ui:VisualElement>
-                        <ui:Button name="tillGive" class="button till-give" />
-                    </ui:VisualElement>
-                    <ui:Label name="tillMessage" text="That's not enough change!" class="till-message hidden" />
-                </ui:VisualElement>
-                <ui:Label text="E to close" class="panel__close" />
-            </ui:VisualElement>
+        <ui:VisualElement name="tillPanel" class="till-view hidden" picking-mode="Ignore">
+            <ui:Label text="Click money to pick it up, a drawer slot to give change. E or Esc to leave" class="line till-hint" picking-mode="Ignore" />
+            <ui:VisualElement name="tillPointer" class="till-pointer hidden" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <ui:VisualElement name="computerPanel" class="computer-panel hidden" picking-mode="Ignore">

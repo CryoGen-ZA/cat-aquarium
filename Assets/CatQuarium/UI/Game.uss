@@ -540,68 +540,149 @@ Label {
     font-size: 22px;
 }
 
-.panel--till {
-    width: 960px;
-    height: 860px;
+/* Tank wheel: a circle of facts on the crosshair, with choices around it while the button is held. */
+.wheel {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 330px;
+    height: 330px;
+    margin-left: -165px;
+    margin-top: -165px;
 }
 
-.money-row {
-    flex-direction: row;
-    flex-wrap: wrap;
-    min-height: 74px;
-    margin-bottom: 8px;
+.wheel__slices,
+.wheel__slice {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 330px;
+    height: 330px;
 }
 
-.money-row--tray {
-    min-height: 150px;
-    align-content: flex-start;
-    background-color: rgba(255, 255, 255, 0.06);
+/* A slice is drawn in its text colour. */
+.wheel__slice {
+    color: rgba(20, 28, 38, 0.82);
 }
 
-.money {
-    height: 62px;
-    margin: 6px;
-    padding: 0;
-    font-size: 24px;
+.wheel__slice--chosen {
+    color: rgba(51, 140, 191, 0.95);
+}
+
+.wheel__centre {
+    position: absolute;
+    left: 80px;
+    top: 80px;
+    width: 170px;
+    height: 170px;
+    border-radius: 85px;
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.7);
+    background-color: rgba(20, 28, 38, 0.72);
+    align-items: center;
+    justify-content: center;
+}
+
+.wheel__name {
+    font-size: 19px;
     -unity-font-style: bold;
-    color: rgb(30, 30, 30);
-    border-width: 3px;
-    border-color: rgba(0, 0, 0, 0.35);
 }
 
-.money:hover,
-.money:focus {
+.wheel__line {
+    font-size: 16px;
+}
+
+/* Keeps the crosshair clear of the text. */
+.wheel__gap {
+    height: 20px;
+}
+
+.wheel__icon {
+    position: absolute;
+    top: 136px;
+    width: 58px;
+    height: 58px;
+    align-items: center;
+    justify-content: center;
+}
+
+.wheel__icon--left {
+    left: 9px;
+}
+
+.wheel__icon--right {
+    right: 9px;
+}
+
+.info-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 23px;
+    border-width: 3px;
+    border-color: white;
+    font-size: 29px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.sponge {
+    width: 50px;
+    height: 34px;
+    border-radius: 9px;
+    background-color: rgb(247, 208, 70);
+    overflow: hidden;
+}
+
+.sponge__scourer {
+    height: 10px;
+    background-color: rgb(63, 148, 90);
+}
+
+.sponge__hole {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background-color: rgb(205, 160, 35);
+}
+
+.sponge__hole--first {
+    left: 8px;
+    top: 15px;
+}
+
+.sponge__hole--second {
+    left: 23px;
+    top: 22px;
+}
+
+.sponge__hole--third {
+    left: 35px;
+    top: 13px;
+}
+
+/* The gamepad's pointer at the till. */
+.till-pointer {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    margin-left: -13px;
+    margin-top: -13px;
+    border-radius: 13px;
+    border-width: 4px;
     border-color: white;
 }
 
-.money--note {
-    width: 120px;
-    border-radius: 6px;
-    background-color: rgb(150, 205, 150);
+.till-view {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
 }
 
-.money--coin {
-    width: 62px;
-    border-radius: 31px;
-    background-color: rgb(232, 196, 96);
-}
-
-.till-due {
-    margin: 10px 0;
-    font-size: 30px;
-    color: rgb(255, 222, 90);
-}
-
-.till-give {
-    align-self: center;
-    width: 280px;
-    height: 56px;
+.till-hint {
+    top: 16px;
+    height: 40px;
     font-size: 26px;
-}
-
-.till-message {
-    margin-top: 8px;
-    font-size: 26px;
-    -unity-text-align: middle-center;
-    color: rgb(255, 130, 110);
 }

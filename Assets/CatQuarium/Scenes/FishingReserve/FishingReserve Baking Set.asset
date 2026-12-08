@@ -482,7 +482,7 @@ MonoBehaviour:
   supportLayerMaskChunkSize: 0
   supportOffsetsChunkSize: 0
   supportDataChunkSize: 163840
-  lightingScenario: Morning
+  lightingScenario: Evening
   version: 2
   freezePlacement: 0
   probeOffset: {x: 0, y: 0, z: 0}

@@ -11,11 +11,10 @@ namespace CatQuarium.Building
         [SerializeField] private string displayName;
         [Tooltip("The build menu column it is listed in.")]
         [SerializeField] private PlaceableCategory category;
-        [Tooltip("Width, height and depth in metres. Rebuild the scene after changing.")]
+        [Tooltip("Width, height and depth in metres. Keep it matching the prefab.")]
         [SerializeField] private Vector3 size = Vector3.one;
         [Tooltip("What it costs to build, in Fins. Picking it up gives this back.")]
         [SerializeField, Min(0)] private int price;
-        [Tooltip("Assigned by the scene builder.")]
         [SerializeField] private NetworkObject prefab;
 
         public string DisplayName => displayName;

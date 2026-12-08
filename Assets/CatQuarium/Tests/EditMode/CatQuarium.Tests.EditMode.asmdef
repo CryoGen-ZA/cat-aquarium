@@ -1,7 +1,7 @@
 {
     "name": "CatQuarium.Tests.EditMode",
     "rootNamespace": "CatQuarium.Tests.EditMode",
-    "references": [ "CatQuarium", "FishNet.Runtime", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+    "references": [ "CatQuarium", "CatQuarium.Editor", "FishNet.Runtime", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
     "includePlatforms": [ "Editor" ],
     "overrideReferences": true,
     "precompiledReferences": [ "nunit.framework.dll" ],

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bd4c0c8b19a9852da9bf7e7db0441aa, type: 3}
+  m_Name: Currency
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Checkout.CurrencySO
+  pieces:
+  - {fileID: 6208602702097355353, guid: 23b4625bce0f5bf9f982ea3846fc5466, type: 3}
+  - {fileID: 8005114332033576142, guid: 29218536faf50cbb0b60650976584958, type: 3}
+  - {fileID: 2484532504424324765, guid: 0c8ef923c92260df5b058ef5d736be6d, type: 3}
+  - {fileID: 3903993460946463984, guid: a2530ce36675b2ce485082483edd6e78, type: 3}
+  - {fileID: 7648731815889110140, guid: da457c99034647bd481dd853ec649b79, type: 3}
+  - {fileID: 4492977060975689327, guid: e0028ade516520895a2dbaaeda8a68cb, type: 3}
+  - {fileID: 4418660891943069079, guid: 6c473d9e71ec9be9fb6e49f286c5322e, type: 3}
+  - {fileID: 2499166411621289352, guid: fc51daa6135a7ae8cad186b57ffb4821, type: 3}
+  - {fileID: 1603148353163847786, guid: c2eedd76df4f5654db63367a683d5924, type: 3}
+  - {fileID: 8045934749283272148, guid: 88bfc29e27ef3dc86a47dc2f37ebd839, type: 3}
+  - {fileID: 7641389194209693027, guid: 0738deda002538272892ef8fefe53983, type: 3}
+  - {fileID: 9054101633357429150, guid: 600efa70fbf60d9198e271d335b63c52, type: 3}
+  - {fileID: 1489349684380723258, guid: 5ca3d52710a182447b69ced8b22eb575, type: 3}

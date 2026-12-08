@@ -28,6 +28,9 @@ namespace CatQuarium.Interaction
         /// While set, the button goes here wherever the player looks: an open screen, or a carried object.
         public IInteractable Override { get; set; }
 
+        /// What the player is looking at and the button would act on. Null while it is overridden or input is off.
+        public IInteractable Target => Override == null && player.AcceptsInput ? FindTarget() : null;
+
         private void OnEnable()
         {
             interact.action.Enable();
@@ -37,8 +40,7 @@ namespace CatQuarium.Interaction
 
         private void Update()
         {
-            string prompt = Override != null ? Override.GetPrompt(this)
-                : player.AcceptsInput ? FindTarget()?.GetPrompt(this) : null;
+            string prompt = Override != null ? Override.GetPrompt(this) : Target?.GetPrompt(this);
             if (prompt == _shown) return;
 
             _shown = prompt;

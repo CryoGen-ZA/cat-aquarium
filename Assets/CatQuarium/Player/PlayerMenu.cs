@@ -44,6 +44,22 @@ namespace CatQuarium.Player
         {
         }
 
+        /// For screens that look at the world: hides the rest of the HUD, which would lie over it.
+        protected void CoverHud(bool cover)
+        {
+            VisualElement panel = Panel;
+            if (panel?.parent == null) return;
+
+            // A class of its own, leaving what each part hides alone.
+            foreach (VisualElement part in panel.parent.Children())
+            {
+                if (part != panel)
+                {
+                    part.EnableInClassList("covered", cover);
+                }
+            }
+        }
+
         protected void Hide()
         {
             Panel?.AddToClassList(HiddenClass);

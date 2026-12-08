@@ -10,8 +10,6 @@ namespace CatQuarium.Customers
         [SerializeField] private int maxAtOnce = 3;
         [Tooltip("Shortest and longest wait between arrivals while the shop is open.")]
         [SerializeField] private Vector2 arrivalSeconds = new Vector2(10f, 25f);
-        [Tooltip("Rebuild the scene after changing.")]
-        [SerializeField] private Color furColour = new Color(0.85f, 0.8f, 0.7f);
         [SerializeField] private float walkSpeed = 1.8f;
 
         [Header("Shopping")]
@@ -35,7 +33,6 @@ namespace CatQuarium.Customers
 
         public int MaxAtOnce => maxAtOnce;
         public Vector2 ArrivalSeconds => arrivalSeconds;
-        public Color FurColour => furColour;
         public float WalkSpeed => walkSpeed;
         public int FewestWants => fewestWants;
         public int MostWants => mostWants;

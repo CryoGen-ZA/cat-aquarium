@@ -55,8 +55,161 @@
     display: none;
 }
 
-.till-display {
-    padding: 2px;
-    -unity-text-auto-size: best-fit 6px 40px;
-    color: rgb(130, 255, 160);
+/* The register's screen, 560 by 360. */
+.till {
+    flex-grow: 1;
+    background-color: rgb(17, 22, 33);
+    border-radius: 14px;
+    overflow: hidden;
+    color: rgb(232, 238, 247);
+}
+
+.till Label {
+    margin: 0;
+    padding: 0;
+}
+
+.till__header {
+    height: 44px;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 16px;
+    background-color: rgb(28, 120, 160);
+}
+
+.till__brand {
+    font-size: 22px;
+    -unity-font-style: bold;
+}
+
+.till__tag {
+    font-size: 16px;
+    color: rgb(190, 228, 242);
+}
+
+.till__idle {
+    flex-grow: 1;
+    justify-content: center;
+    align-items: center;
+}
+
+.till__welcome {
+    font-size: 54px;
+}
+
+.till__sale {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 44px;
+    bottom: 0;
+}
+
+.till__items {
+    position: absolute;
+    left: 12px;
+    top: 10px;
+    width: 268px;
+    bottom: 80px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background-color: rgb(28, 35, 50);
+    overflow: hidden;
+}
+
+.till__item {
+    flex-direction: row;
+    justify-content: space-between;
+    height: 30px;
+    font-size: 20px;
+}
+
+.till__figures {
+    position: absolute;
+    right: 12px;
+    top: 10px;
+    width: 256px;
+    bottom: 80px;
+}
+
+.till__row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    height: 32px;
+    padding: 0 8px;
+}
+
+.till__caption {
+    font-size: 20px;
+    color: rgb(150, 164, 190);
+}
+
+.till__value {
+    font-size: 24px;
+}
+
+.till__due {
+    flex-grow: 1;
+    margin-top: 4px;
+    border-radius: 10px;
+    background-color: rgb(28, 35, 50);
+    align-items: center;
+    justify-content: center;
+}
+
+.till__due-caption {
+    font-size: 16px;
+    color: rgb(150, 164, 190);
+}
+
+.till__due-value {
+    font-size: 52px;
+    -unity-font-style: bold;
+    color: rgb(255, 206, 84);
+}
+
+.till__status {
+    position: absolute;
+    left: 16px;
+    bottom: 12px;
+    width: 308px;
+    height: 56px;
+    -unity-text-align: middle-left;
+    font-size: 22px;
+    color: rgb(150, 164, 190);
+}
+
+.till__status--bad {
+    color: rgb(255, 112, 96);
+}
+
+.till__status--good {
+    color: rgb(110, 226, 140);
+}
+
+/* The collider over this button is placed to match. */
+.till__done {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 200px;
+    height: 56px;
+    border-radius: 10px;
+    -unity-text-align: middle-center;
+    font-size: 26px;
+    -unity-font-style: bold;
+    background-color: rgb(52, 62, 84);
+    color: rgb(130, 142, 165);
+}
+
+.till__done--ready {
+    background-color: rgb(46, 160, 92);
+    color: white;
+}
+
+.till__done--hovered {
+    border-width: 4px;
+    border-color: white;
 }

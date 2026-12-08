@@ -12,9 +12,8 @@ namespace CatQuarium.Stock
         [SerializeField] private ProductSO[] products = Array.Empty<ProductSO>();
         [Tooltip("Seconds between items while the button is held.")]
         [SerializeField] private float unloadInterval = 0.25f;
-        [Tooltip("Width, height and depth in metres. Rebuild the scene after changing.")]
+        [Tooltip("Width, height and depth in metres. Keep it matching the crate prefab.")]
         [SerializeField] private Vector3 crateSize = new Vector3(0.55f, 0.35f, 0.4f);
-        [Tooltip("Assigned by the scene builder.")]
         [SerializeField] private NetworkObject cratePrefab;
 
         public IReadOnlyList<ProductSO> Products => products;

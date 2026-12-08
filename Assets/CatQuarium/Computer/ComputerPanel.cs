@@ -1,9 +1,9 @@
 using CatQuarium.Interaction;
+using CatQuarium.Player;
 using CatQuarium.Stock;
 using CatQuarium.Upgrades;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UIElements;
 
 namespace CatQuarium.Computer
 {
@@ -21,16 +21,13 @@ namespace CatQuarium.Computer
         [SerializeField, Range(0.3f, 1f)] private float fill = 0.88f;
 
         private ComputerTerminal _terminal;
-        private Vector3 _eyePosition;
-        private Quaternion _eyeRotation;
-        private Vector3 _fromPosition;
-        private Quaternion _fromRotation;
-        private float _glide = 1f;
+        private ViewGlide _glide;
 
         protected override string PanelName => "computerPanel";
 
         private void OnEnable()
         {
+            _glide ??= new ViewGlide(view);
             Hide();
         }
 
@@ -42,7 +39,7 @@ namespace CatQuarium.Computer
                 Close();
             }
 
-            Glide();
+            _glide.Update(_terminal != null ? MonitorPose() : (Pose?)null, glideSeconds);
         }
 
         private void OnDisable()
@@ -58,17 +55,9 @@ namespace CatQuarium.Computer
         {
             if (!isActiveAndEnabled || !TryOpenPanel()) return false;
 
-            Transform eye = view.transform;
-            // Walking back before the camera has returned keeps the pose it was returning to.
-            if (_glide >= 1f)
-            {
-                _eyePosition = eye.localPosition;
-                _eyeRotation = eye.localRotation;
-            }
-
             _terminal = terminal;
-            StartGlide();
-            ShowHud(false);
+            _glide.Begin();
+            CoverHud(true);
             terminal.Desktop.Open(view, carrier, upgrades);
             return true;
         }
@@ -86,60 +75,18 @@ namespace CatQuarium.Computer
             _terminal = null;
             if (terminal == null) return;
 
-            StartGlide();
-            ShowHud(true);
+            _glide.Begin();
+            CoverHud(false);
             terminal.Desktop.ShowIdle(false);
             terminal.Left();
         }
 
-        private void StartGlide()
+        private Pose MonitorPose()
         {
-            _fromPosition = view.transform.position;
-            _fromRotation = view.transform.rotation;
-            _glide = 0f;
-        }
-
-        // Towards the monitor while at the computer, and back to the cat's eyes afterwards.
-        private void Glide()
-        {
-            if (_glide >= 1f && _terminal == null) return;
-
-            _glide = Mathf.Min(1f, _glide + Time.deltaTime / glideSeconds);
-            Transform eye = view.transform;
-            Vector3 position;
-            Quaternion rotation;
-            if (_terminal != null)
-            {
-                Transform screen = _terminal.Desktop.Screen;
-                float halfHeight = screen.lossyScale.y * 0.5f;
-                float distance = halfHeight / (Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad) * fill);
-                position = screen.position - screen.forward * distance;
-                rotation = screen.rotation;
-            }
-            else
-            {
-                position = eye.parent.TransformPoint(_eyePosition);
-                rotation = eye.parent.rotation * _eyeRotation;
-            }
-
-            float eased = Mathf.SmoothStep(0f, 1f, _glide);
-            eye.SetPositionAndRotation(Vector3.Lerp(_fromPosition, position, eased),
-                Quaternion.Slerp(_fromRotation, rotation, eased));
-        }
-
-        // The rest of the HUD would lie over the monitor. A class of its own, leaving what each part hides alone.
-        private void ShowHud(bool show)
-        {
-            VisualElement panel = Panel;
-            if (panel?.parent == null) return;
-
-            foreach (VisualElement part in panel.parent.Children())
-            {
-                if (part != panel)
-                {
-                    part.EnableInClassList("covered", !show);
-                }
-            }
+            Transform screen = _terminal.Desktop.Screen;
+            float halfHeight = screen.lossyScale.y * 0.5f;
+            float distance = halfHeight / (Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad) * fill);
+            return new Pose(screen.position - screen.forward * distance, screen.rotation);
         }
     }
 }

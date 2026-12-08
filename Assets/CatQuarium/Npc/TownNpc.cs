@@ -1,4 +1,3 @@
-using CatQuarium.World;
 using FishNet.Object;
 using UnityEngine;
 using UnityEngine.AI;
@@ -18,7 +17,8 @@ namespace CatQuarium.Npc
         private const float RetrySeconds = 0.25f;
 
         [SerializeField] private TownNpcSO config;
-        [SerializeField] private TownSO town;
+        [Tooltip("The middle of where it wanders.")]
+        [SerializeField] private Transform wanderCentre;
         [SerializeField] private NavMeshAgent agent;
 
         private NavMeshPath _path;
@@ -95,7 +95,7 @@ namespace CatQuarium.Npc
         // Only spots with a whole path count, which rules out roofs and the insides of closed buildings.
         private bool TrySetOff()
         {
-            Vector3 wanted = PointInCircle(new Vector3(town.Centre.x, town.GroundLevel, town.Centre.y),
+            Vector3 wanted = PointInCircle(wanderCentre.position,
                 config.WanderRadius, Random.value, Random.value);
             if (!NavMesh.SamplePosition(wanted, out NavMeshHit hit, SampleDistance, _footAreas)) return false;
             if (!agent.CalculatePath(hit.position, _path) || _path.status != NavMeshPathStatus.PathComplete) return false;

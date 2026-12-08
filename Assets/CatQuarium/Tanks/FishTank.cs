@@ -35,6 +35,9 @@ namespace CatQuarium.Tanks
         /// From 0 (clean) to 1.
         public float Dirt => _dirt.Value;
         public bool CanPickUp => _records.Count == 0;
+        /// What kind of water its fish have made it.
+        public string WaterName => _contents.Count == 0 ? "Empty"
+            : _contents[0].Species.IsSaltwater ? "Salt water" : "Fresh water";
 
         private void Awake()
         {
@@ -63,12 +66,13 @@ namespace CatQuarium.Tanks
 
         public string GetPrompt(PlayerInteractor who)
         {
-            return "E: open tank";
+            // The wheel says what the button does. Not null, so that the press still arrives.
+            return string.Empty;
         }
 
         public void Interact(PlayerInteractor who)
         {
-            who.GetComponent<TankPanel>().Open(this);
+            who.GetComponent<TankWheel>().Press(this);
         }
 
         public FishRecord GetRecord(int index)

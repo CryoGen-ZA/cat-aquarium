@@ -10,13 +10,9 @@ west to the end of the street and follow the dirt path through the reserve gate 
 A grid of streets with pavements and crossings, shops, apartment blocks, houses, a park with a fountain, street trees,
 benches and parked cars. Only the Fish Shop can be entered. Street lamps light at night. The cars do not move.
 
-`Config/Town` holds the streets (east-west or north-south), the park and each building's position, size, colour, style
-and facing. It logs an error if anything overlaps, leaves the flat ground or does not front a pavement. Furniture and
-parked cars are placed from the streets, the same way on every build, and kept away from the shop's front.
-
 ## Co-op
 One player hosts. Others type the host's IP address and click **Join** (default port 7770, UDP; over the internet the
-host must forward it). Settings are in `Config/Coop`. Up to 4 players. Closing the game leaves the session, and if the
+host must forward it). Settings are in `Config/Coop`. Up to 4 players (see Editing the world). Closing the game leaves the session, and if the
 host leaves everyone is returned to the menu.
 
 | Thing | Decided by |
@@ -26,6 +22,7 @@ host leaves everyone is returned to the menu.
 | Fish buckets | Host (`FishBucketStore`); only the owner receives their contents |
 | Upgrades | Host (`BusinessUpgrades` for the shop, `PlayerUpgrades` for each cat) |
 | Who is on the computer | Host (`ComputerTerminal`), one player at a time |
+| Who is at a till, and what is in its drawer | Host (`Till`), one cashier at a time. Change laid out is only seen by the cashier |
 
 Everything stays in one scene, so players can be anywhere in it at once. The player is `Generated/Player.prefab`;
 `LocalPlayerSetup` turns on input, camera and HUD only for your own cat.
@@ -40,7 +37,9 @@ join with `localhost` from a virtual player.
 | Sprint / jump | Shift / Space | Left stick press / A |
 | Cast, strike, reel | Left click | X |
 | Open / close the bucket | Tab | Select |
-| Use the computer, open a tank, pick up a rod, pick up or put down a crate | E | Y |
+| At a tank: open its screen / choose from its wheel | Tap E / hold E, move the mouse, let go | Tap / hold Y, right stick |
+| Use the computer, pick up a rod, pick up or put down a crate | E | Y |
+| At a till: pick up money, give change, press Done / leave | Left click / E or Escape | Left stick moves the pointer, south button / Y |
 | Choose a hotbar slot | 1-9, mouse wheel | D-pad left, right |
 | Drop the selected item | G | D-pad down |
 | Carrying a crate: stock the aimed shelf spot / take back (hold) | Left / right click | Right / left trigger |
@@ -78,7 +77,7 @@ The desktop is `UI/Computer.uxml`, drawn to a texture on the monitor (`ComputerD
 Names, prices and strengths are in `Config/Upgrades`. Each species' rarity is in `Config/Fish/`; every water needs a
 common one. The host can set a level for free with the console command `Set Upgrade <kind> <level>`.
 
-The wings and breeding rooms are always built, shut off by walls that `UpgradeGate` removes. The lighting is baked once,
+The wings and breeding rooms are always there, shut off by walls that `UpgradeGate` removes. The lighting is baked once,
 with those walls left out, so growing the shop needs no extra scenarios.
 
 ## Bucket
@@ -129,7 +128,7 @@ The driving is Delivery Mayhem's motorbike simulation (a copy, tuned to bicycle 
 wheel that turns less the faster you go, and a visual lean into corners. Pedalling uphill cancels most of the slope's
 pull, and a stopped, braked bicycle stays put on a hill. The driver's machine simulates the bicycle, and
 the host does while nobody drives, holding a parking brake. It cannot be ridden into the Fish Shop (any building with a
-`NoRidingZone`, which the builder gives every building you can enter) or into more than shallow water. Tune it in
+`NoRidingZone`, which every building you can enter needs) or into more than shallow water. Tune it in
 `Config/Bicycle`.
 
 ## Fish Shop and tanks
@@ -153,8 +152,12 @@ item up gives back its full price, so rearranging is free.
 A new shop's 500 Fins buy a tank shelf, a cash register and two small tanks, with 150 left. Prices are on the assets in
 `Config/Building/`.
 
-Press **E** at a tank to move fish between it and your bucket, clean it and price its fish. A fish is accepted if there
-is space for its species and its water matches: salt and fresh never share a tank.
+Looking at a tank puts a circle on the crosshair with its name, water, space used and dirt. Tap **E** to open its
+screen, where you move fish between it and your bucket, clean it and price its fish. Or hold **E** for two choices
+around the circle: **i** (the screen) and a sponge (clean it). The view stays still while they show; move the mouse or
+right stick towards one and let go, or let go in the middle to do nothing.
+
+A fish is accepted if there is space for its species and its water matches: salt and fresh never share a tank.
 
 Everything is shared between players and decided by the host.
 
@@ -170,7 +173,7 @@ All fish are the same size. Each sells for its species' price times its quality,
 * **Condition** (-1 to 1) starts at 0. Whatever a fish loses comes off the best it can ever reach.
 * **Mutation** (+1) is a rare colour, rolled when caught (`Config/Fishing` has the chance).
 
-A tank with fish gets dirty; the water turns murky and **Clean tank** in its screen resets it. Fish gain condition
+A tank with fish gets dirty; the water turns murky and cleaning it (see Fish Shop and tanks) resets it. Fish gain condition
 while the tank is under half dirty and lose it above that. Fish in a bucket do not change. Rates are in
 `Config/TankCare`.
 
@@ -191,9 +194,14 @@ its arrow faces where customers should stand; you serve from the other side.
 2. It takes products from shelves itself. For a fish it waits by the tank: put a matching fish in your bucket (from the
    tank or the lake), look at the cat, press **E** and choose one.
 3. It queues at the register and puts its things on the counter. Press **E** on each to scan it, and again to bag it.
-4. Press **E** at the register. Click the cat's cash into the drawer, click out the change shown, and **Give change**.
-   Too little is refused; any extra is lost to the shop. Notes and coins are 500, 200, 100, 50, 20, 10, 5, 2, 1, 0.50,
-   0.20, 0.10 and 0.05, and the drawer never runs out.
+4. The cat lays its notes and coins on the counter. Press **E** at the register: the view moves over the till and the
+   drawer opens. Click each note and coin to put it away.
+5. Give change by clicking drawer slots; click a piece on the counter to put it back. The register's screen shows the
+   total, what you received and the change due. Press **Done** on it. Too little is refused; any extra is lost to the
+   shop. Notes and coins are 500, 200, 100, 50, 20, 10, 5, 2, 1, 0.50, 0.20, 0.10 and 0.05, and the drawer never runs
+   out. What they look like is in `Config/Currency`.
+
+Leaving the till keeps the money already put away; change lying out goes back in the drawer.
 
 Cats only pick what no other cat is already after, so one goldfish is wanted by one cat at a time.
 
@@ -207,7 +215,7 @@ console.
 ### How they decide
 `Config/CustomerVisit` is a Unity Behavior graph holding the order of a visit; double-click it to view or edit it, and
 select a running customer on the host to watch it. Its nodes (`Customers/Nodes`) only call the matching step on
-`Customer`. The scene build reads the graph and never overwrites it.
+`Customer`.
 
 ## Cleaning
 
@@ -221,7 +229,7 @@ patch and **hold E**.
 | 20 or more | No new customers until you clean; a warning is shown |
 
 Nothing can be built on top of a patch. Dirt is shared between players and saved. How often dirt appears, the
-thresholds, the mopping time and the mud colour are in `Config/Dirt` (rebuild the scene to apply a new colour). In the
+thresholds and the mopping time are in `Config/Dirt`; the mud colour is on the `Generated/Grime` materials. In the
 developer console, `Add Dirt <count>` and `Clean Floor` help with testing.
 
 ## Music
@@ -245,8 +253,8 @@ customers do (its floor is the `Shop` NavMesh area). They walk around buildings,
 other. They have no colliders, so they never block players, and they pass through bicycles and dropped things.
 The host moves them; nothing is saved. They prefer pavements and crossings to walking along the road.
 
-Their number, colour, speed, pauses and range are in `Config/TownNpc`. Paths use a
-NavMesh (AI Navigation package) that the scene builder bakes over the town, so rebuild the scene after moving anything.
+Their speed, pauses and range are in `Config/TownNpc`; each one is an object under `Townsfolk` in the scene. Paths
+use a NavMesh (AI Navigation package): run **Cat-Quarium > Bake NavMesh** after moving anything.
 The walker's size is the agent type in **Window > AI > Navigation**.
 
 ## Day and night
@@ -260,8 +268,7 @@ The bar at the top of the screen shows the day: each part as wide as it is long,
 number.
 
 Lengths, timed events, lighting and the sunrise, sun and moon icons are in `Config/Day`. To put your own icon on the
-bar, give a timed event an **Icon** (any sprite); it sits under the bar at that time. The scene builder fills only empty
-icon slots with placeholders. A timed event has a name, a part of the day and how far through
+bar, give a timed event an **Icon** (any sprite); it sits under the bar at that time. A timed event has a name, a part of the day and how far through
 it (0 to 1). Night events not yet reached when the day is ended are skipped.
 
 ### Event bus
@@ -282,23 +289,23 @@ Sun, moon and lamps light and shadow the scene live. The light bouncing off surf
 Volumes, once each for morning, midday, evening and night (`Day/LightingScenarios`), and the game blends between them
 as the clock runs. Sky occlusion lets ambient light follow the clock too.
 
-**Bake after every scene build**, and after changing sun, moon or lamp settings: **Cat-Quarium > Bake Lighting** (about
-7 minutes). Without a fresh bake the bounce light belongs to the previous scene. The bake uses the compute GPU baker,
+**Bake after changing the layout**, and after changing sun, moon or lamp settings: **Cat-Quarium > Bake Lighting** (about
+7 minutes). Without a fresh bake the bounce light belongs to the previous layout. The bake uses the compute GPU baker,
 which needs no OpenCL. The first bake of a new baking set logs "Scenario has not been baked" once for each time of day.
 
 Cloudy patches on indoor walls mean too few bake samples (`lightProbeSampleCountMultiplier` in
-`Editor/LightingSetupBuilder`); finer probes only make the patches smaller. A pale strip where walls meet the ceiling is
+`Editor/LightingSetup`); finer probes only make the patches smaller. A pale strip where walls meet the ceiling is
 light from above the roof, held back by the **View Bias** of the Adaptive Probe Volumes Options in
 `Assets/Settings/DefaultVolumeProfile`. Its sampling noise is off, as it showed as speckle.
 
-Walls, ground and street furniture bounce light (`Editor/LightingSetupBuilder`). Furniture you place, characters and
+Walls, ground and street furniture bounce light (`Editor/LightingSetup`). Furniture you place, characters and
 bicycles are lit by the probes but do not change them. Only the PC quality level uses probes.
 
 Walls that an upgrade removes (`UpgradeGate`) do not bounce or block light in the bake, which treats the whole shop as
 open. A wall still closing off a room may therefore show a little of that room's light.
 
 Keep **Light Layers** off in the pipeline assets: with it on, point and spot lights gave no direct light in this
-project. Materials are matte (`CreateLitMaterial` in `Editor/BuilderUtility`); only the water is shiny.
+project. Materials are matte (smoothness 0, with specular highlights and environment reflections off); only the water is shiny.
 
 ## Developer console
 Press `` ` `` in the Editor or a development build; release builds have none. `Help` lists the commands, Tab completes
@@ -327,16 +334,44 @@ it to `ProductCatalog`; give it a `visual` prefab (about 0.2 m wide, pivot at it
 Bindings come from `Assets/InputSystem_Actions.inputactions` (the `Player` map).
 
 ## Tuning
-Assets in `Config/`: `ReserveTerrain` (layout and water levels), `Town` (streets, park, buildings, path, gate and player start),
-`TownNpc` (townsfolk), `PlayerMovement`, `Fishing` (cast, bite and reel
+Assets in `Config/`: `TownNpc` (how the townsfolk wander), `PlayerMovement`, `Fishing` (cast, bite and reel
 values, bucket size, mutation chance and the fish list) and one asset per species in `Config/Fish/`.
 
 To add a fish, use **Create > Cat-Quarium > Fish**, give it one water type, and add it to the list in `Fishing`.
 
-## Rebuilding the scene
-Menu **Cat-Quarium > Build Fishing Reserve**. Do this after changing `ReserveTerrain` or `Town`. It overwrites the scene and
-everything in `Generated/`, so hand edits to those are lost. Config assets are kept.
-Then run **Cat-Quarium > Bake Lighting**.
+## Editing the world
+`Scenes/FishingReserve.unity` is the only record of the world's layout: move, add and delete things in the Editor as
+usual. Nothing regenerates it. The prefabs, materials and terrain in `Generated/` are ordinary assets, edited by hand
+too, despite the folder's name.
+
+After changing the layout:
+- **Cat-Quarium > Bake NavMesh** after moving anything people walk on or around. It bakes the whole shop as open and
+  saves the scene. The area covered is set on the `TownNavMesh` object, which is also the middle of where townsfolk
+  wander.
+- **Cat-Quarium > Bake Lighting** (see Lighting).
+
+Things that are linked by list, not found by themselves:
+- A new street lamp's light and bulb go in the lists on the `StreetLamps` component.
+- Player start points are in the `PlayerSpawner` on `NetworkManager`; the player limit is on its `Tugboat`.
+
+## Roads and paths
+**GameObject > Cat-Quarium > Road** (or **Path**) adds a short one where the Scene view is looking. Select it, press
+**Edit spline** and drag or add knots with Unity's spline tools; the meshes follow.
+
+| Setting (`Road` component) | Effect |
+| --- | --- |
+| Width, Pavement Width | Of the carriageway and of each pavement (0 for none) |
+| Centre Line | The dashed line |
+| Crossings | Metres along the first spline to each crossing's middle |
+| Follow Terrain | Lie on the ground; off, use the knots' heights |
+
+Where roads cross, their pavements and centre lines are cut away. Townsfolk keep off roads except at crossings, once
+the NavMesh is baked. Paths are plain strips. Press **Rebuild all roads** after reshaping the terrain under one, or
+deleting a road that crossed another.
+
+The streets the town started with, and the dirt path through the reserve (painted on the terrain), are not splines:
+they are not cut where new roads cross them. On slopes seen from far away, the terrain's simplified shape can show
+through a road; lowering the terrain's **Pixel Error** reduces it.
 
 ## Code
 | Folder | Contents |
@@ -348,7 +383,7 @@ Then run **Cat-Quarium > Bake Lighting**.
 | `Economy/` | The business's Fins, their counter, and prices |
 | `Shop/` | The open/closed sign |
 | `Npc/` | The wandering townsfolk and their settings |
-| `World/` | Terrain and town settings, height function, `WaterBody`, water depth probe |
+| `World/` | `Road`, street lamps, `WaterBody`, water depth probe |
 | `Player/` | `FirstPersonController` |
 | `Building/` | Build mode, the shop floor grid and tank shelves |
 | `Tanks/` | Tank rules, networked tanks, their screen and fish visuals |
@@ -362,8 +397,8 @@ Then run **Cat-Quarium > Bake Lighting**.
 | `Vehicles/` | Bicycles: motor, wheels, lean, chase camera, the networked bike, the stand, the rider and no-riding zones |
 | `Items/` | `Inventory<T>`, a generic size-limited list |
 | `Fishing/` | `FishingSession` (rules), `FishingController` (input and scene), HUD, fish inventory and its screen |
-| `Editor/` | Scene, town, player, HUD, building, stock, equipment and co-op builders |
-| `Tests/EditMode/` | Height function, inventory, bucket store, fishing, tank, stock, hotbar, grid, resting place, event bus, day, bicycle, save, money, price, quality, tank care, opening, wander point, upgrade, computer pointing and shop expansion rules |
+| `Editor/` | The road tool and the NavMesh and lighting bakes |
+| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, grid, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, computer pointing and shop expansion rules |
 
 Layouts are the `.uxml` files in `UI/`; change colours and sizes in `Game.uss` (screens) and `WorldText.uss` (signs and
 crate labels). Scripts find elements by name, so keep the names when editing a layout. The developer console keeps its

@@ -6,27 +6,21 @@ namespace CatQuarium.Npc
     [CreateAssetMenu(menuName = "Cat-Quarium/Town NPCs", fileName = "TownNpc")]
     public class TownNpcSO : ScriptableObject
     {
-        [Tooltip("Rebuild the scene after changing.")]
-        [SerializeField] private int count = 16;
-        [Tooltip("Rebuild the scene after changing.")]
-        [SerializeField] private Color furColour = new Color(0.55f, 0.55f, 0.6f);
         [SerializeField] private float walkSpeed = 1.8f;
         [Tooltip("Shortest and longest stop between walks, in seconds.")]
         [SerializeField] private Vector2 pauseSeconds = new Vector2(2f, 6f);
         [Tooltip("How far from the middle of the town they walk.")]
         [SerializeField] private float wanderRadius = 62f;
 
-        public int Count => count;
-        public Color FurColour => furColour;
         public float WalkSpeed => walkSpeed;
         public Vector2 PauseSeconds => pauseSeconds;
         public float WanderRadius => wanderRadius;
 
         private void OnValidate()
         {
-            if (count < 0 || walkSpeed <= 0f || wanderRadius <= 0f)
+            if (walkSpeed <= 0f || wanderRadius <= 0f)
             {
-                Debug.LogError($"{name}: the count cannot be negative, and speed and radius must be positive.", this);
+                Debug.LogError($"{name}: speed and radius must be positive.", this);
             }
 
             if (pauseSeconds.x < 0f || pauseSeconds.y < pauseSeconds.x)

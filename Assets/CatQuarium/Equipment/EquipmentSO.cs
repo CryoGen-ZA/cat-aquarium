@@ -8,7 +8,7 @@ namespace CatQuarium.Equipment
     public class EquipmentSO : ScriptableObject
     {
         [SerializeField] private string displayName;
-        [Tooltip("The item lying in the world. Assigned by the scene builder.")]
+        [Tooltip("The item lying in the world.")]
         [SerializeField] private NetworkObject worldPrefab;
 
         public string DisplayName => displayName;

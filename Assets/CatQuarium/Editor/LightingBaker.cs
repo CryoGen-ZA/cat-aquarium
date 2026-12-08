@@ -5,15 +5,15 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
-using static CatQuarium.Editor.BuilderUtility;
 
 namespace CatQuarium.Editor
 {
     /// Bakes the town's bounce light once for each of <see cref="LightingScenarios"/>.
     internal static class LightingBaker
     {
-        private const string ScenePath = Root + "/Scenes/FishingReserve.unity";
-        private const string SetFolder = Root + "/Scenes/FishingReserve";
+        private const string ScenesFolder = "Assets/CatQuarium/Scenes";
+        private const string ScenePath = ScenesFolder + "/FishingReserve.unity";
+        private const string SetFolder = ScenesFolder + "/FishingReserve";
         private const string SetPath = SetFolder + "/FishingReserve Baking Set.asset";
         // The sun is below the horizon, and the lamps lit, from this point of the day.
         private const float NightStarts = 2f / 3f;
@@ -24,10 +24,11 @@ namespace CatQuarium.Editor
             if (EditorApplication.isPlaying || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
             Scene scene = EditorSceneManager.OpenScene(ScenePath);
+            LightingSetup.Prepare();
             DayLighting lighting = Object.FindAnyObjectByType<DayLighting>();
             StreetLamps lamps = Object.FindAnyObjectByType<StreetLamps>();
             Light sun = RenderSettings.sun;
-            // The main menu shows the scene as built, so it is put back afterwards.
+            // The main menu shows the scene as saved, so it is put back afterwards.
             (Quaternion facing, Color colour, float strength) = (sun.transform.rotation, sun.color, sun.intensity);
             (Color sky, Color equator, Color ground) = (RenderSettings.ambientSkyColor,
                 RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor);
@@ -50,7 +51,7 @@ namespace CatQuarium.Editor
                 }
             }
 
-            // Back to how the scene was built: the day cycle lights it from there.
+            // Back to how the scene was saved: the day cycle lights it from there.
             lighting.ApplyLights(0f);
             lamps.Switch(false);
             sun.transform.rotation = facing;
@@ -81,7 +82,7 @@ namespace CatQuarium.Editor
             {
                 if (!AssetDatabase.IsValidFolder(SetFolder))
                 {
-                    AssetDatabase.CreateFolder(Root + "/Scenes", "FishingReserve");
+                    AssetDatabase.CreateFolder(ScenesFolder, "FishingReserve");
                 }
 
                 set = ScriptableObject.CreateInstance<ProbeVolumeBakingSet>();

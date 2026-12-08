@@ -1,187 +1,207 @@
-using System;
-using System.Collections.Generic;
 using CatQuarium.Customers;
-using CatQuarium.Economy;
 using CatQuarium.Interaction;
+using CatQuarium.Player;
+using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace CatQuarium.Checkout
 {
     /// <summary>
-    /// The open till drawer: click the customer's cash into it, then click out the change.
+    /// The local player at a till: the camera moves over the counter, and the cursor picks up money and gives change.
+    /// A gamepad moves the cursor with the left stick and clicks with the south button. E or Escape leaves.
     /// </summary>
     public class TillPanel : InteractionPanel
     {
-        private const int SmallestNote = 10 * Money.PerFin;
-        private const string HiddenClass = "hidden";
+        private const float Reach = 4f;
+        // Screen heights a second.
+        private const float StickSpeed = 0.8f;
 
-        private readonly List<int> _held = new List<int>();
-        private readonly List<int> _change = new List<int>();
+        [SerializeField] private Camera view;
+        [SerializeField] private float glideSeconds = 0.35f;
 
-        private Label _summary;
-        private Label _due;
-        private Label _message;
-        private VisualElement _cash;
-        private VisualElement _changeSection;
-        private VisualElement _drawerSection;
-        private VisualElement _drawer;
-        private VisualElement _tray;
-        private Button _give;
+        private readonly RaycastHit[] _hits = new RaycastHit[16];
+
         private Till _till;
         private Customer _customer;
+        private ViewGlide _glide;
+        private TillTarget _hovered;
+        private Vector2 _pointer;
+        private bool _stick;
+        private VisualElement _reticle;
+        private int _openedFrame;
 
         protected override string PanelName => "tillPanel";
 
         private void OnEnable()
         {
-            VisualElement panel = Panel;
-            _summary = panel.Q<Label>("tillSummary");
-            _due = panel.Q<Label>("tillDue");
-            _message = panel.Q<Label>("tillMessage");
-            _cash = panel.Q("tillCash");
-            _changeSection = panel.Q("tillChange");
-            _drawerSection = panel.Q("tillDrawerSection");
-            _drawer = panel.Q("tillDrawer");
-            _tray = panel.Q("tillTray");
-            _give = panel.Q<Button>("tillGive");
-            _give.clicked += Give;
+            _glide = new ViewGlide(view);
+            _reticle = Panel.Q("tillPointer");
+            Hide();
+        }
 
-            _drawer.Clear();
-            foreach (int face in Money.Denominations)
+        private void LateUpdate()
+        {
+            // Here, after the controller's update, so that the same press does not also free the cursor.
+            if (_till != null && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                _drawer.Add(CreatePiece(face, () => AddChange(face)));
+                Close();
             }
 
-            Hide();
+            // The sale is over, or the customer gave up.
+            if (_till != null && (_till.Serving != _customer || _customer == null
+                    || _customer.Step != CustomerStep.Paying || _customer.IsSettled))
+            {
+                Close();
+            }
+
+            if (_till == null)
+            {
+                _glide.Update(null, glideSeconds);
+                return;
+            }
+
+            Transform eye = _till.ViewPoint;
+            _glide.Update(new Pose(eye.position, eye.rotation), glideSeconds);
+            Point();
+            Click();
         }
 
         private void OnDisable()
         {
-            _give.clicked -= Give;
-            _customer = null;
-        }
-
-        private void Update()
-        {
-            if (_customer == null) return;
-
-            if (!_customer.IsSpawned || _till.Serving != _customer || _customer.Step != CustomerStep.Paying)
+            if (_till != null)
             {
                 Close();
             }
         }
 
-        /// Starts taking the payment of the customer at the till, unless another screen is open.
-        public void Open(Till till)
+        /// Starts serving at a till, unless another screen is open.
+        public bool TryUse(Till till)
         {
-            Customer customer = till.Serving;
-            if (customer == null || customer.Step != CustomerStep.Paying || !TryOpenPanel()) return;
+            if (!isActiveAndEnabled || till.Serving == null || !TryOpenPanel()) return false;
 
             _till = till;
-            _customer = customer;
-            _summary.text = $"Total {Money.Format(customer.Total)}      Paying with {Money.Format(customer.Cash)}";
-            Money.Split(customer.Cash, _held);
-            _change.Clear();
-            _message.AddToClassList(HiddenClass);
-            ShowCash();
-            ShowChange();
+            _customer = till.Serving;
+            _openedFrame = Time.frameCount;
+            _pointer = new Vector2(Screen.width, Screen.height) * 0.5f;
+            _stick = false;
+            _glide.Begin();
+            CoverHud(true);
+            till.SetClickable(true);
+            return true;
+        }
+
+        /// Steps away from the till.
+        public void Leave()
+        {
+            Close();
         }
 
         protected override void OnClosed()
         {
             base.OnClosed();
-            _customer = null;
+            Till till = _till;
+            _till = null;
+            Hover(null);
+            if (till == null) return;
+
+            _glide.Begin();
+            CoverHud(false);
+            till.SetClickable(false);
+            till.Counter.TakeBackAll();
+            till.Left();
         }
 
-        private void ShowCash()
+        private void Point()
         {
-            _cash.Clear();
-            for (int i = 0; i < _held.Count; i++)
+            Vector2 move = Gamepad.current != null ? Gamepad.current.leftStick.ReadValue() : Vector2.zero;
+            if (move != Vector2.zero)
             {
-                int index = i;
-                _cash.Add(CreatePiece(_held[i], () => Bank(index)));
+                _stick = true;
+                _pointer += move * (StickSpeed * Screen.height * Time.deltaTime);
+                _pointer = Vector2.Max(Vector2.zero, Vector2.Min(_pointer, new Vector2(Screen.width, Screen.height)));
+            }
+            else if (Mouse.current != null && (!_stick || Mouse.current.delta.ReadValue() != Vector2.zero))
+            {
+                _stick = false;
+                _pointer = Mouse.current.position.ReadValue();
             }
 
-            if (_cash.childCount > 0)
+            _reticle.EnableInClassList("hidden", !_stick);
+            if (_stick && _reticle.panel != null)
             {
-                FocusNext(_cash[0]);
+                Vector2 spot = RuntimePanelUtils.ScreenToPanel(_reticle.panel,
+                    new Vector2(_pointer.x, Screen.height - _pointer.y));
+                _reticle.style.left = spot.x;
+                _reticle.style.top = spot.y;
+            }
+
+            Hover(Find(view.ScreenPointToRay(_pointer)));
+        }
+
+        // The nearest clickable thing, looking through everything else, including the cashier's own body.
+        private TillTarget Find(Ray ray)
+        {
+            int count = Physics.RaycastNonAlloc(ray, _hits, Reach, ~0, QueryTriggerInteraction.Collide);
+            TillTarget nearest = null;
+            float distance = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                if (_hits[i].distance < distance && _hits[i].collider.TryGetComponent(out TillTarget target))
+                {
+                    nearest = target;
+                    distance = _hits[i].distance;
+                }
+            }
+
+            return nearest;
+        }
+
+        private void Hover(TillTarget target)
+        {
+            if (_hovered == target) return;
+
+            if (_hovered != null)
+            {
+                _hovered.Hover(false);
+            }
+
+            _hovered = target;
+            if (_till != null)
+            {
+                _till.Screen.Hovered = target != null && target.Kind == TillTargetKind.Done;
+            }
+
+            if (target != null)
+            {
+                target.Hover(true);
             }
         }
 
-        private void Bank(int index)
+        private void Click()
         {
-            _held.RemoveAt(index);
-            ShowCash();
-            ShowChange();
-        }
+            bool pressed = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame
+                || Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame;
+            if (!pressed || Time.frameCount == _openedFrame || _hovered == null) return;
 
-        private void ShowChange()
-        {
-            // Change comes only once the money is in the drawer.
-            bool banked = _held.Count == 0;
-            _changeSection.EnableInClassList(HiddenClass, !banked);
-            _cash.parent.Q("tillCashHeader").EnableInClassList(HiddenClass, banked);
-            if (!banked) return;
-
-            // Whatever was said about the last attempt no longer applies.
-            _message.AddToClassList(HiddenClass);
-            int due = _customer.Cash - _customer.Total;
-            int given = 0;
-            _tray.Clear();
-            for (int i = 0; i < _change.Count; i++)
+            TillCounter counter = _till.Counter;
+            switch (_hovered.Kind)
             {
-                int index = i;
-                given += _change[i];
-                _tray.Add(CreatePiece(_change[i], () => TakeBack(index)));
+                case TillTargetKind.Cash:
+                    _till.RequestCollect(_hovered.Value);
+                    break;
+                case TillTargetKind.Slot:
+                    _till.ClearRefusal();
+                    counter.AddChange(_hovered.Value);
+                    break;
+                case TillTargetKind.Change:
+                    _till.ClearRefusal();
+                    counter.TakeBack(_hovered.Value);
+                    break;
+                case TillTargetKind.Done when counter.Sale != null && counter.Sale.AllCollected:
+                    _till.Pay(counter.Sale);
+                    break;
             }
-
-            _due.text = $"Change due {Money.Format(due)}      In your paw {Money.Format(given)}";
-            _drawerSection.EnableInClassList(HiddenClass, due == 0);
-            _give.text = due == 0 ? "Finish sale" : "Give change";
-            if (due == 0)
-            {
-                FocusNext(_give);
-            }
-        }
-
-        private void AddChange(int face)
-        {
-            _change.Add(face);
-            ShowChange();
-        }
-
-        private void TakeBack(int index)
-        {
-            _change.RemoveAt(index);
-            ShowChange();
-        }
-
-        private void Give()
-        {
-            if (_customer == null || _held.Count > 0) return;
-
-            int given = 0;
-            foreach (int face in _change)
-            {
-                given += face;
-            }
-
-            _message.EnableInClassList(HiddenClass, given >= _customer.Cash - _customer.Total);
-            _till.RequestPay(_customer, given);
-        }
-
-        private static Button CreatePiece(int face, Action clicked)
-        {
-            Button piece = new Button(clicked) { text = Money.Face(face) };
-            piece.AddToClassList("money");
-            piece.AddToClassList(face >= SmallestNote ? "money--note" : "money--coin");
-            return piece;
-        }
-
-        private static void FocusNext(VisualElement element)
-        {
-            // Next update: something shown this frame cannot take focus yet.
-            element.schedule.Execute(element.Focus);
         }
     }
 }

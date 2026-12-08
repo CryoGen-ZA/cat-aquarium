@@ -45,6 +45,9 @@ namespace CatQuarium.Player
             }
         }
 
+        /// While set, looking around does nothing: the mouse or stick is being used for something else.
+        public bool LookLocked { get; set; }
+
         /// Where a seated player is looking, in degrees around and down.
         public float LookYaw => _lookYaw;
         public float LookPitch => _pitch;
@@ -71,7 +74,7 @@ namespace CatQuarium.Player
             if (!_menuOpen)
             {
                 UpdateCursor();
-                if (Cursor.lockState == CursorLockMode.Locked)
+                if (Cursor.lockState == CursorLockMode.Locked && !LookLocked)
                 {
                     Look();
                 }
