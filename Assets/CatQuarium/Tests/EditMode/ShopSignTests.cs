@@ -11,7 +11,13 @@ namespace CatQuarium.Tests.EditMode
         [TestCase(0, 0, false)]
         public void TheShopIsOpenOnlyOnTheDayItWasOpened(int openedOn, int today, bool open)
         {
-            Assert.That(ShopSign.IsOpenOn(openedOn, today), Is.EqualTo(open));
+            Assert.That(ShopSign.IsOpenOn(openedOn, today, false), Is.EqualTo(open));
+        }
+
+        [Test]
+        public void TheShopIsShutAtNightEvenIfOpenedThatDay()
+        {
+            Assert.That(ShopSign.IsOpenOn(3, 3, true), Is.False);
         }
     }
 }

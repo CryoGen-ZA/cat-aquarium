@@ -153,6 +153,11 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  moonColour: {r: 0.55, g: 0.68, b: 1, a: 1}
+  moonIntensity: 0.6
+  moonHeight: 35
+  moonYaw: -120
+  nightSkyExposure: 0.2
   ambientBrightness:
     serializedVersion: 2
     m_Curve:

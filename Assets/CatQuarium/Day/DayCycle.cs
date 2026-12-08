@@ -23,6 +23,9 @@ namespace CatQuarium.Day
         public DayPhase Phase => _timeline.Phase;
         public DaySO Config => config;
 
+        /// Whether the clock has reached night. Right as soon as the clock is set, unlike <see cref="Phase"/>.
+        public bool IsNight => _timeline.PhaseAt(_elapsed.Value) == DayPhase.Night;
+
         /// Where the time now falls along the day, from 0 to 1.
         public float Position => _timeline.PositionAt(_elapsed.Value);
 
@@ -79,7 +82,7 @@ namespace CatQuarium.Day
         [ServerRpc(RequireOwnership = false)]
         public void RequestEndDay()
         {
-            if (_timeline.PhaseAt(_elapsed.Value) != DayPhase.Night) return;
+            if (!IsNight) return;
 
             _elapsed.Value = 0f;
             _day.Value++;

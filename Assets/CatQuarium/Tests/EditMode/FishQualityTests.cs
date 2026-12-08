@@ -1,3 +1,4 @@
+using CatQuarium.Economy;
 using CatQuarium.Fishing;
 using CatQuarium.Tanks;
 using NUnit.Framework;
@@ -16,7 +17,7 @@ namespace CatQuarium.Tests.EditMode
             FishCatch fishCatch = new FishCatch(null, baseQuality, mutated, condition);
 
             Assert.That(fishCatch.Multiplier, Is.EqualTo(expected).Within(0.001f));
-            Assert.That(fishCatch.SaleValue(10), Is.EqualTo(Mathf.RoundToInt(expected * 10f)));
+            Assert.That(fishCatch.SaleValue(1000), Is.EqualTo(Money.Round(expected * 1000f)));
         }
 
         [Test]

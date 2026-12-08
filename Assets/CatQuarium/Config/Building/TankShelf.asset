@@ -13,5 +13,7 @@ MonoBehaviour:
   m_Name: TankShelf
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Building.PlaceableSO
   displayName: Tank shelf
+  category: 0
   size: {x: 2.6, y: 1.6, z: 0.7}
+  price: 100
   prefab: {fileID: 4415988652489454547, guid: a347f1488158e6e118e9acfee11cae0f, type: 3}

@@ -31,6 +31,7 @@ namespace CatQuarium.Editor
         private const int DeliveryRows = 2;
         private const float DeliverySpacing = 0.8f;
         private const int RackRods = 4;
+        private const int RackMops = 2;
         private const float RackSpacing = 0.35f;
         private const int CrateRackColumns = 6;
         private const float CrateSpotWidth = 0.7f;
@@ -39,16 +40,21 @@ namespace CatQuarium.Editor
         private const float CratePostWidth = 0.06f;
         private const float CrateRackMargin = 0.2f;
 
+        /// NavMesh area of the shop floor, which only customers walk on.
+        internal const string ShopArea = "Shop";
+
         private readonly TownSO _town;
         private readonly ReserveHeightmap _heightmap;
         private readonly EquipmentSO _rod;
+        private readonly EquipmentSO _mop;
 
         private Material _wood;
         private FacadeBuilder _facades;
 
-        internal TownBuilder(TownSO town, ReserveHeightmap heightmap, EquipmentSO rod)
+        internal TownBuilder(TownSO town, ReserveHeightmap heightmap, EquipmentSO rod, EquipmentSO mop)
         {
             _rod = rod;
+            _mop = mop;
             _town = town;
             _heightmap = heightmap;
         }
@@ -141,13 +147,31 @@ namespace CatQuarium.Editor
                 float partition = backroomDepth - halfDepth;
                 CreateDoorWall(root, walls, size, partition, InnerDoorX, InnerDoorWidth);
                 shopBack = partition + inset;
-                CreateLamp(root, new Vector3(0f, size.y - 0.6f, partition - backroomDepth * 0.5f), size.x * 0.7f);
+                // Weaker than the shop's, as the backroom's walls are close enough to glare.
+                CreateLamp(root, new Vector3(0f, size.y - 0.6f, partition - backroomDepth * 0.5f), size.x * 0.7f, 5f);
                 CreateBackroom(root, size, partition - inset);
                 CreateStaffOnlyVolume(root, size, partition);
             }
 
-            CreateLamp(root, new Vector3(0f, size.y - 0.6f, (shopFront + shopBack) * 0.5f), size.x);
+            CreateLamp(root, new Vector3(0f, size.y - 0.6f, (shopFront + shopBack) * 0.5f), size.x, 8f);
             CreateBuildArea(root, size.x - WallThickness * 2f, shopBack, shopFront, backroomDepth > 0f);
+            // Out to the front of the wall, so the doorway counts too.
+            CreateShopVolume(root, size, shopBack, halfDepth);
+        }
+
+        private static void CreateShopVolume(Transform root, Vector3 size, float back, float front)
+        {
+            GameObject volumeObject = new GameObject("ShopFloorArea");
+            volumeObject.transform.SetParent(root, false);
+            volumeObject.transform.localPosition = new Vector3(0f, 0f, (back + front) * 0.5f);
+            NavMeshModifierVolume volume = volumeObject.AddComponent<NavMeshModifierVolume>();
+            volume.center = new Vector3(0f, size.y * 0.5f, 0f);
+            volume.size = new Vector3(size.x, size.y, front - back);
+            volume.area = NavMesh.GetAreaFromName(ShopArea);
+            if (volume.area < 0)
+            {
+                Debug.LogError($"Add a NavMesh area called {ShopArea} in Window > AI > Navigation.");
+            }
         }
 
         // Keeps townsfolk out of the backroom.
@@ -179,7 +203,7 @@ namespace CatQuarium.Editor
                 new Vector3(doorWidth, size.y - DoorHeight, WallThickness));
         }
 
-        private static void CreateLamp(Transform root, Vector3 position, float range)
+        private static void CreateLamp(Transform root, Vector3 position, float range, float intensity)
         {
             GameObject lamp = new GameObject("Lamp");
             lamp.transform.SetParent(root, false);
@@ -187,8 +211,10 @@ namespace CatQuarium.Editor
             Light light = lamp.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = new Color(1f, 0.93f, 0.8f);
-            light.intensity = 8f;
+            light.intensity = intensity;
             light.range = range;
+            // Without shadows it shines through the walls onto the pavement and into the next room.
+            light.shadows = LightShadows.Soft;
         }
 
         private static void CreateBuildArea(Transform root, float width, float back, float front, bool innerDoor)
@@ -270,33 +296,35 @@ namespace CatQuarium.Editor
             }
         }
 
-        // Rods stand against the back wall, between the deliveries and the desk.
+        // Rods and mops stand against the back wall, between the deliveries and the desk.
         private void CreateRodRack(Transform root, float wall)
         {
             Transform rack = new GameObject("RodRack").transform;
             rack.SetParent(root, false);
             rack.localPosition = new Vector3(0f, FloorHeight, wall);
-            float width = RackRods * RackSpacing;
+            const int count = RackRods + RackMops;
+            float width = count * RackSpacing;
             foreach (float height in new[] { 0.3f, 0.95f })
             {
                 CreateBox("Rail", rack, _wood, new Vector3(0f, height, 0.03f), new Vector3(width, 0.08f, 0.06f));
             }
 
             List<Object> spots = new List<Object>();
-            for (int i = 0; i < RackRods; i++)
+            List<Object> items = new List<Object>();
+            for (int i = 0; i < count; i++)
             {
                 Transform spot = new GameObject("Spot").transform;
                 spot.SetParent(rack, false);
-                spot.localPosition = new Vector3((i - (RackRods - 1) * 0.5f) * RackSpacing, 0.62f, 0.14f);
+                spot.localPosition = new Vector3((i - (count - 1) * 0.5f) * RackSpacing, 0.62f, 0.14f);
                 spot.localEulerAngles = new Vector3(0f, 0f, 90f);
                 spots.Add(spot);
+                items.Add(i < RackRods ? _rod : _mop);
             }
 
-
             EquipmentRack equipment = rack.gameObject.AddComponent<EquipmentRack>();
-            Set(equipment, "item", _rod);
+            SetArray(equipment, "items", items);
             SetArray(equipment, "spots", spots);
-            for (int i = 0; i < RackRods; i++)
+            for (int i = 0; i < count; i++)
             {
                 CreateRackSlot(equipment, i, ((Transform)spots[i]).localPosition);
             }

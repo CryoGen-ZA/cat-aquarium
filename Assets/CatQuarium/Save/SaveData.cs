@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CatQuarium.Economy;
 using UnityEngine;
 
 namespace CatQuarium.Save
@@ -12,22 +13,55 @@ namespace CatQuarium.Save
     public class SaveData
     {
         /// Raise when a change would stop older saves loading correctly.
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         public int version;
         public string savedAtUtc;
         public int day = 1;
         public float elapsed;
-        /// The business's money, or -1 in a save from before there was any.
+        /// The business's money in cents, or -1 in a save from before there was any.
         public int fins = -1;
         public bool shopOpen;
         public List<SavedPlaceable> placed = new List<SavedPlaceable>();
         public List<SavedCrate> crates = new List<SavedCrate>();
         public List<SavedBucket> buckets = new List<SavedBucket>();
         public List<SavedPrice> prices = new List<SavedPrice>();
+        public List<SavedDirt> dirt = new List<SavedDirt>();
+        /// Products customers had taken but not paid for, to go back on the shelves.
+        public List<string> unpaidProducts = new List<string>();
+        /// Fish customers had been handed but not paid for.
+        public List<SavedFish> unpaidFish = new List<SavedFish>();
+
+        /// Brings a save written by an older version up to date.
+        public void Upgrade()
+        {
+            // Version 1 counted money in whole Fins.
+            if (version < 2)
+            {
+                if (fins > 0)
+                {
+                    fins = Money.FromFins(fins);
+                }
+
+                foreach (SavedPrice price in prices)
+                {
+                    price.price = Money.FromFins(price.price);
+                }
+            }
+
+            version = CurrentVersion;
+        }
     }
 
     /// Something standing on the shop floor, with what it holds.
+    [Serializable]
+    public class SavedDirt
+    {
+        public Vector3 position;
+        public float yaw;
+        public int amount;
+    }
+
     [Serializable]
     public class SavedPlaceable
     {

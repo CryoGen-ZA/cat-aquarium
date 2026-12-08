@@ -17,8 +17,8 @@ namespace CatQuarium.DevCommands
                 throw new CommandException("The business is not open yet.");
             }
 
-            account.Add(amount);
-            return $"The business has {account.Balance} Fins.";
+            account.Add(Money.FromFins(amount));
+            return $"The business has {Money.Format(account.Balance)}.";
         }
     }
 }

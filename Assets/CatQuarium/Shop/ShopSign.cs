@@ -8,7 +8,7 @@ namespace CatQuarium.Shop
 {
     /// <summary>
     /// The sign by the door that says whether the shop is open. Shared by everyone; the host owns it.
-    /// The shop is open only on the day it was opened, so ending the day closes it.
+    /// The shop is open only on the day it was opened and until night falls, and cannot be opened again before morning.
     /// </summary>
     public class ShopSign : NetworkBehaviour, IInteractable
     {
@@ -27,7 +27,7 @@ namespace CatQuarium.Shop
         private float _angle;
 
         /// Whether the shop is open for business. Meaningful once spawned.
-        public bool IsOpen => IsOpenOn(_openedOn.Value, cycle.Clock.day);
+        public bool IsOpen => IsOpenOn(_openedOn.Value, cycle.Clock.day, cycle.IsNight);
 
         private void Update()
         {
@@ -50,11 +50,15 @@ namespace CatQuarium.Shop
 
         public string GetPrompt(PlayerInteractor who)
         {
+            if (cycle.IsNight) return "Closed until morning";
+
             return IsOpen ? "E: close the shop" : "E: open the shop";
         }
 
         public void Interact(PlayerInteractor who)
         {
+            if (cycle.IsNight) return;
+
             // What is wanted rather than "flip", so two players pressing together do not undo each other.
             RequestOpen(!IsOpen);
         }
@@ -66,17 +70,17 @@ namespace CatQuarium.Shop
             Restore(open);
         }
 
-        /// Opens or closes the shop for today. Host only.
+        /// Opens or closes the shop for today. It stays closed if asked to open at night. Host only.
         [Server]
         public void Restore(bool open)
         {
-            _openedOn.Value = open ? cycle.Clock.day : 0;
+            _openedOn.Value = open && !cycle.IsNight ? cycle.Clock.day : 0;
         }
 
-        /// Whether a shop opened on one day (0 for not opened) is open on another.
-        public static bool IsOpenOn(int openedOn, int today)
+        /// Whether a shop opened on one day (0 for not opened) is open now.
+        public static bool IsOpenOn(int openedOn, int today, bool night)
         {
-            return openedOn > 0 && openedOn == today;
+            return !night && openedOn > 0 && openedOn == today;
         }
 
         private float TargetAngle()

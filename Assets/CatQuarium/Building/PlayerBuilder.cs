@@ -1,3 +1,5 @@
+using CatQuarium.Cleaning;
+using CatQuarium.Economy;
 using CatQuarium.Player;
 using FishNet.Connection;
 using FishNet.Object;
@@ -28,6 +30,12 @@ namespace CatQuarium.Building
         [SerializeField] private InputActionReference pickUp;
 
         private BuildArea _area;
+        private BusinessAccount _account;
+        private ShopDirt _dirt;
+        // Whether dirt was in the way when the hint was last written.
+        private bool _onDirt;
+        // Whether the item being placed could be paid for when the hint was last written.
+        private bool _affordable;
         private int _selected;
         private int _quarterTurns;
         private bool _inside;
@@ -36,6 +44,15 @@ namespace CatQuarium.Building
 
         /// True where building is possible: inside the shop with paws not busy with anything else.
         public bool CanOpenMenu => IsOwner && _inside && (IsPlacing || hands.IsFree);
+
+        /// The shop's money in cents, which building is paid from.
+        public int Balance => _account != null ? _account.Balance : 0;
+
+        /// Whether there is money enough to build an item.
+        public bool CanAfford(PlaceableSO item)
+        {
+            return BusinessAccount.CanAfford(Balance, item.Price);
+        }
 
         private void Awake()
         {
@@ -84,6 +101,8 @@ namespace CatQuarium.Building
         public override void OnStartServer()
         {
             _area = FindAnyObjectByType<BuildArea>();
+            _account = FindAnyObjectByType<BusinessAccount>();
+            _dirt = FindAnyObjectByType<ShopDirt>();
         }
 
         public override void OnStartClient()
@@ -91,6 +110,8 @@ namespace CatQuarium.Building
             if (!IsOwner) return;
 
             _area = FindAnyObjectByType<BuildArea>();
+            _account = FindAnyObjectByType<BusinessAccount>();
+            _dirt = FindAnyObjectByType<ShopDirt>();
             rotate.action.Enable();
             place.action.Enable();
             cancel.action.Enable();
@@ -118,6 +139,7 @@ namespace CatQuarium.Building
         private void SetPlacing(bool placing)
         {
             IsPlacing = placing;
+            _onDirt = false;
             if (placing)
             {
                 hands.TryTake(HandUse.Building);
@@ -137,8 +159,15 @@ namespace CatQuarium.Building
 
             if (IsPlacing)
             {
-                hint.Text = $"Placing: {catalog.Items[_selected].DisplayName}\n"
+                PlaceableSO item = catalog.Items[_selected];
+                _affordable = CanAfford(item);
+                string cost = _affordable ? Money.Format(item.Price) : $"{Money.Format(item.Price)}, not enough Fins";
+                hint.Text = $"Placing: {item.DisplayName} ({cost})\n"
                     + "Click place   R rotate   Right click cancel   B menu   X pick up";
+                if (_onDirt)
+                {
+                    hint.Text = $"Mop the floor first\n{hint.Text}";
+                }
             }
             else
             {
@@ -154,6 +183,12 @@ namespace CatQuarium.Building
 
         private void UpdatePlacing()
         {
+            // The money is shared, so it can change under a player who is still aiming.
+            if (CanAfford(catalog.Items[_selected]) != _affordable)
+            {
+                ShowHint();
+            }
+
             if (rotate.action.WasPressedThisFrame())
             {
                 _quarterTurns = (_quarterTurns + 1) % 4;
@@ -185,7 +220,7 @@ namespace CatQuarium.Building
             }
 
             Transform spot = shelf.GetSlot(slot.Index);
-            bool free = shelf.IsFree(slot.Index);
+            bool free = shelf.IsFree(slot.Index) && _affordable;
             preview.Show(item, spot.position, spot.rotation, free, false);
             if (free && place.action.WasPressedThisFrame())
             {
@@ -195,8 +230,16 @@ namespace CatQuarium.Building
 
         private void AimAtFloor(PlaceableSO item, Vector3 point)
         {
-            bool allowed = _area.TrySnap(point, item.Size, _quarterTurns, out Vector3 position,
+            bool fits = _area.TrySnap(point, item.Size, _quarterTurns, out Vector3 position,
                 out Quaternion rotation) && ClearSpace.IsClear(item.Size, position, rotation);
+            bool onDirt = _dirt.AnyUnder(item.Size, position, rotation);
+            if (onDirt != _onDirt)
+            {
+                _onDirt = onDirt;
+                ShowHint();
+            }
+
+            bool allowed = fits && !onDirt && _affordable;
             preview.Show(item, position, rotation, allowed, true);
             if (allowed && place.action.WasPressedThisFrame())
             {
@@ -241,6 +284,10 @@ namespace CatQuarium.Building
             if (item.GoesInShelfSlot || !catalog.IsWithinReach(transform.position, point)) return;
             if (!_area.TrySnap(point, item.Size, quarterTurns, out Vector3 position, out Quaternion rotation)) return;
             if (!ClearSpace.IsClear(item.Size, position, rotation) || IsStoodOn(item.Size, position, rotation)) return;
+            // Or furniture could be used to hide dirt.
+            if (_dirt.AnyUnder(item.Size, position, rotation)) return;
+            // Paid last, so that nothing is charged for a request refused for another reason.
+            if (!_account.TrySpend(item.Price)) return;
 
             ServerManager.Spawn(Instantiate(item.Prefab, position, rotation));
         }
@@ -253,6 +300,7 @@ namespace CatQuarium.Building
             PlaceableSO item = catalog.Items[index];
             if (!item.GoesInShelfSlot || slot < 0 || slot >= shelf.SlotCount) return;
             if (!shelf.IsFree(slot) || !catalog.IsWithinReach(transform.position, shelf.transform.position)) return;
+            if (!_account.TrySpend(item.Price)) return;
 
             Transform spot = shelf.GetSlot(slot);
             NetworkObject placed = Instantiate(item.Prefab, spot.position, spot.rotation);
@@ -263,12 +311,19 @@ namespace CatQuarium.Building
         [ServerRpc]
         private void RequestPickUp(NetworkObject placed)
         {
-            if (placed == null || !catalog.IsWithinReach(transform.position, placed.transform.position)) return;
+            // Spawned is checked so that two players picking up at once are not both refunded.
+            if (placed == null || !placed.IsSpawned) return;
+            if (!catalog.IsWithinReach(transform.position, placed.transform.position)) return;
             if (!placed.TryGetComponent(out IPickUpRule rule) || !rule.CanPickUp) return;
 
             if (placed.TryGetComponent(out ShelfItem item) && item.Shelf != null)
             {
                 item.Shelf.Release(item);
+            }
+
+            if (placed.TryGetComponent(out PlacedItem built))
+            {
+                _account.Add(built.Item.Price);
             }
 
             ServerManager.Despawn(placed);

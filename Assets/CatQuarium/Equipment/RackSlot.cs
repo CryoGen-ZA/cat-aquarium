@@ -15,7 +15,7 @@ namespace CatQuarium.Equipment
 
         private void Awake()
         {
-            _recallPrompt = $"E: recall {rack.Item.DisplayName}";
+            _recallPrompt = $"E: recall {rack.ItemAt(index).DisplayName}";
         }
 
         public string GetPrompt(PlayerInteractor who)

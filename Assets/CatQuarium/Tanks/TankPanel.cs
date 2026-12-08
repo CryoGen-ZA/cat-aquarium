@@ -126,7 +126,7 @@ namespace CatQuarium.Tanks
             {
                 FishCatch fishCatch = _tank.Contents[i];
                 int value = fishCatch.SaleValue(_prices.Get(fishCatch.Species));
-                _tankList.Add($"{fishCatch.Describe()}   {value} Fins", bucket.IsFull ? "bucket full" : null);
+                _tankList.Add($"{fishCatch.Describe()}   {Money.Format(value)}", bucket.IsFull ? "bucket full" : null);
             }
 
             _tankList.End();
@@ -159,7 +159,7 @@ namespace CatQuarium.Tanks
                     AddPriceRow(i);
                 }
 
-                _priceRows[i].Show(_species[i].DisplayName, $"{_prices.Get(_species[i])} Fins");
+                _priceRows[i].Show(_species[i].DisplayName, Money.Format(_prices.Get(_species[i])));
             }
 
             for (int i = _species.Count; i < _priceRows.Count; i++)

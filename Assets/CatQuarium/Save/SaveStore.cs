@@ -45,6 +45,7 @@ namespace CatQuarium.Save
                     return SlotState.Unreadable;
                 }
 
+                read.Upgrade();
                 data = read;
                 return SlotState.Used;
             }

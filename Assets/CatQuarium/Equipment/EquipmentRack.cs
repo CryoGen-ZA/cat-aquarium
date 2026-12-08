@@ -17,10 +17,10 @@ namespace CatQuarium.Equipment
     {
         private const float HomeTolerance = 0.1f;
 
-        [SerializeField] private EquipmentSO item;
+        [Tooltip("What belongs on each spot, in the same order.")]
+        [SerializeField] private EquipmentSO[] items;
         [SerializeField] private Transform[] spots;
 
-        public EquipmentSO Item => item;
         public int SpotCount => spots.Length;
 
         private void Start()
@@ -34,6 +34,12 @@ namespace CatQuarium.Equipment
             {
                 InstanceFinder.ServerManager.OnServerConnectionState -= OnServerState;
             }
+        }
+
+        /// What belongs on a spot.
+        public EquipmentSO ItemAt(int spot)
+        {
+            return items[spot];
         }
 
         public Vector3 GetSpot(int spot)
@@ -66,7 +72,7 @@ namespace CatQuarium.Equipment
 
         private void Put(int spot)
         {
-            EquipmentPickup.Spawn(item, spot, spots[spot].position, spots[spot].rotation);
+            EquipmentPickup.Spawn(items[spot], spot, spots[spot].position, spots[spot].rotation);
         }
 
         private void OnServerState(ServerConnectionStateArgs args)

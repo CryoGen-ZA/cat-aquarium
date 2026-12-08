@@ -1,3 +1,4 @@
+using CatQuarium.Economy;
 using UnityEngine;
 
 namespace CatQuarium.Fishing
@@ -40,10 +41,10 @@ namespace CatQuarium.Fishing
             return new FishCatch(Species, BaseQuality, Mutated, condition, lost);
         }
 
-        /// What it sells for at its species' price.
+        /// What it sells for, in cents, at its species' price in cents.
         public int SaleValue(int price)
         {
-            return Mathf.RoundToInt(price * Multiplier);
+            return Money.Round(price * (double)Multiplier);
         }
 
         /// How the fish reads in a list.

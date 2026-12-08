@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CatQuarium.Building;
+using CatQuarium.Checkout;
 using CatQuarium.Fishing;
 using CatQuarium.Stock;
 using CatQuarium.Tanks;
@@ -31,24 +32,24 @@ namespace CatQuarium.Editor
         {
             EnsureFolder(Folder);
             PlaceableSO shelf = LoadOrCreatePlaceable<PlaceableSO>("TankShelf", "Tank shelf",
-                new Vector3(2.6f, 1.6f, 0.7f), PlaceableCategory.Shelves, null);
+                new Vector3(2.6f, 1.6f, 0.7f), PlaceableCategory.Shelves, 100, null);
             TankSO[] tanks =
             {
-                LoadOrCreateTank("SmallTank", "Small tank", new Vector3(0.55f, 0.35f, 0.4f), 6),
-                LoadOrCreateTank("MediumTank", "Medium tank", new Vector3(0.8f, 0.45f, 0.45f), 14),
-                LoadOrCreateTank("LargeTank", "Large tank", new Vector3(1.1f, 0.55f, 0.55f), 30)
+                LoadOrCreateTank("SmallTank", "Small tank", new Vector3(0.55f, 0.35f, 0.4f), 6, 50),
+                LoadOrCreateTank("MediumTank", "Medium tank", new Vector3(0.8f, 0.45f, 0.45f), 14, 100),
+                LoadOrCreateTank("LargeTank", "Large tank", new Vector3(1.1f, 0.55f, 0.55f), 30, 200)
             };
 
             Set(shelf, "prefab", CreateShelfPrefab(shelf));
 
             PlaceableSO productShelf = LoadOrCreatePlaceable<PlaceableSO>("ProductShelf", "Product shelf",
-                new Vector3(2f, 1.7f, 0.55f), PlaceableCategory.Shelves, null);
+                new Vector3(2f, 1.7f, 0.55f), PlaceableCategory.Shelves, 120, null);
             Set(productShelf, "prefab", CreateProductShelfPrefab(productShelf, products));
             PlaceableSO register = LoadOrCreatePlaceable<PlaceableSO>("CashRegister", "Cash register",
-                new Vector3(1.8f, 1.3f, 0.7f), PlaceableCategory.Counters, null);
-            Set(register, "prefab", CreateRegisterPrefab(register));
-
+                new Vector3(1.8f, 1.3f, 0.7f), PlaceableCategory.Counters, 150, null);
             BuildCatalogSO catalog = LoadOrCreate<BuildCatalogSO>(Folder + "/BuildCatalog.asset");
+            Set(register, "prefab", CreateRegisterPrefab(register, catalog));
+
             Material water = CreateTransparentMaterial("TankWater", new Color(0.5f, 0.8f, 0.95f, 0.25f), 0.95f);
             Material gravel = CreateLitMaterial("Gravel", new Color(0.6f, 0.52f, 0.4f));
             Material rim = CreateLitMaterial("TankRim", new Color(0.1f, 0.1f, 0.12f));
@@ -79,7 +80,7 @@ namespace CatQuarium.Editor
         }
 
         private static T LoadOrCreatePlaceable<T>(string fileName, string displayName, Vector3 size,
-            PlaceableCategory category, System.Action<SerializedObject> extra) where T : PlaceableSO
+            PlaceableCategory category, int price, System.Action<SerializedObject> extra) where T : PlaceableSO
         {
             string path = $"{Folder}/{fileName}.asset";
             T existing = AssetDatabase.LoadAssetAtPath<T>(path);
@@ -89,6 +90,7 @@ namespace CatQuarium.Editor
             SerializedObject serialized = new SerializedObject(placeable);
             serialized.FindProperty("displayName").stringValue = displayName;
             serialized.FindProperty("size").vector3Value = size;
+            serialized.FindProperty("price").intValue = price;
             serialized.FindProperty("category").enumValueIndex = (int)category;
             extra?.Invoke(serialized);
             serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -96,9 +98,10 @@ namespace CatQuarium.Editor
             return placeable;
         }
 
-        private static TankSO LoadOrCreateTank(string fileName, string displayName, Vector3 size, int space)
+        private static TankSO LoadOrCreateTank(string fileName, string displayName, Vector3 size, int space,
+            int price)
         {
-            return LoadOrCreatePlaceable<TankSO>(fileName, displayName, size, PlaceableCategory.Tanks, serialized =>
+            return LoadOrCreatePlaceable<TankSO>(fileName, displayName, size, PlaceableCategory.Tanks, price, serialized =>
             {
                 serialized.FindProperty("space").intValue = space;
             });
@@ -233,7 +236,8 @@ namespace CatQuarium.Editor
             return slot;
         }
 
-        private static NetworkObject CreateRegisterPrefab(PlaceableSO register)
+        private static NetworkObject CreateRegisterPrefab(PlaceableSO register,
+            BuildCatalogSO catalog)
         {
             Vector3 size = register.Size;
             Material counter = CreateLitMaterial("Counter", new Color(0.45f, 0.28f, 0.18f));
@@ -242,7 +246,7 @@ namespace CatQuarium.Editor
             Material dark = CreateLitMaterial("TillKeys", new Color(0.12f, 0.12f, 0.14f));
             GameObject root = new GameObject("CashRegister");
             root.AddComponent<NetworkObject>();
-            root.AddComponent<FreePickUp>();
+            Till component = root.AddComponent<Till>();
             Transform parent = root.transform;
 
             CreateSolid("Counter", parent, counter, new Vector3(0f, 0.43f, 0f),
@@ -251,6 +255,10 @@ namespace CatQuarium.Editor
             CreateSolid("Register", parent, till, new Vector3(0.4f, 1.02f, 0f), new Vector3(0.45f, 0.2f, 0.4f));
             CreateBox("Keys", parent, dark, new Vector3(0.4f, 1.13f, -0.06f), new Vector3(0.36f, 0.03f, 0.22f));
             CreateBox("Display", parent, dark, new Vector3(0.4f, 1.22f, 0.13f), new Vector3(0.3f, 0.14f, 0.05f));
+            // On the cashier's side. Text is readable from its negative Z side.
+            Set(component, "display", CreateWorldText("TillDisplay", parent, new Vector3(0.4f, 1.22f, 0.103f),
+                Quaternion.identity, new Vector2(0.28f, 0.12f), 400f));
+            Set(component, "building", catalog);
             return SavePlaceable(root, register);
         }
 

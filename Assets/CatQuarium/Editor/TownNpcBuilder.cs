@@ -28,7 +28,8 @@ namespace CatQuarium.Editor
             Material fur = CreateLitMaterial("NpcFur", config.FurColour);
             Transform parent = new GameObject("Townsfolk").transform;
             System.Random random = new System.Random(11);
-            int offRoad = NavMesh.AllAreas & ~(1 << NavMesh.GetAreaFromName(StreetBuilder.RoadArea));
+            int footPaths = NavMesh.AllAreas & ~(1 << NavMesh.GetAreaFromName(StreetBuilder.RoadArea))
+                & ~(1 << NavMesh.GetAreaFromName(TownBuilder.ShopArea));
             NavMeshPath path = new NavMeshPath();
             int placed = 0;
             for (int attempt = 0; attempt < 1000 && placed < config.Count; attempt++)
@@ -36,11 +37,11 @@ namespace CatQuarium.Editor
                 Vector3 wanted = TownNpc.PointInCircle(centre, config.WanderRadius, (float)random.NextDouble(),
                     (float)random.NextDouble());
                 // On foot paths only, and not on a roof or shut in somewhere.
-                if (!NavMesh.SamplePosition(wanted, out NavMeshHit hit, 1f, offRoad)) continue;
+                if (!NavMesh.SamplePosition(wanted, out NavMeshHit hit, 1f, footPaths)) continue;
                 if (!NavMesh.CalculatePath(start, hit.position, NavMesh.AllAreas, path)
                     || path.status != NavMeshPathStatus.PathComplete) continue;
 
-                CreateNpc(parent, hit.position, config, town, shop, fur);
+                CreateNpc(parent, hit.position, config, town, fur);
                 placed++;
             }
 
@@ -69,13 +70,13 @@ namespace CatQuarium.Editor
             if (!NavMesh.CalculatePath(start, shop.PointAt(Vector2.one * 0.5f), NavMesh.AllAreas, path)
                 || path.status != NavMeshPathStatus.PathComplete)
             {
-                Debug.LogError("Townsfolk cannot walk from the street into the shop.");
+                Debug.LogError("Customers cannot walk from the street into the shop.");
             }
         }
 
         // Scene objects, so FishNet spawns them with the session.
         private static void CreateNpc(Transform parent, Vector3 position, TownNpcSO config, TownSO town,
-            BuildArea shop, Material fur)
+            Material fur)
         {
             GameObject root = new GameObject("TownNpc", typeof(NetworkObject));
             root.transform.SetParent(parent);
@@ -96,7 +97,6 @@ namespace CatQuarium.Editor
             TownNpc npc = root.AddComponent<TownNpc>();
             Set(npc, "config", config);
             Set(npc, "town", town);
-            Set(npc, "shop", shop);
             Set(npc, "agent", agent);
         }
     }

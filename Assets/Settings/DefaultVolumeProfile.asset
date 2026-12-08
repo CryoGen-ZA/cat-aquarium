@@ -440,13 +440,13 @@ MonoBehaviour:
     m_Value: 6
   patchFilteringSpatialRadius:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 2
   patchFilteringPostTemporalEnabled:
     m_OverrideState: 1
     m_Value: 1
   screenFilteringLookupSampleCount:
     m_OverrideState: 1
-    m_Value: 8
+    m_Value: 7
   screenFilteringDenoisingPassCount:
     m_OverrideState: 1
     m_Value: 3
@@ -503,13 +503,13 @@ MonoBehaviour:
     m_Value: 0.33
   viewBias:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 1
   scaleBiasWithMinProbeDistance:
     m_OverrideState: 1
     m_Value: 0
   samplingNoise:
     m_OverrideState: 1
-    m_Value: 0.1
+    m_Value: 0
   animateSamplingNoise:
     m_OverrideState: 1
     m_Value: 1

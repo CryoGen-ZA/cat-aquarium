@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using UnityEngine.UIElements;
 
 namespace CatQuarium.UI
@@ -6,7 +7,8 @@ namespace CatQuarium.UI
     /// A name, an amount and buttons that step it up and down.
     public class PriceRow
     {
-        private static readonly int[] Steps = { -10, -1, 1, 10 };
+        // In cents.
+        private static readonly int[] Steps = { -1000, -100, -5, 5, 100, 1000 };
 
         private readonly Label _name = new Label();
         private readonly Label _amount = new Label();
@@ -26,11 +28,11 @@ namespace CatQuarium.UI
             Element.Add(_amount);
             foreach (int step in Steps)
             {
-                Button button = new Button(() => Stepped?.Invoke(step)) { text = step.ToString("+0;-0") };
+                Button button = new Button(() => Stepped?.Invoke(step)) { text = (step / 100m).ToString("+0.##;-0.##", CultureInfo.InvariantCulture) };
                 button.AddToClassList("button");
                 button.AddToClassList("price__button");
                 Element.Add(button);
-                if (step == 1)
+                if (step == 5)
                 {
                     _raise = button;
                 }

@@ -36,7 +36,7 @@ namespace CatQuarium.Economy
         /// How a name and its price read on a tag.
         public static string Format(string name, int price)
         {
-            return $"{name}  {price} Fins";
+            return $"{name}  {Money.Format(price)}";
         }
 
         /// Rewrites every line.

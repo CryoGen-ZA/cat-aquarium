@@ -71,17 +71,19 @@ The slot count (2 to 9) is on `Config/Equipment/EquipmentCatalog`. New equipment
 catalog, a world prefab with an `EquipmentPickup`, and an entry in the player's `PlayerHotbar` held visuals.
 
 ## Fins
-The shop's money, shared by everyone and shown at the top right. A new game starts with 500 (`Config/Economy`). Nothing
-earns or spends it yet; the host can change it from the developer console with `Add Fins <amount>`.
+The shop's money, shared by everyone and shown at the top right. A new game starts with 500 (`Config/Economy`). Sales
+to customers earn it and building spends it. The host can change it from the developer console with `Add Fins <amount>`.
+Amounts are held as whole cents (`Money`), and config assets are written in whole Fins.
 
 ## Opening the shop
 The sign beside the Fish Shop door opens and closes the shop (look at it and press E). It starts closed, and ending the
-day closes it. Nothing depends on it yet; read `ShopSign.IsOpen`.
+day closes it. It also closes by itself when night falls, and cannot be opened again until the next morning. Customers
+only come while it is open.
 
 ## Saving
 Host from one of three slots: **New game**, or **Continue** where it was left. The host's game saves when a day ends,
 when hosting stops and when the game is closed. It keeps what is built, shelf stock, tank fish, crates, the day and time,
-the Fins, whether the shop is open, and each player's bucket (a joined player is recognised by an id kept on their machine). Player positions, rods and
+the Fins, whether the shop is open, anything a customer had not yet paid for (it goes back on the shelves), and each player's bucket (a joined player is recognised by an id kept on their machine). Player positions, rods and
 bicycles start fresh.
 
 Saves are `saves/slot1.json` to `slot3.json` in Unity's `persistentDataPath`, with the previous session's file beside
@@ -108,7 +110,20 @@ right). Choose an item to place it: **left click** places it and keeps it select
 the item you look at. A see-through copy of the item shows where it will go, green if it fits and red if not. For things
 placed on the floor, an arrow in front points the way they face. Tank shelves go on the floor (0.5 m grid, doorway kept
 clear) and hold four tanks. Tanks go only into shelf slots. Only empty tanks, and shelves with no tanks, can be picked
-up. Product shelves and the cash register (visual only) also go on the floor.
+up. Product shelves and the cash register (where customers pay) also go on the floor.
+
+Building costs Fins, and the build menu shows each price. What you cannot afford cannot be chosen or placed. Picking an
+item up gives back its full price, so rearranging is free.
+
+| Item | Fins |
+|---|---|
+| Tank shelf | 100 |
+| Cash register | 150 |
+| Small, medium, large tank | 50, 100, 200 |
+| Product shelf | 120 |
+
+A new shop's 500 Fins buy a tank shelf, a cash register and two small tanks, with 150 left. Prices are on the assets in
+`Config/Building/`.
 
 Press **E** at a tank to move fish between it and your bucket, clean it and price its fish. A fish is accepted if there
 is space for its species and its water matches: salt and fresh never share a tank.
@@ -134,25 +149,84 @@ while the tank is under half dirty and lose it above that. Fish in a bucket do n
 ## Prices
 One price covers every item of a product or species, and is shared by all players. For a product, look at a stocked
 shelf spot with empty hands and press **E**. For fish, use the price column of a tank holding that species. Starting
-prices are on each product and fish asset; the highest allowed is in `Config/Economy`. Nothing sells yet.
+prices are on each product and fish asset; the highest allowed is in `Config/Economy`. Prices change in steps down to 0.05.
 
 Prices show in the world: a tag on the shelf edge under each stocked product, and tags low on a tank's glass for the
 species inside (up to four lines, the last counting any that do not fit). Fish tags show the species price, not what a
 particular fish is worth. Tags face both ways.
 
+## Customers
+Customers come while the shop is open, a **cash register** is placed and there is something to sell. Turn the register so
+its arrow faces where customers should stand; you serve from the other side.
+
+1. A cream cat walks in. The bubble over its head lists what it wants.
+2. It takes products from shelves itself. For a fish it waits by the tank: put a matching fish in your bucket (from the
+   tank or the lake), look at the cat, press **E** and choose one.
+3. It queues at the register and puts its things on the counter. Press **E** on each to scan it, and again to bag it.
+4. Press **E** at the register. Click the cat's cash into the drawer, click out the change shown, and **Give change**.
+   Too little is refused; any extra is lost to the shop. Notes and coins are 500, 200, 100, 50, 20, 10, 5, 2, 1, 0.50,
+   0.20, 0.10 and 0.05, and the drawer never runs out.
+
+Cats only pick what no other cat is already after, so one goldfish is wanted by one cat at a time.
+
+Dearer than the default price, a thing may be refused; at twice the default nobody buys it. The green bar is patience:
+left waiting for a fish, a cat gives up on it; left in the queue or at the register, it walks out and its goods go back.
+After closing, cats holding something may still pay. A register cannot be picked up while anyone is queuing at it.
+
+Numbers, timings and tolerance are in `Config/Customers`. The host can send one with `Spawn Customer` in the developer
+console.
+
+### How they decide
+`Config/CustomerVisit` is a Unity Behavior graph holding the order of a visit; double-click it to view or edit it, and
+select a running customer on the host to watch it. Its nodes (`Customers/Nodes`) only call the matching step on
+`Customer`. The scene build reads the graph and never overwrites it.
+
+## Cleaning
+
+Customers track mud in: walking around the shop floor, they now and then leave a patch of grime, and dirt landing on
+the same patch builds it up. Two mops stand on the rack beside the fishing rods. With a mop in your paws, look at a
+patch and **hold E**.
+
+| Dirt on the floor | Effect |
+|---|---|
+| 10 or more | Customers say the shop is filthy and have 40% less patience |
+| 20 or more | No new customers until you clean; a warning is shown |
+
+Nothing can be built on top of a patch. Dirt is shared between players and saved. How often dirt appears, the
+thresholds, the mopping time and the mud colour are in `Config/Dirt` (rebuild the scene to apply a new colour). In the
+developer console, `Add Dirt <count>` and `Clean Floor` help with testing.
+
+## Music
+
+`Content/Audio/Music/GameLoopMusic.wav` plays while you are in the world: it fades in when you host or join and fades
+out when you leave. Each player hears their own.
+
+To play music from code, pass a `MusicSO` (Create > Cat-Quarium > Music) to `CatQuarium.Audio.Music`:
+
+```csharp
+Music.Play(track); // crossfades from any other; does nothing if this one is already playing
+Music.Stop();      // fades out
+```
+
+The asset holds the clip, volume, pitch, looping and fade length. Volume and pitch edits are heard at once. The game
+loop's is `Config/Music/GameLoop`.
+
 ## Townsfolk
-Grey cats wander the town and the Fish Shop floor: they walk to a spot, pause and pick another. They stay out of the
-backroom and ignore the shop sign. They walk around buildings and floor items in the shop, and steer around players and
-each other. They have no colliders, so they never block players, and they pass through bicycles and dropped things.
+Grey cats wander the town: they walk to a spot, pause and pick another. They never go into the Fish Shop, which only
+customers do (its floor is the `Shop` NavMesh area). They walk around buildings, and steer around players and each
+other. They have no colliders, so they never block players, and they pass through bicycles and dropped things.
 The host moves them; nothing is saved. They prefer pavements and crossings to walking along the road.
 
-Their number, colour, speed, pauses, range and how often they visit the shop are in `Config/TownNpc`. Paths use a
+Their number, colour, speed, pauses and range are in `Config/TownNpc`. Paths use a
 NavMesh (AI Navigation package) that the scene builder bakes over the town, so rebuild the scene after moving anything.
 The walker's size is the agent type in **Window > AI > Navigation**.
 
 ## Day and night
 A day runs morning, afternoon, night. Night darkens over its set length, then holds until someone presses **End of
 Day** on the backroom computer, which starts the next morning for everyone. The host runs the clock; nothing is saved.
+
+As the sun reaches the horizon the moon rises opposite it, giving a faint blue light with shadows, and stays up until the
+day is ended. Its colour, strength, height, direction and the night sky's brightness are in `Config/Day`.
 
 The bar at the top of the screen shows the day: each part as wide as it is long, a marker for the time now and the day
 number.
@@ -173,6 +247,30 @@ EventBus<MyEvent>.Publish(new MyEvent());
 ```
 
 The clock publishes `DayPhaseChanged` and `DayEventReached`. Someone joining mid-day hears the current part only.
+
+## Lighting
+
+Sun, moon and lamps light and shadow the scene live. The light bouncing off surfaces is baked into Adaptive Probe
+Volumes, once each for morning, midday, evening and night (`Day/LightingScenarios`), and the game blends between them
+as the clock runs. Sky occlusion lets ambient light follow the clock too.
+
+**Bake after every scene build**, and after changing sun, moon or lamp settings: **Cat-Quarium > Bake Lighting** (about
+7 minutes). Without a fresh bake the bounce light belongs to the previous scene. The bake uses the compute GPU baker,
+which needs no OpenCL. The first bake of a new baking set logs "Scenario has not been baked" once for each time of day.
+
+Cloudy patches on indoor walls mean too few bake samples (`lightProbeSampleCountMultiplier` in
+`Editor/LightingSetupBuilder`); finer probes only make the patches smaller. A pale strip where walls meet the ceiling is
+light from above the roof, held back by the **View Bias** of the Adaptive Probe Volumes Options in
+`Assets/Settings/DefaultVolumeProfile`. Its sampling noise is off, as it showed as speckle.
+
+Walls, ground and street furniture bounce light (`Editor/LightingSetupBuilder`). Furniture you place, characters and
+bicycles are lit by the probes but do not change them. Only the PC quality level uses probes.
+
+**More shop sizes:** each size needs its own four scenarios over the same probe positions (in the Lighting window set
+**Probe Positions** to **Don't Recalculate** before baking another size), switched when the shop is upgraded.
+
+Keep **Light Layers** off in the pipeline assets: with it on, point and spot lights gave no direct light in this
+project. Materials are matte (`CreateLitMaterial` in `Editor/BuilderUtility`); only the water is shiny.
 
 ## Developer console
 Press `` ` `` in the Editor or a development build; release builds have none. `Help` lists the commands, Tab completes
@@ -210,6 +308,7 @@ To add a fish, use **Create > Cat-Quarium > Fish**, give it one water type, and 
 ## Rebuilding the scene
 Menu **Cat-Quarium > Build Fishing Reserve**. Do this after changing `ReserveTerrain` or `Town`. It overwrites the scene and
 everything in `Generated/`, so hand edits to those are lost. Config assets are kept.
+Then run **Cat-Quarium > Bake Lighting**.
 
 ## Code
 | Folder | Contents |

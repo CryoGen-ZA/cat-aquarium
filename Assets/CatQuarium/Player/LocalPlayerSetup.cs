@@ -1,3 +1,4 @@
+using CatQuarium.Audio;
 using FishNet.Object;
 using UnityEngine;
 
@@ -15,6 +16,9 @@ namespace CatQuarium.Player
         [SerializeField] private AudioListener listener;
         [SerializeField] private GameObject hud;
         [SerializeField] private GameObject remoteBody;
+        [SerializeField] private MusicSO music;
+
+        private bool _playingMusic;
 
         public override void OnStartClient()
         {
@@ -25,6 +29,21 @@ namespace CatQuarium.Player
             view.enabled = mine;
             listener.enabled = mine;
             hud.SetActive(mine);
+
+            if (mine)
+            {
+                _playingMusic = true;
+                Music.Play(music);
+            }
+        }
+
+        public override void OnStopClient()
+        {
+            // Remembered rather than asked, as ownership may already be gone by now.
+            if (!_playingMusic) return;
+
+            _playingMusic = false;
+            Music.Stop();
         }
     }
 }

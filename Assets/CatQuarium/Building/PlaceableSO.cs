@@ -1,3 +1,4 @@
+using CatQuarium.Economy;
 using FishNet.Object;
 using UnityEngine;
 
@@ -12,6 +13,8 @@ namespace CatQuarium.Building
         [SerializeField] private PlaceableCategory category;
         [Tooltip("Width, height and depth in metres. Rebuild the scene after changing.")]
         [SerializeField] private Vector3 size = Vector3.one;
+        [Tooltip("What it costs to build, in Fins. Picking it up gives this back.")]
+        [SerializeField, Min(0)] private int price;
         [Tooltip("Assigned by the scene builder.")]
         [SerializeField] private NetworkObject prefab;
 
@@ -19,6 +22,9 @@ namespace CatQuarium.Building
         public PlaceableCategory Category => category;
         public Vector3 Size => size;
         public NetworkObject Prefab => prefab;
+
+        /// What it costs to build, in cents.
+        public int Price => Money.FromFins(price);
 
         /// True if it goes in a shelf slot rather than on the floor.
         public virtual bool GoesInShelfSlot => false;

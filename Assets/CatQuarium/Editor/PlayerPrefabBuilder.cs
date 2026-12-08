@@ -1,4 +1,6 @@
+using CatQuarium.Audio;
 using CatQuarium.Building;
+using CatQuarium.Cleaning;
 using CatQuarium.Equipment;
 using CatQuarium.Fishing;
 using CatQuarium.Player;
@@ -21,6 +23,8 @@ namespace CatQuarium.Editor
         private const int DefaultLayer = 0;
         private const int IgnoreRaycastLayer = 2;
         private const int WaterLayer = 4;
+        private const string MusicFolder = Root + "/Config/Music";
+        private const string MusicClipPath = Root + "/Content/Audio/Music/GameLoopMusic.wav";
 
         private readonly PlayerMovementSO _movement;
         private readonly FishingSO _fishing;
@@ -28,16 +32,42 @@ namespace CatQuarium.Editor
         private readonly ProductCatalogSO _products;
         private readonly EquipmentCatalogSO _equipment;
         private readonly EquipmentSO _rod;
+        private readonly EquipmentSO _mop;
 
         internal PlayerPrefabBuilder(PlayerMovementSO movement, FishingSO fishing, BuildCatalogSO catalog,
-            ProductCatalogSO products, EquipmentCatalogSO equipment, EquipmentSO rod)
+            ProductCatalogSO products, EquipmentCatalogSO equipment, EquipmentSO rod, EquipmentSO mop)
         {
             _equipment = equipment;
             _rod = rod;
+            _mop = mop;
             _products = products;
             _movement = movement;
             _fishing = fishing;
             _catalog = catalog;
+        }
+
+        // The asset is only filled in when first made, so that later tuning is kept.
+        private static MusicSO LoadOrCreateMusic()
+        {
+            EnsureFolder(MusicFolder);
+            string path = MusicFolder + "/GameLoop.asset";
+            MusicSO music = AssetDatabase.LoadAssetAtPath<MusicSO>(path);
+            if (music != null) return music;
+
+            // Streamed, so that minutes of audio are not held decompressed in memory.
+            AudioImporter importer = (AudioImporter)AssetImporter.GetAtPath(MusicClipPath);
+            AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+            settings.loadType = AudioClipLoadType.Streaming;
+            importer.defaultSampleSettings = settings;
+            importer.SaveAndReimport();
+
+            music = ScriptableObject.CreateInstance<MusicSO>();
+            SerializedObject serialized = new SerializedObject(music);
+            serialized.FindProperty("clip").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<AudioClip>(MusicClipPath);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.CreateAsset(music, path);
+            return music;
         }
 
         internal NetworkObject Build()
@@ -99,7 +129,9 @@ namespace CatQuarium.Editor
             Set(bucket, "config", _fishing);
 
             PlayerHands hands = player.AddComponent<PlayerHands>();
-            PlayerHotbar hotbar = CreateHotbar(player, controller, hands, cameraObject.transform, rod);
+            PlayerHotbar hotbar = CreateHotbar(player, controller, hands, cameraObject.transform, rod,
+                CreateHeldMop(cameraObject.transform));
+            CreateMopper(player, controller, hotbar, cameraObject.transform);
             FishingController angler = player.AddComponent<FishingController>();
             Set(angler, "hotbar", hotbar);
             Set(angler, "rod", _rod);
@@ -131,15 +163,17 @@ namespace CatQuarium.Editor
             Set(setup, "listener", listener);
             Set(setup, "hud", hud);
             Set(setup, "remoteBody", remoteBody);
+            Set(setup, "music", LoadOrCreateMusic());
 
             return SaveNetworkPrefab(player, PrefabPath);
         }
 
         private PlayerHotbar CreateHotbar(GameObject player, FirstPersonController controller, PlayerHands hands,
-            Transform aim, GameObject rodVisual)
+            Transform aim, GameObject rodVisual, GameObject mopVisual)
         {
             // Hidden until picked up.
             rodVisual.SetActive(false);
+            mopVisual.SetActive(false);
             PlayerHotbar hotbar = player.AddComponent<PlayerHotbar>();
             Set(hotbar, "catalog", _equipment);
             Set(hotbar, "building", _catalog);
@@ -151,11 +185,42 @@ namespace CatQuarium.Editor
 
             SerializedObject serialized = new SerializedObject(hotbar);
             SerializedProperty held = serialized.FindProperty("held");
-            held.arraySize = 1;
+            held.arraySize = 2;
             held.GetArrayElementAtIndex(0).FindPropertyRelative("Item").objectReferenceValue = _rod;
             held.GetArrayElementAtIndex(0).FindPropertyRelative("Visual").objectReferenceValue = rodVisual;
+            held.GetArrayElementAtIndex(1).FindPropertyRelative("Item").objectReferenceValue = _mop;
+            held.GetArrayElementAtIndex(1).FindPropertyRelative("Visual").objectReferenceValue = mopVisual;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return hotbar;
+        }
+
+        private void CreateMopper(GameObject player, FirstPersonController controller, PlayerHotbar hotbar,
+            Transform aim)
+        {
+            PlayerMop mopper = player.AddComponent<PlayerMop>();
+            Set(mopper, "building", _catalog);
+            Set(mopper, "player", controller);
+            Set(mopper, "hotbar", hotbar);
+            Set(mopper, "aim", aim);
+            Set(mopper, "interact", PlayerAction("Interact"));
+        }
+
+        // Held to the right, the head out in front and low.
+        private static GameObject CreateHeldMop(Transform cameraTransform)
+        {
+            Material handle = CreateLitMaterial("MopHandle", EquipmentPrefabBuilder.MopHandleColour);
+            Material head = CreateLitMaterial("MopHead", EquipmentPrefabBuilder.MopHeadColour);
+            Transform mop = new GameObject("HeldMop").transform;
+            mop.SetParent(cameraTransform, false);
+
+            Vector3 grip = new Vector3(0.5f, -0.45f, 0.65f);
+            Vector3 end = new Vector3(0.3f, -0.48f, 1.45f);
+            Transform pole = CreateProp("Pole", PrimitiveType.Cylinder, mop, handle);
+            pole.localPosition = (grip + end) * 0.5f;
+            pole.localRotation = Quaternion.FromToRotation(Vector3.up, end - grip);
+            pole.localScale = new Vector3(0.03f, (end - grip).magnitude * 0.5f, 0.03f);
+            CreateBox("Head", mop, head, end, new Vector3(0.3f, 0.09f, 0.14f));
+            return mop.gameObject;
         }
 
         private static void SetSelectionInput(Object target)

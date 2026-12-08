@@ -13,5 +13,7 @@ MonoBehaviour:
   m_Name: ProductShelf
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Building.PlaceableSO
   displayName: Product shelf
+  category: 0
   size: {x: 2, y: 1.7, z: 0.55}
+  price: 120
   prefab: {fileID: 3130274367396038038, guid: 4fa72bc007ec0ee6a853fa387b68818c, type: 3}

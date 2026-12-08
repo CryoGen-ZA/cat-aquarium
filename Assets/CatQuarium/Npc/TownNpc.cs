@@ -1,4 +1,3 @@
-using CatQuarium.Building;
 using CatQuarium.World;
 using FishNet.Object;
 using UnityEngine;
@@ -7,7 +6,7 @@ using UnityEngine.AI;
 namespace CatQuarium.Npc
 {
     /// <summary>
-    /// A cat that walks to a spot in the town or the shop, pauses, and picks another.
+    /// A cat that walks to a spot in the town, pauses, and picks another. It never goes into the shop.
     /// The host moves it; its agent stays off on other machines, which receive its position.
     /// </summary>
     public class TownNpc : NetworkBehaviour
@@ -20,7 +19,6 @@ namespace CatQuarium.Npc
 
         [SerializeField] private TownNpcSO config;
         [SerializeField] private TownSO town;
-        [SerializeField] private BuildArea shop;
         [SerializeField] private NavMeshAgent agent;
 
         private NavMeshPath _path;
@@ -55,6 +53,8 @@ namespace CatQuarium.Npc
         {
             agent.enabled = true;
             agent.speed = config.WalkSpeed;
+            // The shop is for customers.
+            agent.areaMask &= ~(1 << NavMesh.GetAreaFromName("Shop"));
             // They cross roads, but never set out to stand in one.
             _footAreas = agent.areaMask & ~(1 << NavMesh.GetAreaFromName("Road"));
             // Unequal priorities, so two meeting head on do not both give way.
@@ -95,10 +95,8 @@ namespace CatQuarium.Npc
         // Only spots with a whole path count, which rules out roofs and the insides of closed buildings.
         private bool TrySetOff()
         {
-            Vector3 wanted = Random.value < config.ShopVisitChance
-                ? shop.PointAt(new Vector2(Random.value, Random.value))
-                : PointInCircle(new Vector3(town.Centre.x, town.GroundLevel, town.Centre.y), config.WanderRadius,
-                    Random.value, Random.value);
+            Vector3 wanted = PointInCircle(new Vector3(town.Centre.x, town.GroundLevel, town.Centre.y),
+                config.WanderRadius, Random.value, Random.value);
             if (!NavMesh.SamplePosition(wanted, out NavMeshHit hit, SampleDistance, _footAreas)) return false;
             if (!agent.CalculatePath(hit.position, _path) || _path.status != NavMeshPathStatus.PathComplete) return false;
 

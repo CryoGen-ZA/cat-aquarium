@@ -31,7 +31,7 @@ namespace CatQuarium.Economy
             _prices.Clear();
         }
 
-        /// What one of these sells for. Meaningful once spawned.
+        /// What one of these sells for, in cents. Meaningful once spawned.
         public int Get(ISellable item)
         {
             return _prices.TryGetValue(item.PriceKey, out int price) ? price : item.DefaultPrice;
@@ -45,7 +45,7 @@ namespace CatQuarium.Economy
 
             // A step, not a new price, so quick presses and two players at once all count.
             int price = _prices.TryGetValue(key, out int current) ? current : defaultPrice;
-            _prices[key] = Stepped(price, step, config.MaxPrice);
+            _prices[key] = Stepped(price, step / Money.Smallest * Money.Smallest, config.MaxPrice);
         }
 
         /// Sets a saved price. Host only.

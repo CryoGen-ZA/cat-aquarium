@@ -1,7 +1,8 @@
 {
     "name": "CatQuarium.Editor",
     "rootNamespace": "CatQuarium.Editor",
-    "references": [ "CatQuarium", "FishNet.Runtime", "Unity.InputSystem", "Unity.AI.Navigation" ],
+    "references": [ "CatQuarium", "FishNet.Runtime", "Unity.InputSystem", "Unity.AI.Navigation", "Unity.Behavior",
+        "Unity.RenderPipelines.Core.Runtime" ],
     "includePlatforms": [ "Editor" ],
     "autoReferenced": false
 }

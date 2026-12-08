@@ -6,7 +6,7 @@ namespace CatQuarium.Economy
         /// Identifies the kind, over the network and in saves.
         string PriceKey { get; }
         string DisplayName { get; }
-        /// The price until the players set one.
+        /// The price until the players set one, in cents.
         int DefaultPrice { get; }
     }
 }

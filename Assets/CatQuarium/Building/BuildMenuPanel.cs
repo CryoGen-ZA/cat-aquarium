@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CatQuarium.Economy;
 using CatQuarium.Player;
 using CatQuarium.UI;
 using UnityEngine;
@@ -22,6 +23,7 @@ namespace CatQuarium.Building
         private TabView _tabs;
         // Kept while the menu is closed, so it reopens where it was left.
         private int _tab;
+        private int _shownBalance;
 
         protected override string PanelName => "buildMenu";
 
@@ -35,6 +37,14 @@ namespace CatQuarium.Building
             previousTab.action.performed += OnPreviousTab;
             nextTab.action.performed += OnNextTab;
             Hide();
+        }
+
+        private void Update()
+        {
+            if (IsOpen && builder.Balance != _shownBalance)
+            {
+                Refresh();
+            }
         }
 
         private void OnDisable()
@@ -107,6 +117,7 @@ namespace CatQuarium.Building
 
         private void Refresh()
         {
+            _shownBalance = builder.Balance;
             for (int column = 0; column < _lists.Count; column++)
             {
                 RowList list = _lists[column];
@@ -117,7 +128,9 @@ namespace CatQuarium.Building
                     if (catalog.Items[i].Category != (PlaceableCategory)column) continue;
 
                     _items[column].Add(i);
-                    list.Add(catalog.Items[i].DisplayName);
+                    PlaceableSO item = catalog.Items[i];
+                    list.Add($"{item.DisplayName}   {Money.Format(item.Price)}",
+                        builder.CanAfford(item) ? null : "not enough Fins");
                 }
 
                 list.End();

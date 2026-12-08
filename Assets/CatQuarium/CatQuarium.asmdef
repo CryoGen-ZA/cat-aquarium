@@ -1,6 +1,7 @@
 {
     "name": "CatQuarium",
     "rootNamespace": "CatQuarium",
-    "references": [ "CatQuarium.DevConsole", "FishNet.Runtime", "Unity.InputSystem" ],
+    "references": [ "CatQuarium.DevConsole", "FishNet.Runtime", "Unity.InputSystem", "Unity.Behavior",
+        "Unity.RenderPipelines.Core.Runtime" ],
     "autoReferenced": true
 }

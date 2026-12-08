@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using CatQuarium.Building;
+using CatQuarium.Cleaning;
+using CatQuarium.Customers;
 using CatQuarium.Day;
 using CatQuarium.Economy;
 using CatQuarium.Equipment;
@@ -35,6 +37,7 @@ namespace CatQuarium.Editor
         private const int IgnoreRaycastLayer = 2;
         private const int WaterLayer = 4;
         private const int LakeSegments = 64;
+        private const float MoonSize = 28f;
 
         [MenuItem("Cat-Quarium/Build Fishing Reserve")]
         private static void BuildFromMenu()
@@ -66,12 +69,12 @@ namespace CatQuarium.Editor
             CreateTerrain(terrain, town, heightmap);
             CreateWater(terrain, heightmap);
             CreateBoundaries(terrain);
-            EquipmentCatalogSO equipment = EquipmentPrefabBuilder.Build(out EquipmentSO rod);
-            new TownBuilder(town, heightmap, rod).Build();
+            EquipmentCatalogSO equipment = EquipmentPrefabBuilder.Build(out EquipmentSO rod, out EquipmentSO mop);
+            new TownBuilder(town, heightmap, rod, mop).Build();
             new StreetBuilder(town).Build();
             ProductCatalogSO products = StockPrefabBuilder.Build();
             BuildCatalogSO catalog = BuildingPrefabBuilder.Build(fishing, products);
-            NetworkObject player = new PlayerPrefabBuilder(movement, fishing, catalog, products, equipment, rod)
+            NetworkObject player = new PlayerPrefabBuilder(movement, fishing, catalog, products, equipment, rod, mop)
                 .Build();
             CoopSO coop = LoadOrCreate<CoopSO>(ConfigFolder + "/Coop.asset");
             CoopSceneBuilder.Build(coop, town, heightmap, player, catalog, products, fishing);
@@ -81,13 +84,17 @@ namespace CatQuarium.Editor
             Set(Object.FindAnyObjectByType<StreetLamps>(), "cycle", cycle);
             TownNpcBuilder.Build(LoadOrCreate<TownNpcSO>(ConfigFolder + "/TownNpc.asset"), town);
             CreateBusinessAccount(LoadOrCreate<EconomySO>(ConfigFolder + "/Economy.asset"));
+            DirtBuilder.Build(LoadOrCreate<DirtSO>(ConfigFolder + "/Dirt.asset"), mop);
+            CustomerBuilder.Build(LoadOrCreate<CustomerSO>(ConfigFolder + "/Customers.asset"), town, heightmap,
+                catalog, products, fishing);
+            LightingSetupBuilder.Build();
 
             AssetDatabase.SaveAssets();
             RefreshNetworkPrefabs();
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), ScenePath);
             AssignSceneIds();
             AddToBuildSettings();
-            Debug.Log($"Fishing reserve built at {ScenePath}");
+            Debug.Log($"Fishing reserve built at {ScenePath}. Bake its bounce light with Cat-Quarium > Bake Lighting.");
         }
 
         // Overwriting a networked prefab clears the id clients match it by; FishNet only restores it on a refresh.
@@ -135,6 +142,25 @@ namespace CatQuarium.Editor
             RenderSettings.ambientGroundColor = new Color(0.25f, 0.22f, 0.18f);
         }
 
+        // Off until the day cycle brings it up at dusk.
+        private static void CreateMoon(DayLighting lighting)
+        {
+            Light light = new GameObject("Moon").AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.shadows = LightShadows.Soft;
+            light.enabled = false;
+
+            Material face = CreateMaterial("Moon", "Universal Render Pipeline/Unlit", new Color(0.93f, 0.95f, 1f));
+            Transform body = CreateProp("MoonBody", PrimitiveType.Sphere, light.transform, face);
+            body.localScale = Vector3.one * MoonSize;
+            Renderer picture = body.GetComponent<Renderer>();
+            picture.shadowCastingMode = ShadowCastingMode.Off;
+            picture.enabled = false;
+
+            Set(lighting, "moon", light);
+            Set(lighting, "moonBody", picture);
+        }
+
         // A scene object, so FishNet spawns it with the session.
         private static DayCycle CreateDayCycle(DaySO config)
         {
@@ -143,6 +169,7 @@ namespace CatQuarium.Editor
             DayLighting lighting = cycleObject.AddComponent<DayLighting>();
             Set(lighting, "config", config);
             Set(lighting, "sun", RenderSettings.sun);
+            CreateMoon(lighting);
             DayCycle cycle = cycleObject.AddComponent<DayCycle>();
             Set(cycle, "config", config);
             Set(cycle, "lighting", lighting);

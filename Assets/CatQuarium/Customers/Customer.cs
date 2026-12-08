@@ -1,0 +1,778 @@
+using System;
+using System.Collections.Generic;
+using CatQuarium.Building;
+using CatQuarium.Cleaning;
+using CatQuarium.Checkout;
+using CatQuarium.Economy;
+using CatQuarium.Fishing;
+using CatQuarium.Interaction;
+using CatQuarium.Shop;
+using CatQuarium.Stock;
+using CatQuarium.Tanks;
+using FishNet.Connection;
+using FishNet.Object;
+using FishNet.Object.Synchronizing;
+using Unity.Behavior;
+using UnityEngine;
+using UnityEngine.AI;
+using Action = System.Action;
+using Random = UnityEngine.Random;
+
+namespace CatQuarium.Customers
+{
+    /// <summary>
+    /// One cat out shopping. Its behaviour graph decides what comes next, and calls the steps here to do it; the graph
+    /// runs on the host only. Other machines see what it wants, holds and says.
+    /// </summary>
+    public class Customer : NetworkBehaviour, IInteractable
+    {
+        private const float ArrivalMargin = 0.15f;
+        private const float StuckSpeed = 0.1f;
+        private const float StuckSeconds = 6f;
+        private const float SampleDistance = 1.5f;
+        private const float UnloadSeconds = 0.4f;
+        private const float PatienceSteps = 20f;
+
+        [SerializeField] private CustomerSO config;
+        [SerializeField] private ProductCatalogSO products;
+        [SerializeField] private FishingSO fishing;
+        [SerializeField] private BuildCatalogSO building;
+        [SerializeField] private NavMeshAgent agent;
+        [SerializeField] private BehaviorGraphAgent brain;
+
+        private readonly SyncList<Want> _wants = new SyncList<Want>();
+        private readonly SyncList<Goods> _goods = new SyncList<Goods>();
+        private readonly SyncVar<int> _current = new SyncVar<int>();
+        private readonly SyncVar<CustomerStep> _step = new SyncVar<CustomerStep>();
+        private readonly SyncVar<Remark> _remark = new SyncVar<Remark>();
+        private readonly SyncVar<float> _patience = new SyncVar<float>();
+        private readonly SyncVar<int> _cash = new SyncVar<int>();
+        private readonly SyncVar<Till> _till = new SyncVar<Till>();
+        private readonly SyncVar<bool> _grumbling = new SyncVar<bool>();
+
+        private readonly List<Want> _wares = new List<Want>();
+        private readonly List<Want> _chosen = new List<Want>();
+        private readonly List<Want> _claimed = new List<Want>();
+        private readonly System.Random _random = new System.Random(Guid.NewGuid().GetHashCode());
+
+        private BuildArea _shop;
+        private ShopSign _sign;
+        private ShopDirt _dirt;
+        private PriceList _prices;
+        private CustomerSpawner _spawner;
+        private NavMeshPath _path;
+
+        private Transform _target;
+        private float _stuckTime;
+        private float _timer;
+        private float _limit;
+        private float _waited;
+        private int _place;
+        private bool _handedOver;
+        private bool _paid;
+        private bool _gone;
+        private string _prompt;
+
+        /// Raised after anything other players can see changes.
+        public event Action Changed;
+
+        public int WantCount => _wants.Count;
+        public int GoodsCount => _goods.Count;
+        /// The want being seen to, or -1.
+        public int CurrentWant => _current.Value;
+        public CustomerStep Step => _step.Value;
+        public Remark Remark => _remark.Value;
+        /// From 1 (content) down to 0 (leaving). Only meaningful while waiting on someone.
+        public float Patience => _patience.Value;
+        /// The register it has gone to pay at, or null.
+        public Till Till => _till.Value;
+        /// Whether it found the floor dirty, which makes it less patient.
+        public bool IsGrumbling => _grumbling.Value;
+        /// Cents held out in payment, or 0.
+        public int Cash => _cash.Value;
+        public bool IsWaiting => Step == CustomerStep.WaitingForFish || Step == CustomerStep.Queuing
+            || Step == CustomerStep.Scanning || Step == CustomerStep.Paying;
+
+        /// Cents rung up so far.
+        public int Total
+        {
+            get
+            {
+                int total = 0;
+                for (int i = 0; i < _goods.Count; i++)
+                {
+                    if (_goods[i].Stage >= GoodsStage.Scanned)
+                    {
+                        total += _goods[i].Price;
+                    }
+                }
+
+                return total;
+            }
+        }
+
+        private void Awake()
+        {
+            _path = new NavMeshPath();
+            _wants.OnChange += (operation, index, previous, next, asServer) => OnListChanged(operation);
+            _goods.OnChange += (operation, index, previous, next, asServer) => OnListChanged(operation);
+            _current.OnChange += (previous, next, asServer) => Notify();
+            _step.OnChange += (previous, next, asServer) => Notify();
+            _remark.OnChange += (previous, next, asServer) => Notify();
+            _patience.OnChange += (previous, next, asServer) => Notify();
+            _cash.OnChange += (previous, next, asServer) => Notify();
+            _till.OnChange += (previous, next, asServer) => Notify();
+            _grumbling.OnChange += (previous, next, asServer) => Notify();
+        }
+
+        private void Update()
+        {
+            if (!IsServerInitialized || _limit <= 0f) return;
+
+            _waited += Time.deltaTime;
+            _patience.Value = Mathf.Ceil(Mathf.Clamp01(1f - _waited / _limit) * PatienceSteps) / PatienceSteps;
+        }
+
+        // After the graph has had its turn, so it is not removed from under itself.
+        private void LateUpdate()
+        {
+            if (_gone && IsServerInitialized)
+            {
+                _gone = false;
+                Despawn();
+            }
+        }
+
+        public override void OnStartNetwork()
+        {
+            _shop = FindAnyObjectByType<BuildArea>();
+            _sign = FindAnyObjectByType<ShopSign>();
+            _dirt = FindAnyObjectByType<ShopDirt>();
+            _prices = FindAnyObjectByType<PriceList>();
+            _spawner = FindAnyObjectByType<CustomerSpawner>();
+        }
+
+        public override void OnStartServer()
+        {
+            _current.Value = -1;
+            agent.enabled = true;
+            agent.speed = config.WalkSpeed;
+            // Unequal priorities, so two meeting head on do not both give way.
+            agent.avoidancePriority = Random.Range(20, 60);
+            brain.enabled = true;
+        }
+
+        public override void OnStopServer()
+        {
+            brain.enabled = false;
+            agent.enabled = false;
+            LeaveQueue();
+        }
+
+        public Want GetWant(int index)
+        {
+            return _wants[index];
+        }
+
+        public Goods GetGoods(int index)
+        {
+            return _goods[index];
+        }
+
+        public string NameOf(bool isFish, int item)
+        {
+            return isFish ? fishing.Fish[item].DisplayName : products.Products[item].DisplayName;
+        }
+
+        /// The fish being waited for, if it is waiting for one.
+        public bool TryGetFishWanted(out FishSO species)
+        {
+            species = null;
+            if (Step != CustomerStep.WaitingForFish || CurrentWant < 0 || CurrentWant >= _wants.Count) return false;
+
+            species = fishing.Fish[_wants[CurrentWant].Item];
+            return true;
+        }
+
+        public string GetPrompt(PlayerInteractor who)
+        {
+            if (!TryGetFishWanted(out FishSO species)) return null;
+
+            // Built when the wish changes, as this is read every frame.
+            if (_prompt == null)
+            {
+                _prompt = $"E: hand over a {species.DisplayName}";
+            }
+
+            return _prompt;
+        }
+
+        public void Interact(PlayerInteractor who)
+        {
+            who.GetComponent<HandOverPanel>().Open(this);
+        }
+
+        /// Asks the host to give this customer a fish from the sender's bucket.
+        [ServerRpc(RequireOwnership = false)]
+        public void RequestHandOver(int bucketIndex, FishRecord expected, NetworkConnection sender = null)
+        {
+            if (_handedOver || !TryGetFishWanted(out FishSO species)) return;
+            if (expected.Species != fishing.IndexOf(species)) return;
+            NetworkObject player = sender?.FirstObject;
+            if (player == null || !building.IsWithinReach(player.transform.position, transform.position)) return;
+            if (!player.TryGetComponent(out PlayerFishBucket bucket)) return;
+            if (!bucket.TryRemove(bucketIndex, expected, out FishCatch fishCatch)) return;
+
+            _goods.Add(new Goods
+            {
+                IsFish = true,
+                Item = expected.Species,
+                Price = fishCatch.SaleValue(_prices.Get(species)),
+                Fish = FishRecord.From(fishCatch, fishing)
+            });
+            _handedOver = true;
+            _remark.Value = Remark.Thanks;
+        }
+
+        /// Asks the host to scan an item on the counter, or bag one already scanned.
+        [ServerRpc(RequireOwnership = false)]
+        public void RequestRingUp(int index, GoodsStage from, NetworkConnection sender = null)
+        {
+            if (index < 0 || index >= _goods.Count || _goods[index].Stage != from) return;
+            if (from != GoodsStage.OnCounter && from != GoodsStage.Scanned) return;
+            NetworkObject player = sender?.FirstObject;
+            if (player == null || Till == null) return;
+            if (!building.IsWithinReach(player.transform.position, Till.transform.position)) return;
+
+            SetStage(index, from + 1);
+            Refill();
+        }
+
+        /// Told it has not been given enough change. Host only.
+        [Server]
+        public void Complain()
+        {
+            _remark.Value = Remark.NotEnoughChange;
+            _waited += config.ShortChangeSeconds;
+        }
+
+        /// Told the sale is complete. Host only.
+        [Server]
+        public void Settle()
+        {
+            _paid = true;
+            _cash.Value = 0;
+            _goods.Clear();
+            _remark.Value = Remark.Thanks;
+        }
+
+        // The steps of a visit, called by the behaviour graph on the host.
+
+        public Progress BeginEnter()
+        {
+            _step.Value = CustomerStep.Walking;
+            return _sign.IsOpen && SetDestination(_shop.PointAt(new Vector2(0.5f, 0.85f)))
+                ? Progress.Running
+                : Progress.Failed;
+        }
+
+        public Progress TickEnter()
+        {
+            return _sign.IsOpen ? Walk() : Progress.Failed;
+        }
+
+        public Progress ChooseWants()
+        {
+            // Judged on coming in.
+            _grumbling.Value = _dirt != null && _dirt.Level != DirtLevel.Clean;
+            ShopWares.List(_shop, agent, _path, fishing, _wares);
+            // The host chooses for one customer at a time, so two cannot claim the same thing at once.
+            ShoppingRules.RemoveClaimed(_wares, OthersWants());
+            int count = _random.Next(config.FewestWants, config.MostWants + 1);
+            ShoppingRules.ChooseWants(_wares, count, _random, _chosen);
+            _wants.Clear();
+            foreach (Want want in _chosen)
+            {
+                _wants.Add(want);
+            }
+
+            if (_chosen.Count > 0) return Progress.Done;
+
+            _remark.Value = Remark.NothingForMe;
+            return Progress.Failed;
+        }
+
+        /// Moves on to the next thing wanted. Fails when there is none, or the shop has closed.
+        public Progress NextWant()
+        {
+            _prompt = null;
+            _current.Value = -1;
+            if (!_sign.IsOpen) return Progress.Failed;
+
+            for (int i = 0; i < _wants.Count; i++)
+            {
+                if (_wants[i].State != WantState.Pending) continue;
+
+                _current.Value = i;
+                return Progress.Done;
+            }
+
+            return Progress.Failed;
+        }
+
+        public Progress WantsKind(bool fish)
+        {
+            return _current.Value >= 0 && _wants[_current.Value].IsFish == fish ? Progress.Done : Progress.Failed;
+        }
+
+        public Progress BeginGoToWant()
+        {
+            _step.Value = CustomerStep.Walking;
+            Want want = _wants[_current.Value];
+            if (TryFindWare(want, out _target, out Vector3 approach) && SetDestination(approach))
+            {
+                return Progress.Running;
+            }
+
+            _remark.Value = Remark.SoldOut;
+            return Progress.Failed;
+        }
+
+        public Progress TickGoToWant()
+        {
+            Progress progress = Walk();
+            if (progress == Progress.Done && _target != null)
+            {
+                Face(_target.position);
+            }
+
+            return progress;
+        }
+
+        public Progress BeginTake()
+        {
+            _timer = config.BrowseSeconds;
+            _remark.Value = Remark.None;
+            return Progress.Running;
+        }
+
+        public Progress TickTake()
+        {
+            _timer -= Time.deltaTime;
+            if (_timer > 0f) return Progress.Running;
+
+            Want want = _wants[_current.Value];
+            ProductShelf shelf = _target != null ? _target.GetComponent<ProductShelf>() : null;
+            for (int spot = 0; shelf != null && spot < shelf.SpotCount; spot++)
+            {
+                SpotStock stock = shelf.GetStock(spot);
+                if (stock.IsEmpty || stock.Product != want.Item) continue;
+
+                ProductSO product = products.Products[want.Item];
+                if (RefusesPrice(product))
+                {
+                    Resolve(WantState.GivenUp);
+                    return Progress.Done;
+                }
+
+                shelf.SetStock(spot, new SpotStock(stock.Product, stock.Count - 1));
+                _goods.Add(new Goods { Item = want.Item, Price = _prices.Get(product) });
+                Resolve(WantState.Got);
+                return Progress.Done;
+            }
+
+            // Someone else got there first.
+            _remark.Value = Remark.SoldOut;
+            return Progress.Failed;
+        }
+
+        public Progress BeginWaitForFish()
+        {
+            _handedOver = false;
+            _remark.Value = Remark.None;
+            if (RefusesPrice(fishing.Fish[_wants[_current.Value].Item]))
+            {
+                Resolve(WantState.GivenUp);
+                return Progress.Done;
+            }
+
+            _step.Value = CustomerStep.WaitingForFish;
+            Wait(config.FishPatience);
+            return Progress.Running;
+        }
+
+        public Progress TickWaitForFish()
+        {
+            if (_handedOver)
+            {
+                StopWaiting();
+                Resolve(WantState.Got);
+                return Progress.Done;
+            }
+
+            if (_waited < _limit && _sign.IsOpen) return Progress.Running;
+
+            StopWaiting();
+            _remark.Value = Remark.WaitedTooLong;
+            return Progress.Failed;
+        }
+
+        public Progress SkipWant()
+        {
+            if (_current.Value >= 0 && _wants[_current.Value].State == WantState.Pending)
+            {
+                Resolve(WantState.GivenUp);
+            }
+
+            return Progress.Done;
+        }
+
+        public Progress HasGoods()
+        {
+            DropPendingWants();
+            return _goods.Count > 0 ? Progress.Done : Progress.Failed;
+        }
+
+        /// Joins the shortest queue. Fails if there is no register to be reached.
+        public Progress BeginQueue()
+        {
+            Till chosen = null;
+            foreach (Till till in FindObjectsByType<Till>())
+            {
+                if (!till.IsSpawned || (chosen != null && till.QueueLength >= chosen.QueueLength)) continue;
+                if (!till.TryGetQueueSpot(0, _shop, out Vector3 front) || !CanReach(front)) continue;
+
+                chosen = till;
+            }
+
+            if (chosen == null) return Progress.Failed;
+
+            _till.Value = chosen;
+            chosen.Join(this);
+            _step.Value = CustomerStep.Queuing;
+            _remark.Value = Remark.None;
+            _place = -1;
+            Wait(config.QueuePatience);
+            return Progress.Running;
+        }
+
+        public Progress TickQueue()
+        {
+            if (_waited >= _limit)
+            {
+                _remark.Value = Remark.WaitedTooLong;
+                return Progress.Failed;
+            }
+
+            int place = Till.PlaceOf(this);
+            if (place != _place)
+            {
+                // Something may be in the way for now, so keep trying until patience runs out.
+                if (!Till.TryGetQueueSpot(place, _shop, out Vector3 spot) || !SetDestination(spot))
+                {
+                    return Progress.Running;
+                }
+
+                _place = place;
+                Refill();
+            }
+
+            Progress walk = Walk();
+            if (walk == Progress.Failed)
+            {
+                _place = -1;
+            }
+
+            if (walk != Progress.Done || place > 0) return Progress.Running;
+
+            Face(Till.transform.position);
+            Till.Serve(this);
+            StopWaiting();
+            return Progress.Done;
+        }
+
+        public Progress BeginUnload()
+        {
+            _step.Value = CustomerStep.Unloading;
+            _timer = UnloadSeconds;
+            return Progress.Running;
+        }
+
+        public Progress TickUnload()
+        {
+            _timer -= Time.deltaTime;
+            if (_timer > 0f) return Progress.Running;
+
+            for (int i = 0; i < _goods.Count; i++)
+            {
+                if (_goods[i].Stage != GoodsStage.Carried) continue;
+
+                SetStage(i, GoodsStage.OnCounter);
+                _timer = UnloadSeconds;
+                return Progress.Running;
+            }
+
+            return Progress.Done;
+        }
+
+        public Progress BeginScanning()
+        {
+            _step.Value = CustomerStep.Scanning;
+            Wait(config.TillPatience);
+            return Progress.Running;
+        }
+
+        public Progress TickScanning()
+        {
+            for (int i = 0; i < _goods.Count; i++)
+            {
+                if (_goods[i].Stage == GoodsStage.Bagged) continue;
+
+                if (_waited < _limit) return Progress.Running;
+
+                _remark.Value = Remark.WaitedTooLong;
+                return Progress.Failed;
+            }
+
+            return Progress.Done;
+        }
+
+        public Progress BeginPay()
+        {
+            _paid = false;
+            _cash.Value = ShoppingRules.Tender(Total, config.ExactCashChance, _random);
+            _step.Value = CustomerStep.Paying;
+            Wait(config.TillPatience);
+            return Progress.Running;
+        }
+
+        public Progress TickPay()
+        {
+            if (_paid)
+            {
+                StopWaiting();
+                LeaveQueue();
+                return Progress.Done;
+            }
+
+            if (_waited < _limit) return Progress.Running;
+
+            _remark.Value = Remark.WaitedTooLong;
+            return Progress.Failed;
+        }
+
+        /// Leaves without buying: out of the queue, and everything unpaid back where it can go.
+        public Progress GiveUp()
+        {
+            StopWaiting();
+            DropPendingWants();
+            _cash.Value = 0;
+            LeaveQueue();
+            for (int i = 0; i < _goods.Count; i++)
+            {
+                Goods goods = _goods[i];
+                if (goods.IsFish)
+                {
+                    ShopWares.Return(goods.Fish.ToCatch(fishing));
+                }
+                else
+                {
+                    ShopWares.Return(goods.Item, products);
+                }
+            }
+
+            _goods.Clear();
+            return Progress.Done;
+        }
+
+        public Progress BeginLeave()
+        {
+            _step.Value = CustomerStep.Leaving;
+            if (SetDestination(_spawner.RandomPoint())) return Progress.Running;
+
+            _gone = true;
+            return Progress.Done;
+        }
+
+        public Progress TickLeave()
+        {
+            if (Walk() == Progress.Running) return Progress.Running;
+
+            _gone = true;
+            return Progress.Done;
+        }
+
+        private List<Want> OthersWants()
+        {
+            _claimed.Clear();
+            foreach (Customer other in FindObjectsByType<Customer>())
+            {
+                for (int i = 0; other != this && other.IsSpawned && i < other.WantCount; i++)
+                {
+                    _claimed.Add(other.GetWant(i));
+                }
+            }
+
+            return _claimed;
+        }
+
+        // Done shopping, so what it had not got to is free for others.
+        private void DropPendingWants()
+        {
+            _current.Value = -1;
+            for (int i = 0; i < _wants.Count; i++)
+            {
+                Want want = _wants[i];
+                if (want.State != WantState.Pending) continue;
+
+                want.State = WantState.GivenUp;
+                _wants[i] = want;
+            }
+        }
+
+        private bool RefusesPrice(ISellable item)
+        {
+            float chance = ShoppingRules.BuyChance(_prices.Get(item), item.DefaultPrice, config.RefusalPriceFactor);
+            if (_random.NextDouble() < chance) return false;
+
+            _remark.Value = Remark.TooPricey;
+            return true;
+        }
+
+        private bool TryFindWare(Want want, out Transform ware, out Vector3 approach)
+        {
+            if (want.IsFish)
+            {
+                FishSO species = fishing.Fish[want.Item];
+                foreach (FishTank tank in FindObjectsByType<FishTank>())
+                {
+                    for (int i = 0; tank.IsSpawned && i < tank.Contents.Count; i++)
+                    {
+                        if (tank.Contents[i].Species != species) continue;
+                        if (!ShopWares.TryFindApproach(tank.transform, _shop, agent, _path, out approach)) break;
+
+                        ware = tank.transform;
+                        return true;
+                    }
+                }
+            }
+            else
+            {
+                foreach (ProductShelf shelf in FindObjectsByType<ProductShelf>())
+                {
+                    for (int spot = 0; shelf.IsSpawned && spot < shelf.SpotCount; spot++)
+                    {
+                        SpotStock stock = shelf.GetStock(spot);
+                        if (stock.IsEmpty || stock.Product != want.Item) continue;
+                        if (!ShopWares.TryFindApproach(shelf.transform, _shop, agent, _path, out approach)) break;
+
+                        ware = shelf.transform;
+                        return true;
+                    }
+                }
+            }
+
+            ware = null;
+            approach = default;
+            return false;
+        }
+
+        private void LeaveQueue()
+        {
+            if (Till != null)
+            {
+                Till.Leave(this);
+            }
+        }
+
+        private bool CanReach(Vector3 point)
+        {
+            return agent.isOnNavMesh && agent.CalculatePath(point, _path)
+                && _path.status == NavMeshPathStatus.PathComplete;
+        }
+
+        private bool SetDestination(Vector3 wanted)
+        {
+            _stuckTime = 0f;
+            if (!agent.isOnNavMesh) return false;
+            if (!NavMesh.SamplePosition(wanted, out NavMeshHit hit, SampleDistance, agent.areaMask)) return false;
+            if (!agent.CalculatePath(hit.position, _path) || _path.status != NavMeshPathStatus.PathComplete) return false;
+
+            return agent.SetPath(_path);
+        }
+
+        private Progress Walk()
+        {
+            if (agent.pathPending) return Progress.Running;
+
+            if (agent.remainingDistance <= agent.stoppingDistance + ArrivalMargin)
+            {
+                agent.ResetPath();
+                return Progress.Done;
+            }
+
+            _stuckTime = agent.velocity.sqrMagnitude < StuckSpeed * StuckSpeed ? _stuckTime + Time.deltaTime : 0f;
+            if (_stuckTime < StuckSeconds) return Progress.Running;
+
+            agent.ResetPath();
+            return Progress.Failed;
+        }
+
+        private void Face(Vector3 point)
+        {
+            Vector3 towards = point - transform.position;
+            towards.y = 0f;
+            if (towards.sqrMagnitude > 0f)
+            {
+                transform.rotation = Quaternion.LookRotation(towards);
+            }
+        }
+
+        private void Wait(float seconds)
+        {
+            _limit = _grumbling.Value ? seconds * _dirt.Config.DirtyPatience : seconds;
+            Refill();
+        }
+
+        private void Refill()
+        {
+            _waited = 0f;
+            _patience.Value = 1f;
+        }
+
+        private void StopWaiting()
+        {
+            _limit = 0f;
+            _waited = 0f;
+        }
+
+        private void Resolve(WantState state)
+        {
+            Want want = _wants[_current.Value];
+            want.State = state;
+            _wants[_current.Value] = want;
+        }
+
+        private void SetStage(int index, GoodsStage stage)
+        {
+            Goods goods = _goods[index];
+            goods.Stage = stage;
+            _goods[index] = goods;
+        }
+
+        private void OnListChanged(SyncListOperation operation)
+        {
+            // Complete marks the end of a batch of edits, so listeners never see a half-rebuilt list.
+            if (operation == SyncListOperation.Complete)
+            {
+                Notify();
+            }
+        }
+
+        private void Notify()
+        {
+            _prompt = null;
+            Changed?.Invoke();
+        }
+    }
+}

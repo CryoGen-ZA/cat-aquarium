@@ -15,15 +15,12 @@ namespace CatQuarium.Npc
         [SerializeField] private Vector2 pauseSeconds = new Vector2(2f, 6f);
         [Tooltip("How far from the middle of the town they walk.")]
         [SerializeField] private float wanderRadius = 62f;
-        [Tooltip("How often a walk ends on the shop floor, from 0 to 1.")]
-        [SerializeField, Range(0f, 1f)] private float shopVisitChance = 0.2f;
 
         public int Count => count;
         public Color FurColour => furColour;
         public float WalkSpeed => walkSpeed;
         public Vector2 PauseSeconds => pauseSeconds;
         public float WanderRadius => wanderRadius;
-        public float ShopVisitChance => shopVisitChance;
 
         private void OnValidate()
         {

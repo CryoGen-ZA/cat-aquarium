@@ -1,4 +1,3 @@
-using System.Globalization;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -37,7 +36,7 @@ namespace CatQuarium.Economy
             if (_account == null || !_account.IsSpawned || _account.Balance == _shown) return;
 
             _shown = _account.Balance;
-            _amount.text = $"{_shown.ToString("N0", CultureInfo.InvariantCulture)} Fins";
+            _amount.text = Money.Format(_shown);
             _counter.RemoveFromClassList("hidden");
         }
     }

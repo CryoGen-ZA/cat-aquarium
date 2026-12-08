@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using CatQuarium.Building;
+using CatQuarium.Cleaning;
+using CatQuarium.Customers;
 using CatQuarium.Day;
 using CatQuarium.Economy;
 using CatQuarium.Shop;
@@ -202,6 +204,8 @@ namespace CatQuarium.Save
                 data.prices.Add(new SavedPrice { item = price.Key, price = price.Value });
             }
 
+            CaptureUnpaid(data);
+            CaptureDirt(data);
             foreach (PlacedItem placed in FindObjectsByType<PlacedItem>())
             {
                 // Tanks are saved with the shelf they stand on.
@@ -230,6 +234,29 @@ namespace CatQuarium.Save
             }
 
             return data;
+        }
+
+        private static void CaptureDirt(SaveData data)
+        {
+            ShopDirt dirt = FindAnyObjectByType<ShopDirt>();
+            if (dirt == null) return;
+
+            for (int i = 0; i < dirt.SpotCount; i++)
+            {
+                DirtSpotData spot = dirt.GetSpot(i);
+                data.dirt.Add(new SavedDirt { position = spot.Position, yaw = spot.Yaw, amount = spot.Amount });
+            }
+        }
+
+        private static void RestoreDirt(SaveData data)
+        {
+            ShopDirt dirt = FindAnyObjectByType<ShopDirt>();
+            if (dirt == null) return;
+
+            foreach (SavedDirt saved in data.dirt)
+            {
+                dirt.Restore(saved.position, saved.yaw, saved.amount);
+            }
         }
 
         private SavedPlaceable Capture(PlacedItem placed)
@@ -293,6 +320,9 @@ namespace CatQuarium.Save
                 Restore(saved);
             }
 
+            RestoreUnpaid(data);
+            RestoreDirt(data);
+
             // Carried crates last, so they take delivery spots that resting ones have left free.
             DeliveryArea delivery = FindAnyObjectByType<DeliveryArea>();
             foreach (bool held in new[] { false, true })
@@ -303,6 +333,46 @@ namespace CatQuarium.Save
                     {
                         Restore(crate, delivery);
                     }
+                }
+            }
+        }
+
+        // A customer's visit is not saved, so what it had not paid for counts as still in the shop.
+        private void CaptureUnpaid(SaveData data)
+        {
+            foreach (Customer customer in FindObjectsByType<Customer>())
+            {
+                for (int i = 0; customer.IsSpawned && i < customer.GoodsCount; i++)
+                {
+                    Goods goods = customer.GetGoods(i);
+                    if (goods.IsFish)
+                    {
+                        data.unpaidFish.AddRange(ToSaved(new[] { goods.Fish.ToCatch(fishing) }));
+                    }
+                    else
+                    {
+                        data.unpaidProducts.Add(products.Products[goods.Item].name);
+                    }
+                }
+            }
+        }
+
+        // After the shelves and tanks are back, to have somewhere to put these.
+        private void RestoreUnpaid(SaveData data)
+        {
+            foreach (string saved in data.unpaidProducts)
+            {
+                if (TryFind(products.Products, saved, out int product) && !ShopWares.Return(product, products))
+                {
+                    Debug.LogWarning($"No shelf has room for an unsold {saved}.", this);
+                }
+            }
+
+            foreach (FishCatch fishCatch in ToCatches(data.unpaidFish))
+            {
+                if (!ShopWares.Return(fishCatch))
+                {
+                    Debug.LogWarning($"No tank has room for an unsold {fishCatch.Species.name}.", this);
                 }
             }
         }

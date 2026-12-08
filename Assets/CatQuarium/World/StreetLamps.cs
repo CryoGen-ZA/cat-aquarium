@@ -24,7 +24,8 @@ namespace CatQuarium.World
             }
         }
 
-        private void Switch(bool on)
+        /// Turns every lamp and bulb on or off. The lighting bake also uses this.
+        public void Switch(bool on)
         {
             _on = on;
             foreach (Light lamp in lights)

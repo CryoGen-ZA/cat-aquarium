@@ -70,15 +70,42 @@ namespace CatQuarium.Editor
             return material;
         }
 
+        /// A fully matte material.
         internal static Material CreateLitMaterial(string name, Color colour)
         {
-            return CreateMaterial(name, "Universal Render Pipeline/Lit", colour);
+            Material material = CreateMaterial(name, "Universal Render Pipeline/Lit", colour);
+            SetShine(material, 0f);
+            return material;
+        }
+
+        // At no smoothness URP still lays a pale sheen over surfaces seen at a shallow angle, so a matte material has
+        // its highlights and reflections switched off as well. Both ways round, as existing materials are reused.
+        private static void SetShine(Material material, float smoothness)
+        {
+            bool matte = smoothness <= 0f;
+            material.SetFloat("_Smoothness", smoothness);
+            material.SetFloat("_SpecularHighlights", matte ? 0f : 1f);
+            material.SetFloat("_EnvironmentReflections", matte ? 0f : 1f);
+            SetKeyword(material, "_SPECULARHIGHLIGHTS_OFF", matte);
+            SetKeyword(material, "_ENVIRONMENTREFLECTIONS_OFF", matte);
+        }
+
+        private static void SetKeyword(Material material, string keyword, bool on)
+        {
+            if (on)
+            {
+                material.EnableKeyword(keyword);
+            }
+            else
+            {
+                material.DisableKeyword(keyword);
+            }
         }
 
         internal static Material CreateTransparentMaterial(string name, Color colour, float smoothness)
         {
             Material material = CreateLitMaterial(name, colour);
-            material.SetFloat("_Smoothness", smoothness);
+            SetShine(material, smoothness);
             material.SetFloat("_Surface", 1f);
             // Left on, URP premultiplies alpha when it validates the material, fading it against the blend set here.
             material.SetFloat("_BlendModePreserveSpecular", 0f);

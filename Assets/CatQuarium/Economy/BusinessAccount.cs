@@ -14,19 +14,35 @@ namespace CatQuarium.Economy
 
         public EconomySO Config => config;
 
-        /// Fins held. Meaningful once spawned.
+        /// Cents held. Meaningful once spawned.
         public int Balance => _balance.Value;
 
         public override void OnStartServer()
         {
-            _balance.Value = config.StartingFins;
+            _balance.Value = config.StartingBalance;
         }
 
-        /// Adds Fins, or takes them with a negative amount. Host only.
+        /// Adds cents, or takes them with a negative amount. Host only.
         [Server]
         public void Add(int amount)
         {
             _balance.Value = After(_balance.Value, amount);
+        }
+
+        /// Takes cents for a purchase, or nothing if there is not enough. Host only.
+        [Server]
+        public bool TrySpend(int cost)
+        {
+            if (!CanAfford(_balance.Value, cost)) return false;
+
+            _balance.Value -= cost;
+            return true;
+        }
+
+        /// Whether a balance covers a cost.
+        public static bool CanAfford(int balance, int cost)
+        {
+            return cost >= 0 && balance >= cost;
         }
 
         /// Sets the balance to a saved one. Host only.

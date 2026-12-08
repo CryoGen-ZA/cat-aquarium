@@ -27,9 +27,9 @@ namespace CatQuarium.Tests.EditMode
             FishCatch guppy = Fish("Guppy");
             List<string> lines = new List<string>();
 
-            TankPriceTags.Describe(new[] { guppy, Fish("Goldfish"), guppy }, item => 7, 4, lines);
+            TankPriceTags.Describe(new[] { guppy, Fish("Goldfish"), guppy }, item => 700, 4, lines);
 
-            Assert.That(lines, Is.EqualTo(new[] { "Guppy  7 Fins", "Goldfish  7 Fins" }));
+            Assert.That(lines, Is.EqualTo(new[] { "Guppy  7.00 Fins", "Goldfish  7.00 Fins" }));
         }
 
         [Test]
@@ -37,10 +37,10 @@ namespace CatQuarium.Tests.EditMode
         {
             List<string> lines = new List<string>();
 
-            TankPriceTags.Describe(new[] { Fish("A"), Fish("B"), Fish("C"), Fish("D"), Fish("E") }, item => 1, 4,
+            TankPriceTags.Describe(new[] { Fish("A"), Fish("B"), Fish("C"), Fish("D"), Fish("E") }, item => 105, 4,
                 lines);
 
-            Assert.That(lines, Is.EqualTo(new[] { "A  1 Fins", "B  1 Fins", "C  1 Fins", "+2 more" }));
+            Assert.That(lines, Is.EqualTo(new[] { "A  1.05 Fins", "B  1.05 Fins", "C  1.05 Fins", "+2 more" }));
         }
 
         private FishCatch Fish(string displayName)

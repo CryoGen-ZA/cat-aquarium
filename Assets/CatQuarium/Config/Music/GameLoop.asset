@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb63789584c55ebf99f0a38a13968f9, type: 3}
+  m_Name: GameLoop
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Audio.MusicSO
+  clip: {fileID: 8300000, guid: 283275fa8eb0bc349ae3c07cb315429a, type: 3}
+  volume: 0.05
+  pitch: 1
+  loop: 1
+  fadeSeconds: 2

@@ -22,7 +22,7 @@ namespace CatQuarium.Stock
         public string DisplayName => displayName;
         public int PerCrate => perCrate;
         public int PerSpot => perSpot;
-        public int DefaultPrice => defaultPrice;
+        public int DefaultPrice => Money.FromFins(defaultPrice);
         public string PriceKey => name;
         public Color Colour => colour;
         public GameObject Visual => visual;

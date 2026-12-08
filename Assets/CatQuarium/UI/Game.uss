@@ -101,6 +101,14 @@ Label {
     color: rgb(255, 222, 90);
 }
 
+.dirt-warning {
+    position: absolute;
+    right: 30px;
+    top: 84px;
+    font-size: 24px;
+    color: rgb(222, 160, 100);
+}
+
 /* Fishing bars */
 .bar {
     position: absolute;
@@ -380,9 +388,23 @@ Label {
     margin: 0 10px;
 }
 
+/* Too narrow for one line: the buttons drop under the name and price. */
+.panel__prices .row {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+.panel__prices .row__label {
+    /* A minimum this wide takes a whole line to itself. */
+    min-width: 480px;
+    height: 36px;
+}
+
 .price__amount {
     flex-shrink: 0;
-    width: 120px;
+    width: 170px;
     font-size: 24px;
     color: rgb(255, 222, 90);
 }
@@ -500,4 +522,75 @@ Label {
 .connection__status {
     height: 40px;
     font-size: 24px;
+}
+
+.panel__prices .price__amount {
+    width: 124px;
+    font-size: 22px;
+}
+
+.panel--till {
+    width: 960px;
+    height: 860px;
+}
+
+.money-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-height: 74px;
+    margin-bottom: 8px;
+}
+
+.money-row--tray {
+    min-height: 150px;
+    align-content: flex-start;
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.money {
+    height: 62px;
+    margin: 6px;
+    padding: 0;
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: rgb(30, 30, 30);
+    border-width: 3px;
+    border-color: rgba(0, 0, 0, 0.35);
+}
+
+.money:hover,
+.money:focus {
+    border-color: white;
+}
+
+.money--note {
+    width: 120px;
+    border-radius: 6px;
+    background-color: rgb(150, 205, 150);
+}
+
+.money--coin {
+    width: 62px;
+    border-radius: 31px;
+    background-color: rgb(232, 196, 96);
+}
+
+.till-due {
+    margin: 10px 0;
+    font-size: 30px;
+    color: rgb(255, 222, 90);
+}
+
+.till-give {
+    align-self: center;
+    width: 280px;
+    height: 56px;
+    font-size: 26px;
+}
+
+.till-message {
+    margin-top: 8px;
+    font-size: 26px;
+    -unity-text-align: middle-center;
+    color: rgb(255, 130, 110);
 }

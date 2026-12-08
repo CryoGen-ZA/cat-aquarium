@@ -14,4 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Equipment.EquipmentCatalogSO
   items:
   - {fileID: 11400000, guid: 22526b98a9d000bc18e8f87e78c4f170, type: 2}
+  - {fileID: 11400000, guid: ef7c038b5ab10270896b495138442896, type: 2}
   slotCount: 5

@@ -61,7 +61,7 @@ namespace CatQuarium.Economy
 
         private void Refresh()
         {
-            _row.Show(_item.DisplayName, $"{_prices.Get(_item)} Fins");
+            _row.Show(_item.DisplayName, Money.Format(_prices.Get(_item)));
         }
 
         private void Step(int step)

@@ -1,4 +1,7 @@
+using CatQuarium.Checkout;
+using CatQuarium.Customers;
 using CatQuarium.Building;
+using CatQuarium.Cleaning;
 using CatQuarium.Day;
 using CatQuarium.Economy;
 using CatQuarium.Equipment;
@@ -48,6 +51,7 @@ namespace CatQuarium.Editor
 
             Set(root.AddComponent<DayTimelineHud>(), "document", document);
             Set(root.AddComponent<FinsHud>(), "document", document);
+            Set(root.AddComponent<DirtHud>(), "document", document);
 
             FishInventoryPanel inventory = root.AddComponent<FishInventoryPanel>();
             Set(inventory, "player", player);
@@ -65,6 +69,17 @@ namespace CatQuarium.Editor
             Set(price, "player", player);
             Set(price, "document", document);
             Set(price, "interactor", interactor);
+
+            HandOverPanel handOver = root.AddComponent<HandOverPanel>();
+            Set(handOver, "player", player);
+            Set(handOver, "document", document);
+            Set(handOver, "interactor", interactor);
+            Set(handOver, "bucket", bucket);
+
+            TillPanel till = root.AddComponent<TillPanel>();
+            Set(till, "player", player);
+            Set(till, "document", document);
+            Set(till, "interactor", interactor);
 
             return new Hud
             {

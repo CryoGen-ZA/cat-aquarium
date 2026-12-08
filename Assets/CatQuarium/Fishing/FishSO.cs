@@ -27,7 +27,7 @@ namespace CatQuarium.Fishing
         public WaterType Water => water;
         public float RarityWeight => rarityWeight;
         public float Strength => strength;
-        public int DefaultPrice => defaultPrice;
+        public int DefaultPrice => Money.FromFins(defaultPrice);
         public string PriceKey => name;
         public Color MutantColour => mutantColour;
         public int TankSpace => tankSpace;
