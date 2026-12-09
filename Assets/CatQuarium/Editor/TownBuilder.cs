@@ -595,9 +595,125 @@ public static class TownBuilder
         return $"Fish Shop facade: {k.pieces.Count} pieces";
     }
 
-    static void Emit(Transform b, Kit k)
+    // Fish Shop interior: a visual-only extra mesh. Existing walls, colliders, wings, gate parts and fittings stay.
+    public static string FishShopInterior()
     {
-        var old = b.Find("Kit");
+        var fs = GameObject.Find("/Town/Fish Shop").transform;
+        Material trim = Mat("Trim"), stone = Mat("Stone"), wood = Mat("Wood"), dark = Mat("Tyre"), paint = Mat("RoadPaint"), counter = Mat("Counter");
+        var k = new Kit();
+        const float inner = 5.755f, front = 6.755f, back = -6.755f, floorTop = 0.04f;
+
+        // Runs along an inner wall face. along: 0 = the run goes along x at the given z, 1 = along z at the given x.
+        void Run(Material m, int along, float face, float inward, float a0, float a1, float y0, float h, float depth)
+        {
+            if (a1 - a0 < 0.01f) return;
+            float mid = (a0 + a1) / 2, len = a1 - a0, cy = y0 + h / 2, off = face + inward * depth / 2;
+            if (along == 0) k.Box(m, new Vector3(mid, cy, off), new Vector3(len, h, depth));
+            else k.Box(m, new Vector3(off, cy, mid), new Vector3(depth, h, len));
+        }
+        // Skirting and dado along a wall face, left out of the gaps (doorways).
+        void Dressed(int along, float face, float inward, params (float a0, float a1)[] spans)
+        {
+            foreach (var s in spans)
+            {
+                Run(trim, along, face, inward, s.a0, s.a1, floorTop, 0.14f, 0.035f);
+                Run(trim, along, face, inward, s.a0, s.a1, 1.05f, 0.07f, 0.04f);
+                Run(trim, along, face, inward, s.a0, s.a1, 1.12f, 0.03f, 0.055f);
+            }
+        }
+        Dressed(0, front, -1, (-inner, -1.2f), (1.2f, inner));
+        Dressed(0, back, 1, (-inner, inner));
+        Dressed(0, -2.875f, 1, (-inner, 2.3f), (4.1f, inner));
+        Dressed(0, -3.125f, -1, (-inner, 2.3f), (4.1f, inner));
+        // Crown moulding where the walls meet the ceiling.
+        foreach (var (face, inward) in new[] { (front, -1f), (back, 1f), (-2.875f, 1f), (-3.125f, -1f) })
+        {
+            Run(trim, 0, face, inward, -inner, inner, 4.36f, 0.14f, 0.1f);
+            Run(trim, 0, face, inward, -inner, inner, 4.3f, 0.06f, 0.06f);
+        }
+        // Door surround, inside.
+        foreach (float sx in new[] { -1.15f, 1.15f }) k.Box(trim, new Vector3(sx, floorTop + 1.4f, front - 0.02f), new Vector3(0.1f, 2.8f, 0.04f));
+        k.Box(trim, new Vector3(0, 2.85f, front - 0.02f), new Vector3(2.4f, 0.1f, 0.04f));
+        k.Box(stone, new Vector3(0, floorTop + 0.01f, front - 0.15f), new Vector3(2.2f, 0.02f, 0.4f)); // threshold
+
+        // Floor boards: seams and staggered joints on the main floor and both wings.
+        var rnd = new System.Random(7);
+        void Boards(float x0, float x1, float z0, float z1)
+        {
+            for (float x = x0 + 0.3f; x < x1 - 0.05f; x += 0.3f)
+                k.Box(dark, new Vector3(x, floorTop + 0.006f, (z0 + z1) / 2), new Vector3(0.012f, 0.012f, z1 - z0));
+            int row = 0;
+            for (float x = x0; x < x1 - 0.1f; x += 0.3f, row++)
+                foreach (int j in new[] { 0, 1 })
+                {
+                    float z = z0 + (z1 - z0) * (0.1f + 0.8f * (float)rnd.NextDouble());
+                    k.Box(dark, new Vector3(x + 0.15f, floorTop + 0.006f, z), new Vector3(0.3f, 0.012f, 0.012f));
+                }
+        }
+        Boards(-inner, inner, back, front);
+        Boards(-11.755f, -6.0f, -2.875f, front);
+        Boards(6.0f, 14.755f, -6.755f, front);
+
+        // Ceiling beams across the shop, and the pendant fittings round the two lamps.
+        foreach (float z in new[] { -4.2f, -1.5f, 0.4f, 3.5f, 5.6f })
+            k.Box(wood, new Vector3(0, 4.39f, z), new Vector3(2 * inner, 0.22f, 0.18f));
+        foreach (Transform c in fs)
+        {
+            if (c.name != "Lamp") continue;
+            Vector3 p = c.localPosition;
+            k.Cyl(trim, new Vector3(p.x, 4.47f, p.z), 0.2f, 0.06f, 14);
+            k.Cyl(dark, new Vector3(p.x, 4.27f, p.z), 0.02f, 0.36f, 6);
+            k.Cyl(dark, new Vector3(p.x, 4.06f, p.z), 0.2f, 0.04f, 14);
+            k.Cyl(trim, new Vector3(p.x, 4.02f, p.z), 0.13f, 0.04f, 14);
+        }
+
+        // Delivery bay markings on the backroom floor.
+        float bx0 = -5.65f, bx1 = -2.45f, bz0 = -6.75f, bz1 = -5.15f, ly = floorTop + 0.007f;
+        k.Box(paint, new Vector3((bx0 + bx1) / 2, ly, bz1), new Vector3(bx1 - bx0, 0.014f, 0.07f));
+        k.Box(paint, new Vector3(bx0, ly, (bz0 + bz1) / 2), new Vector3(0.07f, 0.014f, bz1 - bz0));
+        k.Box(paint, new Vector3(bx1, ly, (bz0 + bz1) / 2), new Vector3(0.07f, 0.014f, bz1 - bz0));
+
+        // Fixtures keep their own transforms: pieces are placed in each one's frame.
+        Vector3 L(Transform o, Vector3 v) => fs.InverseTransformPoint(o.TransformPoint(v));
+        Quaternion R(Transform o) => Quaternion.Inverse(fs.rotation) * o.rotation;
+        var desk = fs.Find("OrderDesk"); var rod = fs.Find("RodRack"); var crates = fs.Find("CrateRack");
+        if (desk)
+        {
+            k.Box(wood, L(desk, new Vector3(0, 0.4f, -0.3f)), new Vector3(1.34f, 0.62f, 0.03f), R(desk));
+            k.Box(counter, L(desk, new Vector3(-0.45f, 0.4f, 0.0f)), new Vector3(0.52f, 0.62f, 0.5f), R(desk));
+            for (int i = 0; i < 3; i++)
+            {
+                k.Box(wood, L(desk, new Vector3(-0.45f, 0.18f + i * 0.2f, 0.26f)), new Vector3(0.46f, 0.16f, 0.02f), R(desk));
+                k.Box(dark, L(desk, new Vector3(-0.45f, 0.18f + i * 0.2f, 0.285f)), new Vector3(0.14f, 0.025f, 0.025f), R(desk));
+            }
+            k.Box(wood, L(desk, new Vector3(0, 0.82f, 0.0f)), new Vector3(1.56f, 0.025f, 0.76f), R(desk)); // overhanging edge
+        }
+        if (rod)
+        {
+            k.Box(wood, L(rod, new Vector3(0, 0.65f, 0.012f)), new Vector3(2.3f, 1.3f, 0.024f), R(rod));
+            foreach (float x in new[] { -1.12f, 1.12f }) k.Box(trim, L(rod, new Vector3(x, 0.65f, 0.03f)), new Vector3(0.06f, 1.3f, 0.05f), R(rod));
+            k.Box(trim, L(rod, new Vector3(0, 1.32f, 0.03f)), new Vector3(2.3f, 0.06f, 0.06f), R(rod));
+            for (int i = 0; i < 6; i++)
+                k.Box(dark, L(rod, new Vector3(-0.88f + i * 0.352f, 0.95f, 0.07f)), new Vector3(0.04f, 0.04f, 0.1f), R(rod));
+        }
+        if (crates)
+        {
+            foreach (float y in new[] { 0.025f, 0.525f, 1.025f })
+                foreach (float z in new[] { -0.2f, 0.2f })
+                    k.Box(wood, L(crates, new Vector3(2.1f, y, z)), new Vector3(4.26f, 0.05f, 0.04f), R(crates));
+            foreach (float z in new[] { -0.2f, 0.2f })
+                k.Box(trim, L(crates, new Vector3(2.1f, 1.14f, z)), new Vector3(4.32f, 0.04f, 0.05f), R(crates));
+            foreach (float x in new[] { -0.03f, 4.23f })
+                k.Box(stone, L(crates, new Vector3(x, 0.01f, 0)), new Vector3(0.2f, 0.02f, 0.56f), R(crates));
+        }
+
+        Emit(fs, k, "InteriorKit");
+        return $"Fish Shop interior: {k.pieces.Count} pieces";
+    }
+
+    static void Emit(Transform b, Kit k, string name = "Kit")
+    {
+        var old = b.Find(name);
         if (old) Object.DestroyImmediate(old.gameObject);
         var root = new GameObject("Kit").transform;
         root.SetParent(b, false);
@@ -642,7 +758,7 @@ public static class TownBuilder
         anchor.DeleteFaces(anchor.faces.Take(6).ToArray());
         anchor.ToMesh(); anchor.Refresh();
         EditorMeshUtility.Optimize(anchor, true);
-        anchor.gameObject.name = "Kit";
+        anchor.gameObject.name = name;
         // the anchor lives at Kit/<anchor>; collapse: reparent anchor to building and drop root
         anchor.transform.SetParent(b, false);
         Object.DestroyImmediate(root.gameObject);

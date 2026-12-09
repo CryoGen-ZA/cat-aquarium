@@ -12,8 +12,9 @@ benches and parked cars. Only the Fish Shop can be entered. Street lamps light a
 
 The buildings, lamps, benches, bins and trees are ProBuilder meshes (one combined `Kit` mesh per object), built by
 `Editor/TownBuilder.cs` from the footprints, openings and awnings the plain-box versions had. **Cat-Quarium > Rebuild
-Town** rebuilds any that have no `Kit` yet. The Fish Shop got a new facade (frame, plinth, cornice, awnings); its
-interior, walls and colliders are the originals. Bake the lighting and the NavMesh again after changing the town.
+Town** rebuilds any that have no `Kit` yet. The Fish Shop got a new facade (frame, plinth, cornice, awnings) and an `InteriorKit` mesh (floorboards, skirting,
+dado and crown mouldings, ceiling beams, pendant fittings, bay markings, desk, rod and crate rack detail); its walls,
+colliders, wings and fittings are the originals, so the upgrade gates are untouched. Bake the lighting and the NavMesh again after changing the town.
 
 ## Co-op
 One player hosts. Others type the host's IP address and click **Join** (default port 7770, UDP; over the internet the
