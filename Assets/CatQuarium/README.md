@@ -14,7 +14,9 @@ The buildings, lamps, benches, bins and trees are ProBuilder meshes (one combine
 `Editor/TownBuilder.cs` from the footprints, openings and awnings the plain-box versions had. **Cat-Quarium > Rebuild
 Town** rebuilds any that have no `Kit` yet. The Fish Shop got a new facade (frame, plinth, cornice, awnings) and an `InteriorKit` mesh (floorboards, skirting,
 dado and crown mouldings, ceiling beams, pendant fittings, bay markings, desk, rod and crate rack detail); its walls,
-colliders, wings and fittings are the originals, so the upgrade gates are untouched. Bake the lighting and the NavMesh again after changing the town.
+colliders, wings and fittings are the originals, so the upgrade gates are untouched. Every room face has its own
+skirting, dado and crown: the walls an upgrade removes carry theirs in a `Dressing` child, so it goes with them. The
+shop's windows are real openings with clear glass (`Generated/ShopGlass`); other buildings keep the opaque tinted Glass. Bake the lighting and the NavMesh again after changing the town.
 
 ## Co-op
 One player hosts. Others type the host's IP address and click **Join** (default port 7770, UDP; over the internet the

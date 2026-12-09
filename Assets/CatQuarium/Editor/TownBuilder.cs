@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CatQuarium.Upgrades;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.ProBuilder;
@@ -595,6 +596,28 @@ public static class TownBuilder
         return $"Fish Shop facade: {k.pieces.Count} pieces";
     }
 
+    // Clear glass for the Fish Shop windows only; the other buildings keep the opaque tinted Glass.
+    static Material ShopGlass()
+    {
+        string path = MatDir + "ShopGlass.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m != null) return m;
+        m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "ShopGlass" };
+        m.SetFloat("_Surface", 1f);
+        m.SetFloat("_Blend", 0f);
+        m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        m.SetFloat("_ZWrite", 0f);
+        m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        m.SetOverrideTag("RenderType", "Transparent");
+        m.SetShaderPassEnabled("ShadowCaster", false);
+        m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        m.SetColor("_BaseColor", new Color(0.65f, 0.85f, 0.95f, 0.16f));
+        m.SetFloat("_Smoothness", 0.92f);
+        AssetDatabase.CreateAsset(m, path);
+        return m;
+    }
+
     // Fish Shop interior: a visual-only extra mesh. Existing walls, colliders, wings, gate parts and fittings stay.
     public static string FishShopInterior()
     {
@@ -603,33 +626,122 @@ public static class TownBuilder
         var k = new Kit();
         const float inner = 5.755f, front = 6.755f, back = -6.755f, floorTop = 0.04f;
 
-        // Runs along an inner wall face. along: 0 = the run goes along x at the given z, 1 = along z at the given x.
-        void Run(Material m, int along, float face, float inward, float a0, float a1, float y0, float h, float depth)
+        // Rooms: the three floors. A wall face is dressed only if the room is on its side.
+        var floors = fs.Cast<Transform>().Where(c => c.name == "Floor")
+            .Select(c => (cx: c.localPosition.x, cz: c.localPosition.z, hx: c.localScale.x / 2, hz: c.localScale.z / 2)).ToList();
+        bool Interior(float x, float z) => floors.Any(f => Mathf.Abs(x - f.cx) <= f.hx && Mathf.Abs(z - f.cz) <= f.hz);
+        // The windows (glass panes), in shop coordinates.
+        var windows = fs.GetComponentsInChildren<Transform>(true).Where(t => t != fs && t.name == "Window")
+            .Select(t => { var q = fs.InverseTransformPoint(t.position); return (t, x: q.x, y: q.y, z: q.z, w: t.localScale.x, h: t.localScale.y); }).ToList();
+
+        // Skirting, dado and crown on the room faces of one wall, in shop coordinates minus origin.
+        void Dress(Transform w, Kit kit, Vector3 origin)
         {
-            if (a1 - a0 < 0.01f) return;
-            float mid = (a0 + a1) / 2, len = a1 - a0, cy = y0 + h / 2, off = face + inward * depth / 2;
-            if (along == 0) k.Box(m, new Vector3(mid, cy, off), new Vector3(len, h, depth));
-            else k.Box(m, new Vector3(off, cy, mid), new Vector3(depth, h, len));
-        }
-        // Skirting and dado along a wall face, left out of the gaps (doorways).
-        void Dressed(int along, float face, float inward, params (float a0, float a1)[] spans)
-        {
-            foreach (var s in spans)
+            Vector3 c = w.localPosition, sc = w.localScale;
+            bool alongX = sc.x > sc.z;
+            float thick = alongX ? sc.z : sc.x, len = alongX ? sc.x : sc.z, mid = alongX ? c.x : c.z;
+            float a0 = mid - len / 2, a1 = mid + len / 2;
+            bool lintel = w.name == "Lintel";
+            var gaps = alongX
+                ? windows.Where(o => Mathf.Abs(o.z - c.z) < 0.4f && o.x >= a0 && o.x <= a1).Select(o => (o.x - o.w / 2 - 0.12f, o.x + o.w / 2 + 0.12f)).ToList()
+                : new List<(float, float)>();
+            void Put(Material m, float b0, float b1, float y0, float h, float face, float inward, float depth)
             {
-                Run(trim, along, face, inward, s.a0, s.a1, floorTop, 0.14f, 0.035f);
-                Run(trim, along, face, inward, s.a0, s.a1, 1.05f, 0.07f, 0.04f);
-                Run(trim, along, face, inward, s.a0, s.a1, 1.12f, 0.03f, 0.055f);
+                if (b1 - b0 < 0.01f) return;
+                float m0 = (b0 + b1) / 2, cy = y0 + h / 2, off = face + inward * depth / 2;
+                Vector3 centre = alongX ? new Vector3(m0, cy, off) : new Vector3(off, cy, m0);
+                Vector3 size = alongX ? new Vector3(b1 - b0, h, depth) : new Vector3(depth, h, b1 - b0);
+                kit.Box(m, centre - origin, size);
+            }
+            foreach (int sign in new[] { -1, 1 })
+            {
+                Vector3 n = alongX ? new Vector3(0, 0, sign) : new Vector3(sign, 0, 0);
+                Vector3 face = c + n * (thick / 2), probe = face + n * 0.3f;
+                if (!Interior(probe.x, probe.z)) continue;
+                float f = alongX ? face.z : face.x;
+                if (!lintel)
+                {
+                    Put(trim, a0, a1, floorTop, 0.14f, f, sign, 0.035f);
+                    float cursor = a0;
+                    foreach (var g in gaps.OrderBy(g => g.Item1).Concat(new[] { (a1, a1) }))
+                    {
+                        Put(trim, cursor, Mathf.Min(g.Item1, a1), 1.05f, 0.07f, f, sign, 0.04f);
+                        Put(trim, cursor, Mathf.Min(g.Item1, a1), 1.12f, 0.03f, f, sign, 0.055f);
+                        cursor = Mathf.Max(cursor, g.Item2);
+                    }
+                }
+                Put(trim, a0, a1, 4.36f, 0.14f, f, sign, 0.1f);
+                Put(trim, a0, a1, 4.30f, 0.06f, f, sign, 0.06f);
             }
         }
-        Dressed(0, front, -1, (-inner, -1.2f), (1.2f, inner));
-        Dressed(0, back, 1, (-inner, inner));
-        Dressed(0, -2.875f, 1, (-inner, 2.3f), (4.1f, inner));
-        Dressed(0, -3.125f, -1, (-inner, 2.3f), (4.1f, inner));
-        // Crown moulding where the walls meet the ceiling.
-        foreach (var (face, inward) in new[] { (front, -1f), (back, 1f), (-2.875f, 1f), (-3.125f, -1f) })
+
+        // Which walls the upgrades remove: their trim lives on the wall itself and goes with it.
+        var gated = new List<GameObject>();
+        var gate = fs.GetComponent<UpgradeGate>();
+        if (gate != null) gate.GetBarriers(gated);
+        foreach (Transform w in fs.Cast<Transform>().ToList())
         {
-            Run(trim, 0, face, inward, -inner, inner, 4.36f, 0.14f, 0.1f);
-            Run(trim, 0, face, inward, -inner, inner, 4.3f, 0.06f, 0.06f);
+            if (w.name != "Wall" && w.name != "BackWall" && w.name != "Lintel") continue;
+            if (gated.Contains(w.gameObject))
+            {
+                var own = new Kit();
+                Dress(w, own, w.localPosition);
+                var oldDressing = w.Find("Dressing");
+                if (oldDressing) Object.DestroyImmediate(oldDressing.gameObject);
+                if (own.pieces.Count > 0) Emit(w, own, "Dressing");
+                continue;
+            }
+            Dress(w, k, Vector3.zero);
+
+            // Real openings where the walls have windows: the wall is redrawn with holes (its collider stays, so the glass blocks).
+            if (w.name != "Wall" || w.localScale.x <= w.localScale.z) continue;
+            var here = windows.Where(o => Mathf.Abs(o.z - w.localPosition.z) < 0.4f
+                && o.x - o.w / 2 >= w.localPosition.x - w.localScale.x / 2 && o.x + o.w / 2 <= w.localPosition.x + w.localScale.x / 2).ToList();
+            if (here.Count == 0) continue;
+            Material wallMat = w.GetComponent<MeshRenderer>().sharedMaterial;
+            float wx0 = w.localPosition.x - w.localScale.x / 2, wx1 = w.localPosition.x + w.localScale.x / 2;
+            float wy0 = w.localPosition.y - w.localScale.y / 2, wy1 = w.localPosition.y + w.localScale.y / 2, wz = w.localPosition.z, wt = w.localScale.z;
+            var xs = new SortedSet<float> { wx0, wx1 }; var ys = new SortedSet<float> { wy0, wy1 };
+            foreach (var o in here) { xs.Add(o.x - o.w / 2); xs.Add(o.x + o.w / 2); ys.Add(o.y - o.h / 2); ys.Add(o.y + o.h / 2); }
+            var xa = xs.ToList(); var ya = ys.ToList();
+            for (int i = 0; i < xa.Count - 1; i++)
+            {
+                float run = float.NaN;
+                for (int j = 0; j < ya.Count; j++)
+                {
+                    bool solid = false;
+                    if (j < ya.Count - 1)
+                    {
+                        float mx = (xa[i] + xa[i + 1]) / 2, my = (ya[j] + ya[j + 1]) / 2;
+                        solid = !here.Any(o => mx > o.x - o.w / 2 && mx < o.x + o.w / 2 && my > o.y - o.h / 2 && my < o.y + o.h / 2);
+                    }
+                    if (solid && float.IsNaN(run)) run = ya[j];
+                    if (!solid && !float.IsNaN(run))
+                    {
+                        k.Box(wallMat, new Vector3((xa[i] + xa[i + 1]) / 2, (run + ya[j]) / 2, wz), new Vector3(xa[i + 1] - xa[i], ya[j] - run, wt));
+                        run = float.NaN;
+                    }
+                }
+            }
+            w.GetComponent<MeshRenderer>().enabled = false;
+            // Which side the room is on, for the trim round each opening.
+            float into = Interior(w.localPosition.x, wz - wt / 2 - 0.3f) ? -1f : 1f;
+            float inFace = wz + into * wt / 2;
+            foreach (var o in here)
+            {
+                float ox0 = o.x - o.w / 2, ox1 = o.x + o.w / 2, oy0 = o.y - o.h / 2, oy1 = o.y + o.h / 2;
+                float tz = inFace + into * 0.015f;
+                k.Box(trim, new Vector3(ox0 - 0.04f, (oy0 + oy1) / 2, tz), new Vector3(0.08f, o.h + 0.16f, 0.03f));
+                k.Box(trim, new Vector3(ox1 + 0.04f, (oy0 + oy1) / 2, tz), new Vector3(0.08f, o.h + 0.16f, 0.03f));
+                k.Box(trim, new Vector3(o.x, oy1 + 0.04f, tz), new Vector3(o.w + 0.16f, 0.08f, 0.03f));
+                k.Box(stone, new Vector3(o.x, oy0 - 0.02f, inFace), new Vector3(o.w + 0.24f, 0.04f, 0.2f)); // sill, half in the wall
+                k.Box(trim, new Vector3(o.x, oy0 - 0.12f, tz), new Vector3(o.w + 0.1f, 0.14f, 0.03f)); // apron
+                // The pane sits mid-wall, so there is a reveal on both sides.
+                o.t.position = fs.TransformPoint(new Vector3(o.x, o.y, wz));
+                var pane = o.t.GetComponent<MeshRenderer>();
+                pane.sharedMaterial = ShopGlass();
+                pane.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
         }
         // Door surround, inside.
         foreach (float sx in new[] { -1.15f, 1.15f }) k.Box(trim, new Vector3(sx, floorTop + 1.4f, front - 0.02f), new Vector3(0.1f, 2.8f, 0.04f));
@@ -655,8 +767,12 @@ public static class TownBuilder
         Boards(6.0f, 14.755f, -6.755f, front);
 
         // Ceiling beams across the shop, and the pendant fittings round the two lamps.
+        // They run on through the upgrade walls (hidden inside them while they stand), so a wing opens onto the same beams.
         foreach (float z in new[] { -4.2f, -1.5f, 0.4f, 3.5f, 5.6f })
-            k.Box(wood, new Vector3(0, 4.39f, z), new Vector3(2 * inner, 0.22f, 0.18f));
+        {
+            float from = z > -2.875f ? -11.755f : -inner, to = 14.755f;
+            k.Box(wood, new Vector3((from + to) / 2, 4.39f, z), new Vector3(to - from, 0.22f, 0.18f));
+        }
         foreach (Transform c in fs)
         {
             if (c.name != "Lamp") continue;
@@ -715,8 +831,9 @@ public static class TownBuilder
     {
         var old = b.Find(name);
         if (old) Object.DestroyImmediate(old.gameObject);
-        var root = new GameObject("Kit").transform;
-        root.SetParent(b, false);
+        // Built beside the parent, so a scaled parent (a wall cube) does not distort the pieces.
+        var root = new GameObject("KitTemp").transform;
+        root.SetPositionAndRotation(b.position, b.rotation);
         var meshes = new List<ProBuilderMesh>();
         var anchor = ShapeGenerator.GenerateCube(PivotLocation.Center, Vector3.one * 0.01f);
         anchor.transform.SetParent(root, false);
@@ -761,6 +878,10 @@ public static class TownBuilder
         anchor.gameObject.name = name;
         // the anchor lives at Kit/<anchor>; collapse: reparent anchor to building and drop root
         anchor.transform.SetParent(b, false);
+        anchor.transform.localPosition = Vector3.zero;
+        anchor.transform.localRotation = Quaternion.identity;
+        var ps = b.localScale;
+        anchor.transform.localScale = new Vector3(1f / ps.x, 1f / ps.y, 1f / ps.z);
         Object.DestroyImmediate(root.gameObject);
         GameObjectUtility.SetStaticEditorFlags(anchor.gameObject, StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic | StaticEditorFlags.ReflectionProbeStatic);
         var rend = anchor.GetComponent<MeshRenderer>();
