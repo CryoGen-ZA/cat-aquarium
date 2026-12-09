@@ -11,7 +11,7 @@ public static class TownBuilder
     const string MatDir = "Assets/CatQuarium/Generated/";
     static Material Mat(string n) => AssetDatabase.LoadAssetAtPath<Material>(MatDir + n + ".mat");
 
-    struct Piece { public Material mat; public Vector3 c, s; public Quaternion r; }
+    struct Piece { public Material mat; public Vector3 c, s; public Quaternion r; public bool prism; public Vector3[] pv; }
     struct Opening { public float x0, x1, y0, y1; public bool door; public int side; }
 
     class Kit
@@ -21,6 +21,23 @@ public static class TownBuilder
         {
             if (s.x <= 0.0001f || s.y <= 0.0001f || s.z <= 0.0001f) return;
             pieces.Add(new Piece { mat = m, c = c, s = s, r = r ?? Quaternion.identity });
+        }
+        // Triangular prism: base rectangle on y=baseY, ridge along x at height rh. Slopes face +/-z.
+        public void Gable(Material m, float cx, float cz, float baseY, float w, float d, float rh)
+        {
+            Vector3 A = new Vector3(cx - w / 2, baseY, cz - d / 2), B = new Vector3(cx + w / 2, baseY, cz - d / 2);
+            Vector3 C = new Vector3(cx + w / 2, baseY, cz + d / 2), D = new Vector3(cx - w / 2, baseY, cz + d / 2);
+            Vector3 R0 = new Vector3(cx - w / 2, baseY + rh, cz), R1 = new Vector3(cx + w / 2, baseY + rh, cz);
+            // each face as its own vertex loop (flat shading); quads are listed as 4 verts, triangles as 3
+            var loops = new List<Vector3[]>
+            {
+                new[] { A, B, R1, R0 },   // -z slope
+                new[] { C, D, R0, R1 },   // +z slope
+                new[] { D, A, R0 },       // -x gable
+                new[] { B, C, R1 },       // +x gable
+                new[] { A, D, C, B },     // underside
+            };
+            pieces.Add(new Piece { mat = m, prism = true, pv = loops.SelectMany(l => l).ToArray(), r = Quaternion.identity, s = new Vector3(loops[0].Length, loops[1].Length, 0), c = new Vector3(cx, baseY + rh / 3, cz) });
         }
     }
 
@@ -197,6 +214,201 @@ public static class TownBuilder
         return $"{path}: {k.pieces.Count} pieces";
     }
 
+    // Generic building: openings on any side (read from Window/Door children), pitched or flat roof.
+    public static string Building(string path)
+    {
+        var f = GameObject.Find(path)?.transform;
+        return f == null ? "not found: " + path : Building(f);
+    }
+
+    // Rebuild every house/block under Town that has not been rebuilt yet.
+    public static string Houses()
+    {
+        var town = GameObject.Find("/Town").transform;
+        var log = new List<string>();
+        foreach (Transform c in town.Cast<Transform>().ToList())
+            if (c.name == "House" && c.Find("Walls") && !c.Find("Kit")) log.Add(Building(c));
+        return string.Join("\n", log);
+    }
+
+    public static string Building(Transform b)
+    {
+        string path = b.name;
+        var walls = b.Find("Walls");
+        var wmr = walls.GetComponent<MeshRenderer>();
+        Vector3 wp = walls.localPosition;
+        float w = walls.localScale.x, h = walls.localScale.y, d = walls.localScale.z, t = 0.5f;
+        Material wall = wmr.sharedMaterial;
+        Material trim = Mat("Trim"), stone = Mat("Stone"), wood = Mat("Wood"), glass = Mat("Glass"), dark = Mat("Tyre"), roofM = Mat("Roof");
+
+        var sides = new[] { 0f, 90f, 180f, 270f };
+        var ops = new Dictionary<float, List<(float a0, float a1, float y0, float y1, bool door)>>();
+        foreach (var s in sides) ops[s] = new List<(float, float, float, float, bool)>();
+        Transform awning = null, roofT = null;
+        foreach (Transform c in b)
+        {
+            if (c.name == "Window" || c.name == "Door")
+            {
+                float yaw = Mathf.Round(c.localEulerAngles.y / 90f) * 90f % 360f;
+                var rot = Quaternion.Euler(0, yaw, 0);
+                var n = rot * Vector3.forward; var u = rot * Vector3.right;
+                float ext = (yaw == 0 || yaw == 180) ? d : w;
+                var fc = new Vector3(wp.x, 0, wp.z) + n * (ext / 2);
+                float a = Vector3.Dot(c.localPosition - fc, u);
+                ops[yaw].Add((a - c.localScale.x / 2, a + c.localScale.x / 2, c.localPosition.y - c.localScale.y / 2, c.localPosition.y + c.localScale.y / 2, c.name == "Door"));
+            }
+            else if (c.name == "Awning") awning = c;
+            else if (c.name == "Roof") roofT = c;
+        }
+        bool pitched = roofT != null;
+
+        var k = new Kit();
+        k.Box(wall, new Vector3(wp.x, h / 2, wp.z), new Vector3(w - 2 * t, h, d - 2 * t));
+        foreach (var yaw in sides)
+        {
+            var rot = Quaternion.Euler(0, yaw, 0);
+            var n = rot * Vector3.forward;
+            float W = (yaw == 0 || yaw == 180) ? w : d;
+            float ext = (yaw == 0 || yaw == 180) ? d : w;
+            var fc = new Vector3(wp.x, 0, wp.z) + n * (ext / 2);
+            Vector3 P(float a, float y, float off) => fc + rot * new Vector3(a, y, off);
+            var so = ops[yaw];
+
+            var xs = new SortedSet<float> { -W / 2, W / 2 }; var ys = new SortedSet<float> { 0, h };
+            foreach (var o in so) { xs.Add(o.a0); xs.Add(o.a1); ys.Add(o.y0); ys.Add(o.y1); }
+            var xa = xs.ToList(); var ya = ys.ToList();
+            for (int i = 0; i < xa.Count - 1; i++)
+            {
+                float run = -1;
+                for (int j = 0; j < ya.Count; j++)
+                {
+                    bool solid = false;
+                    if (j < ya.Count - 1)
+                    {
+                        float mx = (xa[i] + xa[i + 1]) / 2, my = (ya[j] + ya[j + 1]) / 2;
+                        solid = !so.Any(o => mx > o.a0 && mx < o.a1 && my > o.y0 && my < o.y1);
+                    }
+                    if (solid && run < 0) run = ya[j];
+                    if (!solid && run >= 0)
+                    {
+                        k.Box(wall, P((xa[i] + xa[i + 1]) / 2, (run + ya[j]) / 2, -t / 2), new Vector3(xa[i + 1] - xa[i], ya[j] - run, t), rot);
+                        run = -1;
+                    }
+                }
+            }
+            var segs = new List<(float a, float b)> { (-W / 2 - 0.06f, W / 2 + 0.06f) };
+            foreach (var o in so.Where(o => o.door))
+            {
+                var next = new List<(float a, float b)>();
+                foreach (var sg in segs)
+                {
+                    if (o.a1 <= sg.a || o.a0 >= sg.b) { next.Add(sg); continue; }
+                    if (o.a0 > sg.a) next.Add((sg.a, o.a0));
+                    if (o.a1 < sg.b) next.Add((o.a1, sg.b));
+                }
+                segs = next;
+            }
+            foreach (var sg in segs) k.Box(stone, P((sg.a + sg.b) / 2, 0.25f, 0.03f), new Vector3(sg.b - sg.a, 0.5f, 0.12f), rot);
+            foreach (float pa in new[] { -W / 2 + 0.2f, W / 2 - 0.2f })
+                k.Box(trim, P(pa, h / 2, 0.04f), new Vector3(0.4f, h, 0.08f), rot);
+
+            foreach (var o in so)
+            {
+                float ow = o.a1 - o.a0, oh = o.y1 - o.y0, mx = (o.a0 + o.a1) / 2, my = (o.y0 + o.y1) / 2;
+                const float fw = 0.1f;
+                k.Box(dark, P(mx, my, -0.46f), new Vector3(ow, oh, 0.04f), rot);
+                k.Box(trim, P(o.a0 + fw / 2, my, -0.04f), new Vector3(fw, oh, 0.16f), rot);
+                k.Box(trim, P(o.a1 - fw / 2, my, -0.04f), new Vector3(fw, oh, 0.16f), rot);
+                k.Box(trim, P(mx, o.y1 - fw / 2, -0.04f), new Vector3(ow - 2 * fw, fw, 0.16f), rot);
+                if (!o.door)
+                {
+                    k.Box(trim, P(mx, o.y0 + fw / 2, -0.04f), new Vector3(ow - 2 * fw, fw, 0.16f), rot);
+                    k.Box(stone, P(mx, o.y0 - 0.035f, 0.08f), new Vector3(ow + 0.24f, 0.07f, 0.34f), rot);
+                    k.Box(stone, P(mx, o.y1 + 0.08f, 0.03f), new Vector3(ow + 0.24f, 0.16f, 0.12f), rot);
+                    k.Box(glass, P(mx, my, -0.25f), new Vector3(ow - 2 * fw, oh - 2 * fw, 0.03f), rot);
+                    k.Box(trim, P(mx, my, -0.22f), new Vector3(0.05f, oh - 2 * fw, 0.06f), rot);
+                    k.Box(trim, P(mx, o.y0 + oh * 0.55f, -0.22f), new Vector3(ow - 2 * fw, 0.05f, 0.06f), rot);
+                }
+                else
+                {
+                    float lw = ow - 2 * fw, lh = oh - fw;
+                    k.Box(wood, P(mx, lh / 2, -0.25f), new Vector3(lw, lh, 0.07f), rot);
+                    k.Box(glass, P(mx, lh * 0.66f, -0.21f), new Vector3(lw * 0.62f, lh * 0.42f, 0.02f), rot);
+                    k.Box(trim, P(mx, lh * 0.66f, -0.19f), new Vector3(lw * 0.62f + 0.08f, lh * 0.42f + 0.08f, 0.02f), rot);
+                    k.Box(trim, P(mx + lw * 0.36f, lh * 0.45f, -0.18f), new Vector3(0.05f, 0.18f, 0.06f), rot);
+                    k.Box(stone, P(mx, 0.05f, 0.3f), new Vector3(ow + 0.3f, 0.1f, 0.64f), rot);
+                }
+            }
+        }
+
+        // String courses between storeys (from the window rows).
+        var rows = b.Cast<Transform>().Where(c => c.name == "Window").Select(c => Mathf.Round(c.localPosition.y * 10) / 10f).Distinct().OrderBy(y => y).ToList();
+        for (int i = 0; i < rows.Count - 1; i++)
+            k.Box(trim, new Vector3(wp.x, (rows[i] + rows[i + 1]) / 2 + 0.0f, wp.z), new Vector3(w + 0.14f, 0.14f, d + 0.14f));
+
+        if (!pitched)
+        {
+            k.Box(roofM, new Vector3(wp.x, h + 0.05f, wp.z), new Vector3(w, 0.1f, d));
+            k.Box(trim, new Vector3(wp.x, h - 0.1f, wp.z), new Vector3(w + 0.24f, 0.2f, d + 0.24f));
+            k.Box(trim, new Vector3(wp.x, h - 0.27f, wp.z), new Vector3(w + 0.12f, 0.14f, d + 0.12f));
+            float pth = 0.5f, pt = 0.26f, py = h + 0.1f + pth / 2, cy = h + 0.1f + pth + 0.035f;
+            k.Box(wall, new Vector3(wp.x, py, wp.z + d / 2 - pt / 2 + 0.05f), new Vector3(w + 0.1f, pth, pt));
+            k.Box(wall, new Vector3(wp.x, py, wp.z - d / 2 + pt / 2 - 0.05f), new Vector3(w + 0.1f, pth, pt));
+            k.Box(wall, new Vector3(wp.x - w / 2 + pt / 2 - 0.05f, py, wp.z), new Vector3(pt, pth, d - 2 * pt + 0.1f));
+            k.Box(wall, new Vector3(wp.x + w / 2 - pt / 2 + 0.05f, py, wp.z), new Vector3(pt, pth, d - 2 * pt + 0.1f));
+            k.Box(stone, new Vector3(wp.x, cy, wp.z + d / 2 - pt / 2 + 0.05f), new Vector3(w + 0.26f, 0.07f, pt + 0.08f));
+            k.Box(stone, new Vector3(wp.x, cy, wp.z - d / 2 + pt / 2 - 0.05f), new Vector3(w + 0.26f, 0.07f, pt + 0.08f));
+            k.Box(stone, new Vector3(wp.x - w / 2 + pt / 2 - 0.05f, cy, wp.z), new Vector3(pt + 0.08f, 0.07f, d - 2 * pt + 0.1f));
+            k.Box(stone, new Vector3(wp.x + w / 2 - pt / 2 + 0.05f, cy, wp.z), new Vector3(pt + 0.08f, 0.07f, d - 2 * pt + 0.1f));
+        }
+        else
+        {
+            var rp = roofT.localPosition; var rs = roofT.localScale;
+            float bw = rs.x, bd = rs.z, rh = rs.y, by = rp.y;
+            k.Box(trim, new Vector3(wp.x, h - 0.08f, wp.z), new Vector3(w + 0.1f, 0.16f, d + 0.1f)); // wall-head course
+            k.Gable(roofM, rp.x, rp.z, by, bw, bd, rh);
+            float ang = Mathf.Atan2(rh, bd / 2) * Mathf.Rad2Deg, sl = Mathf.Sqrt(rh * rh + bd * bd / 4);
+            foreach (int sgn in new[] { -1, 1 })
+            {
+                // eave fascia
+                k.Box(trim, new Vector3(rp.x, by + 0.02f, rp.z + sgn * bd / 2), new Vector3(bw + 0.1f, 0.16f, 0.08f));
+                // barge boards on both gable ends
+                foreach (int gx in new[] { -1, 1 })
+                    k.Box(trim, new Vector3(rp.x + gx * (bw / 2 + 0.02f), by + rh / 2 + 0.06f, rp.z + sgn * bd / 4), new Vector3(0.08f, 0.14f, sl + 0.1f), Quaternion.Euler(sgn * ang * -1f * -1f, 0, 0));
+            }
+            k.Box(trim, new Vector3(rp.x, by + rh + 0.03f, rp.z), new Vector3(bw + 0.1f, 0.1f, 0.2f)); // ridge cap
+            // chimney
+            float chx = rp.x + bw * 0.25f, chz = rp.z - bd * 0.22f, top = by + rh + 0.9f;
+            k.Box(stone, new Vector3(chx, (by - 0.2f + top) / 2, chz), new Vector3(0.7f, top - by + 0.2f, 0.7f));
+            k.Box(trim, new Vector3(chx, top + 0.05f, chz), new Vector3(0.9f, 0.1f, 0.9f));
+            k.Box(dark, new Vector3(chx, top + 0.11f, chz), new Vector3(0.5f, 0.04f, 0.5f));
+        }
+
+        if (awning)
+        {
+            var am = awning.GetComponent<MeshRenderer>().sharedMaterial;
+            var ar = Quaternion.Euler(awning.localEulerAngles);
+            var ap = awning.localPosition; var asz = awning.localScale;
+            k.Box(am, ap, new Vector3(asz.x, 0.07f, asz.z), ar);
+            k.Box(am, ap + ar * new Vector3(0, -0.07f, asz.z / 2), new Vector3(asz.x, 0.2f, 0.04f), ar);
+            foreach (float sx in new[] { -1f, 1f })
+            {
+                k.Box(am, ap + ar * new Vector3(sx * (asz.x / 2 - 0.02f), -0.05f, 0), new Vector3(0.04f, 0.14f, asz.z), ar);
+                k.Box(dark, ap + ar * new Vector3(sx * (asz.x / 2 - 0.3f), -0.12f, -0.1f), new Vector3(0.05f, 0.05f, asz.z - 0.1f), ar);
+            }
+        }
+
+        Emit(b, k);
+        wmr.enabled = false;
+        foreach (Transform c in b)
+        {
+            if (c.name == "Kit") continue;
+            if (new[] { "Door", "Window", "Awning", "Ledge", "RoofSlab", "Parapet" }.Contains(c.name)) c.gameObject.SetActive(false);
+            if (c.name == "Roof") { var mr = c.GetComponent<MeshRenderer>(); if (mr) mr.enabled = false; }
+        }
+        return $"{path}: {k.pieces.Count} pieces, pitched={pitched}";
+    }
+
     static void Emit(Transform b, Kit k)
     {
         var old = b.Find("Kit");
@@ -210,6 +422,26 @@ public static class TownBuilder
         meshes.Add(anchor);
         foreach (var p in k.pieces)
         {
+            if (p.prism)
+            {
+                var faces = new List<Face>(); int idx = 0;
+                foreach (int n in new[] { 4, 4, 3, 3, 4 })
+                {
+                    var loop = p.pv.Skip(idx).Take(n).ToArray();
+                    var cen = loop.Aggregate(Vector3.zero, (a, v) => a + v) / n;
+                    var nrm = Vector3.Cross(loop[1] - loop[0], loop[2] - loop[0]).normalized;
+                    bool flip = Vector3.Dot(nrm, cen - p.c) < 0; // clockwise front face: cross product points outward
+                    var ids = n == 4 ? new[] { 0, 1, 2, 0, 2, 3 } : new[] { 0, 1, 2 };
+                    if (flip) ids = ids.Reverse().ToArray();
+                    faces.Add(new Face(ids.Select(i => i + idx).ToArray()));
+                    idx += n;
+                }
+                var pm = ProBuilderMesh.Create(p.pv, faces);
+                pm.transform.SetParent(root, false);
+                pm.GetComponent<MeshRenderer>().sharedMaterial = p.mat;
+                meshes.Add(pm);
+                continue;
+            }
             var m = ShapeGenerator.GenerateCube(PivotLocation.Center, p.s);
             m.transform.SetParent(root, false);
             m.transform.localPosition = p.c;
