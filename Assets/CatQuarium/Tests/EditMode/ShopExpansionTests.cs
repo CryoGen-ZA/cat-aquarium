@@ -38,8 +38,8 @@ namespace CatQuarium.Tests.EditMode
             _floor.OpenLevel = 1;
 
             Assert.IsTrue(_floor.Contains(wanted));
-            Assert.IsTrue(_floor.TrySnap(wanted, Vector3.one, 0, out Vector3 position, out _));
-            Assert.That(Vector3.Distance(position, wanted), Is.LessThan(0.5f));
+            Assert.IsTrue(_floor.TryPlace(wanted, Vector3.one, 0f, out Vector3 position, out _));
+            Assert.That(Vector3.Distance(position, wanted), Is.LessThan(0.001f));
         }
 
         [Test]

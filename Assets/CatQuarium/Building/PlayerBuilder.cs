@@ -17,6 +17,8 @@ namespace CatQuarium.Building
     {
         private const int AimMask = 1 << 0;
         private const float PlayerRadius = 0.3f;
+        private const float Turn = 15f;
+        private const float FineTurn = 5f;
 
         [SerializeField] private BuildCatalogSO catalog;
         [SerializeField] private FirstPersonController player;
@@ -37,7 +39,7 @@ namespace CatQuarium.Building
         // Whether the item being placed could be paid for when the hint was last written.
         private bool _affordable;
         private int _selected;
-        private int _quarterTurns;
+        private float _yaw;
         private bool _inside;
 
         public bool IsPlacing { get; private set; }
@@ -163,7 +165,7 @@ namespace CatQuarium.Building
                 _affordable = CanAfford(item);
                 string cost = _affordable ? Money.Format(item.Price) : $"{Money.Format(item.Price)}, not enough Fins";
                 hint.Text = $"Placing: {item.DisplayName} ({cost})\n"
-                    + "Click place   R rotate   Right click cancel   B menu   X pick up";
+                    + "Click place   R rotate (Shift: fine)   Right click cancel   B menu   X pick up";
                 if (_onDirt)
                 {
                     hint.Text = $"Mop the floor first\n{hint.Text}";
@@ -191,7 +193,9 @@ namespace CatQuarium.Building
 
             if (rotate.action.WasPressedThisFrame())
             {
-                _quarterTurns = (_quarterTurns + 1) % 4;
+                // Shift for finer turns.
+                bool fine = Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
+                _yaw = Mathf.Repeat(_yaw + (fine ? FineTurn : Turn), 360f);
             }
 
             if (!TryAim(out RaycastHit hit))
@@ -230,7 +234,7 @@ namespace CatQuarium.Building
 
         private void AimAtFloor(PlaceableSO item, Vector3 point)
         {
-            bool fits = _area.TrySnap(point, item.Size, _quarterTurns, out Vector3 position,
+            bool fits = _area.TryPlace(point, item.Size, _yaw, out Vector3 position,
                 out Quaternion rotation) && ClearSpace.IsClear(item.Size, position, rotation);
             bool onDirt = _dirt.AnyUnder(item.Size, position, rotation);
             if (onDirt != _onDirt)
@@ -243,7 +247,7 @@ namespace CatQuarium.Building
             preview.Show(item, position, rotation, allowed, true);
             if (allowed && place.action.WasPressedThisFrame())
             {
-                RequestPlaceOnFloor(_selected, point, _quarterTurns);
+                RequestPlaceOnFloor(_selected, point, _yaw);
             }
         }
 
@@ -276,13 +280,15 @@ namespace CatQuarium.Building
         }
 
         [ServerRpc]
-        private void RequestPlaceOnFloor(int index, Vector3 point, int quarterTurns)
+        private void RequestPlaceOnFloor(int index, Vector3 point, float yaw)
         {
             if (index < 0 || index >= catalog.Items.Count) return;
 
             PlaceableSO item = catalog.Items[index];
             if (item.GoesInShelfSlot || !catalog.IsWithinReach(transform.position, point)) return;
-            if (!_area.TrySnap(point, item.Size, quarterTurns, out Vector3 position, out Quaternion rotation)) return;
+            if (float.IsNaN(yaw) || float.IsInfinity(yaw)) return;
+            if (!_area.TryPlace(point, item.Size, Mathf.Repeat(yaw, 360f), out Vector3 position,
+                out Quaternion rotation)) return;
             if (!ClearSpace.IsClear(item.Size, position, rotation) || IsStoodOn(item.Size, position, rotation)) return;
             // Or furniture could be used to hide dirt.
             if (_dirt.AnyUnder(item.Size, position, rotation)) return;

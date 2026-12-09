@@ -140,8 +140,8 @@ the host does while nobody drives, holding a parking brake. It cannot be ridden 
 Walk into the Fish Shop and press **B** for the build menu, which has a tab for each category (gamepad: d-pad left and
 right). Choose an item to place it: **left click** places it and keeps it selected, **right click** stops. **X** picks up
 the item you look at. A see-through copy of the item shows where it will go, green if it fits and red if not. For things
-placed on the floor, an arrow in front points the way they face. Tank shelves go on the floor (0.5 m grid, doorway kept
-clear) and hold four tanks. Tanks go only into shelf slots. Only empty tanks, and shelves with no tanks, can be picked
+placed on the floor, an arrow in front points the way they face. Floor items go anywhere that is clear, at any angle (**R** turns 15 degrees, Shift+R 5): nothing
+snaps, but a spot touching a wall, other furniture, dirt or a doorway is refused. Tank shelves hold four tanks. Tanks go only into shelf slots. Only empty tanks, and shelves with no tanks, can be picked
 up. Product shelves and the cash register (where customers pay) also go on the floor.
 
 Building costs Fins, and the build menu shows each price. What you cannot afford cannot be chosen or placed. Picking an
@@ -390,7 +390,7 @@ through a road; lowering the terrain's **Pixel Error** reduces it.
 | `Npc/` | The wandering townsfolk and their settings |
 | `World/` | `Road`, street lamps, `WaterBody`, water depth probe |
 | `Player/` | `FirstPersonController` |
-| `Building/` | Build mode, the shop floor grid and tank shelves |
+| `Building/` | Build mode, free placing on the shop floor and tank shelves |
 | `Tanks/` | Tank rules, networked tanks, their screen and fish visuals |
 | `Equipment/` | Hotbar, equipment pick-ups and the rod rack |
 | `Stock/` | Products, crates, carrying, product shelves and ordering |
@@ -403,7 +403,7 @@ through a road; lowering the terrain's **Pixel Error** reduces it.
 | `Items/` | `Inventory<T>`, a generic size-limited list |
 | `Fishing/` | `FishingSession` (rules), `FishingController` (input and scene), HUD, fish inventory and its screen |
 | `Editor/` | The road tool and the NavMesh and lighting bakes |
-| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, grid, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, computer pointing and shop expansion rules |
+| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, free placing, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, computer pointing and shop expansion rules |
 
 Layouts are the `.uxml` files in `UI/`; change colours and sizes in `Game.uss` (screens) and `WorldText.uss` (signs and
 crate labels). Scripts find elements by name, so keep the names when editing a layout. The developer console keeps its

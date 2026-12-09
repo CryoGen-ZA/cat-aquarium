@@ -90,10 +90,12 @@ namespace CatQuarium.Editor
                 set.TryAddScene(AssetDatabase.AssetPathToGUID(scene.path));
             }
 
-            set.minDistanceBetweenProbes = 1f;
+            // The town is about 170 x 15 x 115 m: at 1 m that was over 300,000 probes for each of four scenarios.
+            set.minDistanceBetweenProbes = 2f;
             set.simplificationLevels = 3;
             // Lets sky and ambient light follow the clock smoothly instead of only through the bakes.
             set.skyOcclusion = true;
+            set.skyOcclusionBakingSamples = 512;
             foreach ((string name, float _) in LightingScenarios.All)
             {
                 set.TryAddScenario(name);

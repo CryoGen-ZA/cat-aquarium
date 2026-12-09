@@ -104,13 +104,15 @@ namespace CatQuarium.Editor
                 AssetDatabase.CreateAsset(settings, SettingsPath);
             }
 
+            // The compute GPU baker, which the bake also sets; the OpenCL one would need drivers that are not guaranteed.
+            settings.lightmapper = LightingSettings.Lightmapper.UnityComputeGPU;
             settings.bakedGI = true;
             settings.mixedBakeMode = MixedLightingMode.IndirectOnly;
             settings.directSampleCount = 32;
             settings.indirectSampleCount = 1024;
             settings.environmentSampleCount = 512;
             // The rooms are lit by one small lamp each, and too few samples leaves cloudy patches on their walls.
-            settings.lightProbeSampleCountMultiplier = 64;
+            settings.lightProbeSampleCountMultiplier = 32;
             EditorUtility.SetDirty(settings);
             Lightmapping.lightingSettings = settings;
         }
