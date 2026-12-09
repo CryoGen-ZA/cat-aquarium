@@ -6,8 +6,15 @@ using UnityEngine;
 using UnityEngine.ProBuilder;
 using UnityEngine.ProBuilder.MeshOperations;
 
+namespace CatQuarium.Editor
+{
+/// Rebuilds the town's buildings and street furniture as ProBuilder meshes, keeping footprints, names and colliders.
+/// Run from Cat-Quarium > Rebuild Town; safe to repeat (it skips what already has a Kit mesh), except the Fish Shop facade.
 public static class TownBuilder
 {
+    [MenuItem("Cat-Quarium/Rebuild Town")]
+    static void RebuildAll() { Debug.Log(Houses() + "\n" + Furniture()); }
+
     const string MatDir = "Assets/CatQuarium/Generated/";
     static Material Mat(string n) => AssetDatabase.LoadAssetAtPath<Material>(MatDir + n + ".mat");
 
@@ -524,6 +531,70 @@ public static class TownBuilder
         Hide(o, "Trunk", "Crown");
     }
 
+    // Fish Shop exterior: an additive facade mesh. Walls, colliders, wings and interior objects stay as they are.
+    public static string FishShopFacade()
+    {
+        var b = GameObject.Find("/Town/Fish Shop").transform;
+        Material trim = Mat("Trim"), stone = Mat("Stone"), dark = Mat("Tyre");
+        var k = new Kit();
+        const float fz = 7.0f; // outer face of the front wall
+        // Plinth, broken at the doorway.
+        foreach (var (a, c) in new[] { (-6.06f, -1.1f), (1.1f, 6.06f) })
+            k.Box(stone, new Vector3((a + c) / 2, 0.25f, fz + 0.03f), new Vector3(c - a, 0.5f, 0.12f));
+        foreach (float px in new[] { -5.8f, 5.8f }) k.Box(trim, new Vector3(px, 2.25f, fz + 0.04f), new Vector3(0.4f, 4.5f, 0.08f));
+        // Door surround and step.
+        foreach (float sx in new[] { -1f, 1f }) k.Box(trim, new Vector3(sx * 1.17f, 1.4f, fz + 0.04f), new Vector3(0.14f, 2.8f, 0.16f));
+        k.Box(trim, new Vector3(0, 2.87f, fz + 0.04f), new Vector3(2.48f, 0.14f, 0.16f));
+        k.Box(stone, new Vector3(0, 0.05f, fz + 0.3f), new Vector3(2.6f, 0.1f, 0.64f));
+        // Window frames (glass planes stay).
+        foreach (float wx in new[] { -3.55f, 3.55f })
+        {
+            const float ww = 1.4f, wh = 1.2f, wy = 1.5f, fw = 0.1f;
+            k.Box(trim, new Vector3(wx - ww / 2 - fw / 2, wy, fz + 0.04f), new Vector3(fw, wh + 2 * fw, 0.16f));
+            k.Box(trim, new Vector3(wx + ww / 2 + fw / 2, wy, fz + 0.04f), new Vector3(fw, wh + 2 * fw, 0.16f));
+            k.Box(trim, new Vector3(wx, wy + wh / 2 + fw / 2, fz + 0.04f), new Vector3(ww, fw, 0.16f));
+            k.Box(trim, new Vector3(wx, wy - wh / 2 - fw / 2, fz + 0.04f), new Vector3(ww, fw, 0.16f));
+            k.Box(stone, new Vector3(wx, wy - wh / 2 - fw - 0.035f, fz + 0.1f), new Vector3(ww + 0.44f, 0.07f, 0.34f));
+            k.Box(stone, new Vector3(wx, wy + wh / 2 + fw + 0.08f, fz + 0.05f), new Vector3(ww + 0.44f, 0.16f, 0.12f));
+            k.Box(trim, new Vector3(wx, wy, fz + 0.06f), new Vector3(0.05f, wh, 0.05f));
+            k.Box(trim, new Vector3(wx, wy + 0.1f, fz + 0.06f), new Vector3(ww, 0.05f, 0.05f));
+        }
+        // Awnings: canopy, valance, side panels, brackets (replaces the plain boxes, which are hidden).
+        var hide = new List<GameObject>();
+        foreach (Transform c in b)
+        {
+            if (c.name == "Awning")
+            {
+                var am = c.GetComponent<MeshRenderer>().sharedMaterial;
+                var ar = Quaternion.Euler(c.localEulerAngles); var ap = c.localPosition; var asz = c.localScale;
+                k.Box(am, ap, new Vector3(asz.x, 0.07f, asz.z), ar);
+                k.Box(am, ap + ar * new Vector3(0, -0.07f, asz.z / 2), new Vector3(asz.x, 0.2f, 0.04f), ar);
+                foreach (float sx in new[] { -1f, 1f })
+                {
+                    k.Box(am, ap + ar * new Vector3(sx * (asz.x / 2 - 0.02f), -0.05f, 0), new Vector3(0.04f, 0.14f, asz.z), ar);
+                    k.Box(dark, ap + ar * new Vector3(sx * (asz.x / 2 - 0.3f), -0.12f, -0.1f), new Vector3(0.05f, 0.05f, asz.z - 0.1f), ar);
+                }
+                hide.Add(c.gameObject);
+            }
+            else if (c.name == "SignBoard")
+            {
+                var sp = c.localPosition; var ss = c.localScale; float f = 0.07f;
+                k.Box(trim, sp + new Vector3(0, ss.y / 2 + f / 2, 0.01f), new Vector3(ss.x + 2 * f, f, ss.z + 0.04f));
+                k.Box(trim, sp + new Vector3(0, -ss.y / 2 - f / 2, 0.01f), new Vector3(ss.x + 2 * f, f, ss.z + 0.04f));
+                k.Box(trim, sp + new Vector3(-ss.x / 2 - f / 2, 0, 0.01f), new Vector3(f, ss.y, ss.z + 0.04f));
+                k.Box(trim, sp + new Vector3(ss.x / 2 + f / 2, 0, 0.01f), new Vector3(f, ss.y, ss.z + 0.04f));
+            }
+        }
+        // Front cornice and coping over the parapet.
+        k.Box(trim, new Vector3(0, 4.4f, fz + 0.06f), new Vector3(12.24f, 0.2f, 0.16f));
+        k.Box(trim, new Vector3(0, 4.25f, fz + 0.03f), new Vector3(12.12f, 0.14f, 0.1f));
+        k.Box(stone, new Vector3(0, 5.0f, 6.9f), new Vector3(12.3f, 0.07f, 0.4f));
+        foreach (float sx in new[] { -1f, 1f }) k.Box(stone, new Vector3(sx * 5.9f, 5.0f, 0), new Vector3(0.4f, 0.07f, 14.1f));
+        Emit(b, k);
+        foreach (var g in hide) g.SetActive(false);
+        return $"Fish Shop facade: {k.pieces.Count} pieces";
+    }
+
     static void Emit(Transform b, Kit k)
     {
         var old = b.Find("Kit");
@@ -579,4 +650,5 @@ public static class TownBuilder
         var rend = anchor.GetComponent<MeshRenderer>();
         rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
     }
+}
 }

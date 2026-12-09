@@ -2,7 +2,8 @@
     "name": "CatQuarium.Editor",
     "rootNamespace": "CatQuarium.Editor",
     "references": [ "CatQuarium", "FishNet.Runtime", "Unity.InputSystem", "Unity.AI.Navigation", "Unity.Behavior",
-        "Unity.RenderPipelines.Core.Runtime", "Unity.Splines", "Unity.Splines.Editor", "Unity.Mathematics" ],
+        "Unity.RenderPipelines.Core.Runtime", "Unity.Splines", "Unity.Splines.Editor", "Unity.Mathematics",
+        "Unity.ProBuilder", "Unity.ProBuilder.Editor" ],
     "includePlatforms": [ "Editor" ],
     "autoReferenced": false
 }

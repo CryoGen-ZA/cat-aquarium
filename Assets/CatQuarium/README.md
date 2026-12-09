@@ -10,6 +10,11 @@ west to the end of the street and follow the dirt path through the reserve gate 
 A grid of streets with pavements and crossings, shops, apartment blocks, houses, a park with a fountain, street trees,
 benches and parked cars. Only the Fish Shop can be entered. Street lamps light at night. The cars do not move.
 
+The buildings, lamps, benches, bins and trees are ProBuilder meshes (one combined `Kit` mesh per object), built by
+`Editor/TownBuilder.cs` from the footprints, openings and awnings the plain-box versions had. **Cat-Quarium > Rebuild
+Town** rebuilds any that have no `Kit` yet. The Fish Shop got a new facade (frame, plinth, cornice, awnings); its
+interior, walls and colliders are the originals. Bake the lighting and the NavMesh again after changing the town.
+
 ## Co-op
 One player hosts. Others type the host's IP address and click **Join** (default port 7770, UDP; over the internet the
 host must forward it). Settings are in `Config/Coop`. Up to 4 players (see Editing the world). Closing the game leaves the session, and if the
