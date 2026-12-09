@@ -11,7 +11,7 @@ public static class TownBuilder
     const string MatDir = "Assets/CatQuarium/Generated/";
     static Material Mat(string n) => AssetDatabase.LoadAssetAtPath<Material>(MatDir + n + ".mat");
 
-    struct Piece { public Material mat; public Vector3 c, s; public Quaternion r; public bool prism; public Vector3[] pv; }
+    struct Piece { public Material mat; public Vector3 c, s; public Quaternion r; public bool prism; public Vector3[] pv; public int shape; }
     struct Opening { public float x0, x1, y0, y1; public bool door; public int side; }
 
     class Kit
@@ -22,6 +22,11 @@ public static class TownBuilder
             if (s.x <= 0.0001f || s.y <= 0.0001f || s.z <= 0.0001f) return;
             pieces.Add(new Piece { mat = m, c = c, s = s, r = r ?? Quaternion.identity });
         }
+        // Cylinder along local y (radius, height) and icosphere (radius).
+        public void Cyl(Material m, Vector3 c, float radius, float height, int div = 10, Quaternion? r = null)
+            => pieces.Add(new Piece { mat = m, c = c, s = new Vector3(radius, height, div), r = r ?? Quaternion.identity, shape = 1 });
+        public void Ball(Material m, Vector3 c, float radius)
+            => pieces.Add(new Piece { mat = m, c = c, s = new Vector3(radius, radius, radius), r = Quaternion.identity, shape = 2 });
         // Triangular prism: base rectangle on y=baseY, ridge along x at height rh. Slopes face +/-z.
         public void Gable(Material m, float cx, float cz, float baseY, float w, float d, float rh)
         {
@@ -409,6 +414,116 @@ public static class TownBuilder
         return $"{path}: {k.pieces.Count} pieces, pitched={pitched}";
     }
 
+    // ---- Street furniture -------------------------------------------------------------
+    public static string Furniture()
+    {
+        var st = GameObject.Find("/Streets").transform;
+        int lamps = 0, benches = 0, bins = 0, trees = 0;
+        foreach (Transform o in st.Cast<Transform>().ToList())
+        {
+            if (o.Find("Kit")) continue;
+            switch (o.name)
+            {
+                case "StreetLamp": Lamp(o); lamps++; break;
+                case "Bench": Bench(o); benches++; break;
+                case "Bin": Bin(o); bins++; break;
+                case "Tree": Tree(o); trees++; break;
+            }
+        }
+        return $"lamps={lamps} benches={benches} bins={bins} trees={trees}";
+    }
+
+    static void Hide(Transform o, params string[] names)
+    {
+        foreach (Transform c in o)
+        {
+            if (!names.Contains(c.name)) continue;
+            if (c.GetComponent<Collider>()) { var mr = c.GetComponent<MeshRenderer>(); if (mr) mr.enabled = false; }
+            else c.gameObject.SetActive(false);
+        }
+    }
+
+    static void Lamp(Transform o)
+    {
+        Material m = Mat("StreetMetal"), dark = Mat("Tyre");
+        var k = new Kit();
+        k.Cyl(m, new Vector3(0, 0.06f, 0), 0.19f, 0.12f);
+        k.Cyl(m, new Vector3(0, 0.3f, 0), 0.14f, 0.36f);
+        k.Cyl(m, new Vector3(0, 0.5f, 0), 0.1f, 0.06f);
+        k.Cyl(m, new Vector3(0, 2.25f, 0), 0.065f, 3.5f);
+        k.Cyl(m, new Vector3(0, 3.98f, 0), 0.09f, 0.1f);
+        k.Cyl(m, new Vector3(0, 3.95f, 0.38f), 0.04f, 0.8f, 8, Quaternion.Euler(90, 0, 0));
+        float ang = Mathf.Atan2(0.4f, 0.45f) * Mathf.Rad2Deg;
+        k.Box(m, new Vector3(0, 3.7f, 0.225f), new Vector3(0.05f, 0.04f, 0.6f), Quaternion.Euler(-ang, 0, 0));
+        k.Box(m, new Vector3(0, 3.97f, 0.7f), new Vector3(0.52f, 0.06f, 0.52f));
+        k.Box(m, new Vector3(0, 4.02f, 0.7f), new Vector3(0.38f, 0.05f, 0.38f));
+        k.Box(m, new Vector3(0, 4.07f, 0.7f), new Vector3(0.2f, 0.05f, 0.2f));
+        k.Box(m, new Vector3(0, 3.72f, 0.7f), new Vector3(0.42f, 0.04f, 0.42f));
+        foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { -1f, 1f })
+            k.Box(m, new Vector3(sx * 0.19f, 3.84f, 0.7f + sz * 0.19f), new Vector3(0.03f, 0.24f, 0.03f));
+        Emit(o, k);
+        Hide(o, "Pole", "Arm");
+    }
+
+    static void Bench(Transform o)
+    {
+        Material wood = Mat("Wood"), m = Mat("StreetMetal");
+        var k = new Kit();
+        for (int i = 0; i < 4; i++) k.Box(wood, new Vector3(0, 0.47f, -0.18f + i * 0.12f), new Vector3(1.8f, 0.04f, 0.1f));
+        for (int i = 0; i < 3; i++) k.Box(wood, new Vector3(0, 0.62f + i * 0.13f, -0.24f), new Vector3(1.8f, 0.08f, 0.03f));
+        foreach (float sx in new[] { -0.78f, 0.78f })
+        {
+            k.Box(m, new Vector3(sx, 0.22f, 0.2f), new Vector3(0.06f, 0.44f, 0.06f));
+            k.Box(m, new Vector3(sx, 0.47f, -0.24f), new Vector3(0.06f, 0.94f, 0.06f));
+            k.Box(m, new Vector3(sx, 0.43f, -0.02f), new Vector3(0.06f, 0.06f, 0.48f));
+            k.Box(m, new Vector3(sx, 0.66f, 0.1f), new Vector3(0.06f, 0.04f, 0.36f));
+            k.Box(m, new Vector3(sx, 0.55f, 0.2f), new Vector3(0.05f, 0.24f, 0.05f));
+            k.Box(m, new Vector3(sx, 0.02f, 0.2f), new Vector3(0.1f, 0.04f, 0.14f));
+            k.Box(m, new Vector3(sx, 0.02f, -0.24f), new Vector3(0.1f, 0.04f, 0.14f));
+        }
+        k.Box(m, new Vector3(0, 0.2f, 0.2f), new Vector3(1.5f, 0.04f, 0.04f));
+        Emit(o, k);
+        Hide(o, "Seat", "Back", "Leg");
+    }
+
+    static void Bin(Transform o)
+    {
+        Material m = Mat("StreetMetal"), dark = Mat("Tyre");
+        var k = new Kit();
+        k.Cyl(dark, new Vector3(0, 0.02f, 0), 0.2f, 0.04f);
+        k.Cyl(m, new Vector3(0, 0.47f, 0), 0.23f, 0.86f, 14);
+        foreach (float y in new[] { 0.12f, 0.45f, 0.78f }) k.Cyl(dark, new Vector3(0, y, 0), 0.24f, 0.04f, 14);
+        k.Cyl(m, new Vector3(0, 0.89f, 0), 0.26f, 0.05f, 14);
+        k.Cyl(dark, new Vector3(0, 0.94f, 0), 0.25f, 0.06f, 14);
+        k.Cyl(dark, new Vector3(0, 1.0f, 0), 0.05f, 0.06f, 8);
+        Emit(o, k);
+        Hide(o, "Body", "Lid");
+    }
+
+    static void Tree(Transform o)
+    {
+        Material wood = Mat("Wood"), leaves = Mat("Leaves");
+        var rnd = new System.Random((int)(o.position.x * 73856 + o.position.z * 19349));
+        float R() => (float)rnd.NextDouble();
+        var k = new Kit();
+        k.Cyl(wood, new Vector3(0, 0.15f, 0), 0.23f, 0.3f, 10);
+        k.Cyl(wood, new Vector3(0, 1.2f, 0), 0.14f, 2.4f, 10);
+        int nb = 3 + rnd.Next(2);
+        float a0 = R() * 6.28f;
+        for (int i = 0; i < nb; i++)
+        {
+            float a = a0 + i * 6.28f / nb;
+            var dir = new Vector3(Mathf.Cos(a) * 0.55f, 0.85f, Mathf.Sin(a) * 0.55f).normalized;
+            var bs = new Vector3(0, 2.0f + R() * 0.3f, 0);
+            k.Cyl(wood, bs + dir * 0.6f, 0.055f, 1.2f, 6, Quaternion.FromToRotation(Vector3.up, dir));
+            k.Ball(leaves, bs + dir * 1.25f + Vector3.up * 0.55f, 0.75f + R() * 0.25f);
+        }
+        k.Ball(leaves, new Vector3(0, 3.3f + R() * 0.2f, 0), 1.0f + R() * 0.2f);
+        k.Ball(leaves, new Vector3(0, 4.0f, 0) + new Vector3(R() - 0.5f, 0, R() - 0.5f) * 0.4f, 0.65f);
+        Emit(o, k);
+        Hide(o, "Trunk", "Crown");
+    }
+
     static void Emit(Transform b, Kit k)
     {
         var old = b.Find("Kit");
@@ -442,7 +557,9 @@ public static class TownBuilder
                 meshes.Add(pm);
                 continue;
             }
-            var m = ShapeGenerator.GenerateCube(PivotLocation.Center, p.s);
+            var m = p.shape == 1 ? ShapeGenerator.GenerateCylinder(PivotLocation.Center, (int)p.s.z, p.s.x, p.s.y, 0)
+                  : p.shape == 2 ? ShapeGenerator.GenerateIcosahedron(PivotLocation.Center, p.s.x, 1)
+                  : ShapeGenerator.GenerateCube(PivotLocation.Center, p.s);
             m.transform.SetParent(root, false);
             m.transform.localPosition = p.c;
             m.transform.localRotation = p.r;
