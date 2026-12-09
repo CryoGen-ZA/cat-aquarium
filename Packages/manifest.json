@@ -1,6 +1,5 @@
 {
   "dependencies": {
-    "com.unity.splines": "2.9.2",
     "com.firstgeargames.fishnet": "https://github.com/FirstGearGames/FishNet.git?path=Assets/FishNet#4.7.4",
     "com.unity.ai.navigation": "2.0.17",
     "com.unity.behavior": "1.0.17",
@@ -10,8 +9,10 @@
     "com.unity.inputsystem": "6.7.0",
     "com.unity.multiplayer.playmode": "3.0.0",
     "com.unity.pipeline": "1.0.1",
+    "com.unity.probuilder": "6.1.4",
     "com.unity.render-pipelines.universal": "17.7.0",
     "com.unity.sdk.linux-x86_64": "1.1.1",
+    "com.unity.splines": "2.9.2",
     "com.unity.toolchain.linux-x86_64-linux": "1.1.1",
     "com.unity.ugui": "2.7.0",
     "com.unity.modules.accessibility": "1.0.0",
