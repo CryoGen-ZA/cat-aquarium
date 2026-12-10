@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CatQuarium.Aquatics.Fishing;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -282,6 +283,12 @@ namespace CatQuarium.Editor.Items
             settings.TrackSerializedObjectValue(asset, _ => _edited.Add(entry.Asset));
             _details.Add(settings);
             AddModel(category, entry, asset);
+            if (entry.Asset is FishSO fish)
+            {
+                FishModelSection model = new FishModelSection(fish, asset);
+                model.TrackSerializedObjectValue(asset, _ => _edited.Add(fish));
+                _details.Add(model);
+            }
         }
 
         private VisualElement Buttons(ItemCategory category, ItemEntry entry, SerializedObject asset)
@@ -406,6 +413,7 @@ namespace CatQuarium.Editor.Items
             SerializedObject asset = Serialized(entry.Asset);
             asset.Update();
             if (entry.Find(asset, "icon")?.objectReferenceValue is Sprite icon) return AssetPreview.GetAssetPreview(icon);
+            if (entry.Find(asset, "sideImage")?.objectReferenceValue is Texture2D side) return side;
 
             GameObject prefab = PrefabOf(category, entry, asset);
             if (prefab != null) return AssetPreview.GetAssetPreview(prefab);

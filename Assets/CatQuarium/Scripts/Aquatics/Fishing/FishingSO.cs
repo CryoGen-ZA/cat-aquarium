@@ -42,6 +42,8 @@ namespace CatQuarium.Aquatics.Fishing
         [SerializeField, Range(0f, 1f)] private float mutationChance = 0.05f;
         [SerializeField] private int bucketCapacity = 5;
         [SerializeField] private FishSO[] fish = Array.Empty<FishSO>();
+        [Header("In tanks")]
+        [SerializeField] private FishSwimming swimming = new FishSwimming();
 
         public float MinCastSpeed => minCastSpeed;
         public float MaxCastSpeed => maxCastSpeed;
@@ -68,6 +70,7 @@ namespace CatQuarium.Aquatics.Fishing
         /// Fish a bucket holds before any upgrade.
         public int BucketCapacity => bucketCapacity;
         public IReadOnlyList<FishSO> Fish => fish;
+        public FishSwimming Swimming => swimming;
 
         /// Position of a species in <see cref="Fish"/>, or -1.
         public int IndexOf(FishSO species)
