@@ -481,6 +481,27 @@ equipment, upgrades and display tank decor.
   Don't reorder or remove catalog entries: saves and co-op refer to items by their place in the list.
   Equipment and upgrades can't be duplicated, as a new one needs code to do anything.
 
+### Fish models
+
+A fish species can have its own 3D model, made from one picture of it.
+
+1. Put a picture of the fish **seen from the side**, with a **transparent background** (PNG), anywhere in the project.
+2. In the Item Editor's **Fish** tab, select the species and drag the picture into **Side image**.
+3. Tick **Faces left** if its nose is on the left, set the **Thickness**, and press **Generate model**.
+
+Pressing it again after a change updates the same model, saved in `Content/Aquatics/Fishing/Models/`. Tanks and the
+bags customers carry use it, and species without one stay simple coloured shapes. Mutated fish are the model tinted
+with the species' mutant colour. Side fins stay flat on the picture; they don't stick out.
+
+Once it has a model, the same place sets how it catches the light: **Roughness** (0 glossy, 1 matte) and **Specular
+colour** (the shine), each with an optional texture. Import a roughness map with sRGB turned off.
+
+Each species also has a **Size** slider, with or without a model: 1 is normal and 0.5 half as long. It only changes
+how the fish looks; **Tank Space** sets how much room it takes.
+
+Tank fish cruise slowly and sprint now and then, each on its own timing. The pace, and how often and how hard they
+sprint, are under **Swimming** in `Content/Aquatics/Fishing/Config/Fishing.asset`.
+
 ## Editing the world
 `Content/Scenes/FishingReserve.unity` is the only record of the world's layout: move, add and delete things in the Editor as
 usual. Nothing regenerates it. The prefabs, materials and terrain in `Content/` are ordinary assets, edited by hand

@@ -16,6 +16,10 @@ namespace CatQuarium.Shop.Customers
     /// </summary>
     public class CustomerDisplay : MonoBehaviour
     {
+        // How long a fish model is in its bag, in metres.
+        private const float BagFishLength = 0.15f;
+        // Any bigger and a fish would poke out of its bag.
+        private const float BagMaxSize = 1.2f;
         private const float CarrySpacing = 0.22f;
         private const float ItemTouchSize = 0.24f;
 
@@ -120,12 +124,8 @@ namespace CatQuarium.Shop.Customers
             if (fish == null) return;
 
             FishSO species = fishing.Fish[goods.Item];
-            MaterialPropertyBlock block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor", goods.Fish.Mutated ? species.MutantColour : species.Colour);
-            foreach (Renderer part in fish.GetComponentsInChildren<Renderer>())
-            {
-                part.SetPropertyBlock(block);
-            }
+            fish.localScale = Vector3.one * Mathf.Min(species.Size, BagMaxSize);
+            FishLook.Dress(fish, species, goods.Fish.Mutated, BagFishLength, new MaterialPropertyBlock());
         }
 
         private void Place(CounterItem item, int index, GoodsStage stage)

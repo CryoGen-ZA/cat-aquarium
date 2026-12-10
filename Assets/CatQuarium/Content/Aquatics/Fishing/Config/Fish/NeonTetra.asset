@@ -14,8 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
   displayName: Neon Tetra
   water: 2
+  rarity: 0
   rarityWeight: 3
   strength: 0.6
   defaultPrice: 8
   tankSpace: 1
+  size: 0.5
   colour: {r: 0.1, g: 0.85, b: 0.95, a: 1}
+  mutantColour: {r: 1, g: 0.3, b: 0.85, a: 1}
+  sideImage: {fileID: 2800000, guid: 94a797512c110ee18a75fca99b55dfd6, type: 3}
+  thickness: 0.18
+  facesLeft: 0
+  model: {fileID: 4300000, guid: c6e2ff362d30a086ea09cedd5a80b00a, type: 2}
+  modelMaterial: {fileID: 2100000, guid: 8e223271c18f2397f90dc60436667da0, type: 2}
