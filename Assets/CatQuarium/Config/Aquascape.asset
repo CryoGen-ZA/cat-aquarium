@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c81305912e767acea9afa22bee8c7e4, type: 3}
+  m_Name: Aquascape
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Tanks.AquascapeCatalogSO
+  substrates:
+  - id: gravel
+    displayName: Gravel
+    material: {fileID: 2100000, guid: eebdf54ad94ebb0ea88ad70ced020569, type: 2}
+  - id: sand
+    displayName: White sand
+    material: {fileID: 2100000, guid: ae1dc9c8ed7ac3a4886c77b8f07c1161, type: 2}
+  - id: soil
+    displayName: Black soil
+    material: {fileID: 2100000, guid: 23a97bc3c97a25a7bb494246c6086f0f, type: 2}
+  - id: pebbles
+    displayName: Coloured pebbles
+    material: {fileID: 2100000, guid: 6d53d0781725a66ed8daea64b932d02d, type: 2}
+  pieces:
+  - id: rock
+    displayName: Round rock
+    kind: 0
+    prefab: {fileID: 7013098917705504818, guid: f8859aaba49cc240898de2da7c293066, type: 3}
+    variants: []
+  - id: slate
+    displayName: Flat slate
+    kind: 0
+    prefab: {fileID: 1864095201469750722, guid: 910ac67dcde3067759de7b8805761434, type: 3}
+    variants: []
+  - id: spire
+    displayName: Spire stone
+    kind: 0
+    prefab: {fileID: 5682783006908993589, guid: 74fa64c68aee9cc01827a7a69a3ad934, type: 3}
+    variants: []
+  - id: driftwood
+    displayName: Driftwood
+    kind: 0
+    prefab: {fileID: 6214317975657737141, guid: 22fdbda3a7140cadaa235f2e725309c2, type: 3}
+    variants: []
+  - id: arch
+    displayName: Log arch
+    kind: 0
+    prefab: {fileID: 8755086184784513700, guid: f690ca3311bf300f593990bcc94e2000, type: 3}
+    variants: []
+  - id: grass
+    displayName: Tall grass
+    kind: 1
+    prefab: {fileID: 808409977305725865, guid: e4818b6d18877f7fba554b66c531c1ff, type: 3}
+    variants:
+    - {fileID: 8307662475655515989, guid: f1f3c3c22baf1a9efbe0914fc9e6d2b9, type: 3}
+    - {fileID: 5550180958801287973, guid: f928acc9e40654bbdaf7042ad78050fa, type: 3}
+  - id: fern
+    displayName: Fern
+    kind: 1
+    prefab: {fileID: 8263126301430574142, guid: 3ae12ddb57852a8368a1b587f8341d56, type: 3}
+    variants:
+    - {fileID: 4464412858881498635, guid: 79b68b11c06faed758f2e9dc8e61009c, type: 3}
+    - {fileID: 1450798618778318525, guid: 52c42778d1821ca7ca960d20808a0a94, type: 3}
+  - id: redstem
+    displayName: Red stem
+    kind: 1
+    prefab: {fileID: 5952026991041914571, guid: 19cead476e9e1798793f94eead7458a7, type: 3}
+    variants:
+    - {fileID: 7127904452891747082, guid: 654a4342730a2d0f9ba68b6561cbe98f, type: 3}
+    - {fileID: 3752456029872987436, guid: 32f6e9682106cebf6a77dbe3a6d6763f, type: 3}
+  - id: broadleaf
+    displayName: Broad leaf
+    kind: 1
+    prefab: {fileID: 5869447281278760881, guid: c1a74d33139dd738ea2f5a4985591d45, type: 3}
+    variants:
+    - {fileID: 1690546294939809238, guid: d68204546b83047f299d5b79849c5bc8, type: 3}
+    - {fileID: 2525361866761841827, guid: fa2f07bdb5789be058bbba4011e3a8e7, type: 3}
+  - id: moss
+    displayName: Moss carpet
+    kind: 1
+    prefab: {fileID: 5734558711652274316, guid: 58605b9bbcc3f46cc8d7041df303525e, type: 3}
+    variants:
+    - {fileID: 1311811774059860257, guid: 71a8fec8ab5b2f5eeb2e0c843d51a65c, type: 3}
+    - {fileID: 6986119333047792393, guid: 84f3a9f05059fc78ab17d26c18064da8, type: 3}
+  lights:
+  - id: daylight
+    displayName: Daylight
+    colour: {r: 0.95, g: 0.97, b: 1, a: 1}
+    intensity: 0.45
+  - id: warm
+    displayName: Warm
+    colour: {r: 1, g: 0.72, b: 0.42, a: 1}
+    intensity: 0.55
+  - id: moon
+    displayName: Moonlight blue
+    colour: {r: 0.25, g: 0.45, b: 1, a: 1}
+    intensity: 0.7
+  - id: grow
+    displayName: Grow pink
+    colour: {r: 1, g: 0.3, b: 0.8, a: 1}
+    intensity: 0.6
+  - id: off
+    displayName: Off
+    colour: {r: 0, g: 0, b: 0, a: 1}
+    intensity: 0
+  maxPieces: 40
+  minPieceSize: 0.5
+  maxPieceSize: 1.6
+  cellSize: 0.03
+  minHeight: 0.01
+  maxHeight: 0.3
+  startHeight: 0.06
+  mossColour: {r: 0.24, g: 0.42, b: 0.08, a: 1}
+  grassColour: {r: 0.36, g: 0.68, b: 0.16, a: 1}
+  outlineMask: {fileID: 2100000, guid: c86af636e9897978c87cc6e2a14b03b3, type: 2}
+  outlineLine: {fileID: 2100000, guid: f9458b51ab77901bb9d7e024d0de927f, type: 2}
+  outlineColour: {r: 0.9254902, g: 0.65882355, b: 0.20392157, a: 1}
+  outlineWidth: 2
+  minBrushRadius: 0.05
+  maxBrushRadius: 0.3
+  strokeSeconds: 0.067
+  strokeLift: 0.009
+  strokeBlend: 0.4

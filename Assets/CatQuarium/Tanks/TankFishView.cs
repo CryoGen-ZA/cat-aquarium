@@ -17,6 +17,8 @@ namespace CatQuarium.Tanks
         [Tooltip("One metre long along X; copied for each fish.")]
         [SerializeField] private Transform template;
         [SerializeField] private Renderer water;
+        [Tooltip("Where fish swim, if not the whole of the tank's size: width, height and depth from this object up.")]
+        [SerializeField] private Vector3 swimArea;
 
         private readonly List<Transform> _fish = new List<Transform>();
         private MaterialPropertyBlock _properties;
@@ -36,7 +38,7 @@ namespace CatQuarium.Tanks
 
         private void Update()
         {
-            Vector3 size = tank.Tank.Size;
+            Vector3 size = swimArea == Vector3.zero ? tank.Tank.Size : swimArea;
             float halfWidth = size.x * (0.5f - WallGap);
             float halfDepth = size.z * (0.5f - WallGap);
             for (int i = 0; i < _shown; i++)

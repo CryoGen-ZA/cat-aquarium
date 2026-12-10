@@ -648,7 +648,7 @@ namespace CatQuarium.Customers
                 FishSO species = fishing.Fish[want.Item];
                 foreach (FishTank tank in FindObjectsByType<FishTank>())
                 {
-                    for (int i = 0; tank.IsSpawned && i < tank.Contents.Count; i++)
+                    for (int i = 0; tank.IsSpawned && tank.Tank.ForSale && i < tank.Contents.Count; i++)
                     {
                         if (tank.Contents[i].Species != species) continue;
                         if (!ShopWares.TryFindApproach(tank.transform, _shop, agent, _path, out approach)) break;

@@ -294,6 +294,11 @@ namespace CatQuarium.Save
                 }
             }
 
+            if (placed.TryGetComponent(out Aquascape aquascape))
+            {
+                saved.aquascape = Capture(aquascape);
+            }
+
             if (placed.TryGetComponent(out TankShelf tankShelf))
             {
                 for (int i = 0; i < tankShelf.SlotCount; i++)
@@ -309,6 +314,65 @@ namespace CatQuarium.Save
             }
 
             return saved;
+        }
+
+        private static SavedAquascape Capture(Aquascape aquascape)
+        {
+            AquascapeCatalogSO choices = aquascape.Catalog;
+            FishTank tank = aquascape.GetComponent<FishTank>();
+            SavedAquascape saved = new SavedAquascape
+            {
+                substrate = choices.Substrates[aquascape.Substrate].id,
+                light = choices.Lights[aquascape.Lamp].id,
+                heights = aquascape.Field.ToArray(),
+                paint = aquascape.Cover.ToArray(),
+                dirt = tank.Dirt,
+                fish = ToSaved(tank.Contents)
+            };
+
+            for (int i = 0; i < aquascape.PieceCount; i++)
+            {
+                AquaPiece piece = aquascape.GetPiece(i);
+                saved.pieces.Add(new SavedPiece
+                {
+                    item = choices.Pieces[piece.Item].id, variant = piece.Variant,
+                    position = new Vector2(piece.X, piece.Z), rotation = piece.Rotation, size = piece.Size
+                });
+            }
+
+            return saved;
+        }
+
+        private void Restore(SavedAquascape saved, Aquascape aquascape)
+        {
+            // A tank placed before it could be decorated has nothing saved.
+            if (saved == null || string.IsNullOrEmpty(saved.substrate)) return;
+
+            AquascapeCatalogSO choices = aquascape.Catalog;
+            aquascape.Restore(choices.IndexOfSubstrate(saved.substrate), choices.IndexOfLight(saved.light),
+                saved.heights, saved.paint);
+            foreach (SavedPiece piece in saved.pieces)
+            {
+                int item = choices.IndexOfPiece(piece.item);
+                if (!aquascape.TryAddPiece(item, piece.variant, piece.position, piece.Facing(), piece.size))
+                {
+                    Debug.LogWarning($"A saved '{piece.item}' could not go back in its display tank.", this);
+                }
+            }
+
+            Restore(aquascape.GetComponent<FishTank>(), saved.dirt, saved.fish);
+        }
+
+        private void Restore(FishTank tank, float dirt, List<SavedFish> fish)
+        {
+            tank.RestoreDirt(dirt);
+            foreach (FishCatch fishCatch in ToCatches(fish))
+            {
+                if (!tank.TryRestore(fishCatch))
+                {
+                    Debug.LogWarning($"A saved {fishCatch.Species.name} no longer fits its tank.", this);
+                }
+            }
         }
 
         private void Restore(SaveData data)
@@ -416,6 +480,11 @@ namespace CatQuarium.Save
                 }
             }
 
+            if (placed.TryGetComponent(out Aquascape aquascape))
+            {
+                Restore(saved.aquascape, aquascape);
+            }
+
             if (!placed.TryGetComponent(out TankShelf tankShelf)) return;
 
             foreach (SavedTank tank in saved.tanks)
@@ -426,15 +495,7 @@ namespace CatQuarium.Save
                 Transform slot = tankShelf.GetSlot(tank.slot);
                 NetworkObject spawned = Spawn(catalog.Items[item].Prefab, slot.position, slot.rotation);
                 tankShelf.Occupy(tank.slot, spawned.GetComponent<ShelfItem>());
-                FishTank fishTank = spawned.GetComponent<FishTank>();
-                fishTank.RestoreDirt(tank.dirt);
-                foreach (FishCatch fishCatch in ToCatches(tank.fish))
-                {
-                    if (!fishTank.TryRestore(fishCatch))
-                    {
-                        Debug.LogWarning($"A saved {fishCatch.Species.name} no longer fits its tank.", this);
-                    }
-                }
+                Restore(spawned.GetComponent<FishTank>(), tank.dirt, tank.fish);
             }
         }
 

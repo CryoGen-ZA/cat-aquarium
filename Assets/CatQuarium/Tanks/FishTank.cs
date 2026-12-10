@@ -24,6 +24,7 @@ namespace CatQuarium.Tanks
         private readonly SyncVar<float> _dirt = new SyncVar<float>();
 
         private TankInventory _store;
+        private Aquascape _aquascape;
 
         /// Raised after the fish in the tank, or its dirt, change.
         public event Action Changed;
@@ -34,13 +35,15 @@ namespace CatQuarium.Tanks
         public IReadOnlyList<FishCatch> Contents => _contents;
         /// From 0 (clean) to 1.
         public float Dirt => _dirt.Value;
-        public bool CanPickUp => _records.Count == 0;
+        /// Not while it holds fish, or anything a player has arranged in it.
+        public bool CanPickUp => _records.Count == 0 && (_aquascape == null || _aquascape.IsEmpty);
         /// What kind of water its fish have made it.
         public string WaterName => _contents.Count == 0 ? "Empty"
             : _contents[0].Species.IsSaltwater ? "Salt water" : "Fresh water";
 
         private void Awake()
         {
+            _aquascape = GetComponent<Aquascape>();
             _records.OnChange += OnRecordsChanged;
             _dirt.OnChange += OnDirtChanged;
         }

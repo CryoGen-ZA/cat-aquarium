@@ -8,10 +8,12 @@ using UnityEngine.UIElements;
 
 namespace CatQuarium.Tanks
 {
-    /// Screen for the tank you are looking at: moving fish, cleaning it and pricing what is in it.
+    /// Screen for the tank you are looking at: moving fish, cleaning it, and pricing what is in it or, for a display
+    /// tank, going on to decorate it.
     public class TankPanel : InteractionPanel
     {
         [SerializeField] private PlayerFishBucket bucket;
+        [SerializeField] private AquascapePanel decorating;
 
         private readonly List<FishSO> _species = new List<FishSO>();
         private readonly List<PriceRow> _priceRows = new List<PriceRow>();
@@ -19,6 +21,8 @@ namespace CatQuarium.Tanks
         private Label _title;
         private Label _details;
         private Button _clean;
+        private Button _decorate;
+        private VisualElement _priceColumn;
         private ScrollView _priceList;
         private RowList _bucketList;
         private RowList _tankList;
@@ -37,6 +41,8 @@ namespace CatQuarium.Tanks
             _title = Panel.Q<Label>("tankTitle");
             _details = Panel.Q<Label>("tankDetails");
             _clean = Panel.Q<Button>("tankClean");
+            _decorate = Panel.Q<Button>("tankDecorate");
+            _priceColumn = Panel.Q("tankPriceColumn");
             _priceList = Panel.Q<ScrollView>("tankPrices");
             _priceList.Clear();
             _priceRows.Clear();
@@ -46,6 +52,7 @@ namespace CatQuarium.Tanks
             _bucketList.Clicked += Deposit;
             _tankList.Clicked += Withdraw;
             _clean.clicked += Clean;
+            _decorate.clicked += Decorate;
             Hide();
         }
 
@@ -55,6 +62,7 @@ namespace CatQuarium.Tanks
             _bucketList.Clicked -= Deposit;
             _tankList.Clicked -= Withdraw;
             _clean.clicked -= Clean;
+            _decorate.clicked -= Decorate;
             Forget();
         }
 
@@ -82,6 +90,8 @@ namespace CatQuarium.Tanks
             _usedList = _bucketList;
             _usedIndex = 0;
             _counts = (-1, -1);
+            _decorate.EnableInClassList("hidden", !tank.TryGetComponent(out Aquascape _));
+            _priceColumn.EnableInClassList("hidden", !tank.Tank.ForSale);
             Refresh();
         }
 
@@ -124,7 +134,8 @@ namespace CatQuarium.Tanks
             {
                 FishCatch fishCatch = _tank.Contents[i];
                 int value = fishCatch.SaleValue(_prices.Get(fishCatch.Species));
-                _tankList.Add($"{fishCatch.Describe()}   {Money.Format(value)}", bucket.IsFull ? "bucket full" : null);
+                string label = size.ForSale ? $"{fishCatch.Describe()}   {Money.Format(value)}" : fishCatch.Describe();
+                _tankList.Add(label, bucket.IsFull ? "bucket full" : null);
             }
 
             _tankList.End();
@@ -202,6 +213,14 @@ namespace CatQuarium.Tanks
             _usedList = _tankList;
             _usedIndex = index;
             _tank.RequestWithdraw(index, _tank.GetRecord(index));
+        }
+
+        private void Decorate()
+        {
+            if (_tank == null || !_tank.TryGetComponent(out Aquascape aquascape)) return;
+
+            Close();
+            decorating.TryUse(aquascape);
         }
 
         private void Clean()

@@ -11,6 +11,8 @@ namespace CatQuarium.Tanks
 
         public int Space => space;
         public override bool GoesInShelfSlot => true;
+        /// Whether customers can buy the fish in it.
+        public virtual bool ForSale => true;
 
         protected override void OnValidate()
         {

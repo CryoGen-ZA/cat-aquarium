@@ -28,7 +28,7 @@ namespace CatQuarium.Customers
 
             foreach (FishTank tank in Object.FindObjectsByType<FishTank>())
             {
-                if (tank.IsSpawned && tank.Contents.Count > 0) return true;
+                if (tank.IsSpawned && tank.Tank.ForSale && tank.Contents.Count > 0) return true;
             }
 
             return false;
@@ -80,7 +80,8 @@ namespace CatQuarium.Customers
 
             foreach (FishTank tank in Object.FindObjectsByType<FishTank>())
             {
-                if (!tank.IsSpawned || !TryFindApproach(tank.transform, shop, agent, path, out _)) continue;
+                if (!tank.IsSpawned || !tank.Tank.ForSale) continue;
+                if (!TryFindApproach(tank.transform, shop, agent, path, out _)) continue;
 
                 for (int i = 0; i < tank.Contents.Count; i++)
                 {
@@ -126,7 +127,7 @@ namespace CatQuarium.Customers
         {
             foreach (FishTank tank in Object.FindObjectsByType<FishTank>())
             {
-                if (tank.IsSpawned && tank.TryRestore(fishCatch)) return true;
+                if (tank.IsSpawned && tank.Tank.ForSale && tank.TryRestore(fishCatch)) return true;
             }
 
             foreach (PlayerFishBucket bucket in Object.FindObjectsByType<PlayerFishBucket>())

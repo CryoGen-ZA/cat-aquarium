@@ -85,7 +85,10 @@
             <ui:VisualElement class="panel panel--tank">
                 <ui:Label name="tankTitle" class="panel__title" />
                 <ui:Label name="tankDetails" class="panel__details" />
-                <ui:Button name="tankClean" text="Clean tank" class="button clean-tank" />
+                <ui:VisualElement class="tank-actions">
+                    <ui:Button name="tankClean" text="Clean tank" class="button clean-tank" />
+                    <ui:Button name="tankDecorate" text="Decorate" class="button clean-tank hidden" />
+                </ui:VisualElement>
                 <ui:VisualElement class="panel__body panel__columns">
                     <ui:VisualElement class="panel__column">
                         <ui:Label text="Your bucket" class="panel__header" />
@@ -95,7 +98,7 @@
                         <ui:Label text="In the tank" class="panel__header" />
                         <ui:VisualElement name="tankFishList" class="panel__body" />
                     </ui:VisualElement>
-                    <ui:VisualElement class="panel__prices">
+                    <ui:VisualElement name="tankPriceColumn" class="panel__prices">
                         <ui:Label text="Prices" class="panel__header" />
                         <ui:ScrollView name="tankPrices" class="panel__body" />
                     </ui:VisualElement>
@@ -123,6 +126,17 @@
         <ui:VisualElement name="tillPanel" class="till-view hidden" picking-mode="Ignore">
             <ui:Label text="Click money to pick it up, a drawer slot to give change. E or Esc to leave" class="line till-hint" picking-mode="Ignore" />
             <ui:VisualElement name="tillPointer" class="till-pointer hidden" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="aquascapePanel" class="aqua hidden" picking-mode="Ignore">
+            <ui:VisualElement name="aquaSide" class="aqua__side">
+                <ui:Label text="Aquascape" class="panel__title" />
+                <ui:VisualElement name="aquaTabs" class="aqua__tabs" />
+                <ui:VisualElement name="aquaContent" class="aqua__content" />
+                <ui:Label name="aquaStatus" class="aqua__status" />
+                <ui:Label name="aquaHint" class="aqua__hint" />
+            </ui:VisualElement>
+            <ui:VisualElement name="aquaPointer" class="till-pointer hidden" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <ui:VisualElement name="computerPanel" class="computer-panel hidden" picking-mode="Ignore">

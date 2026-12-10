@@ -153,8 +153,10 @@ only come while it is open.
 
 ## Saving
 Host from one of three slots: **New game**, or **Continue** where it was left. The host's game saves when a day ends,
-when hosting stops and when the game is closed. It keeps what is built, shelf stock, tank fish, crates, the day and time,
-the Fins (or debt), the electricity and water used so far that day, whether the shop is open, anything a customer had not yet paid for (it goes back on the shelves), the shop's upgrades, and each player's bucket and personal upgrades (a joined player is recognised by an id kept on their machine). Player positions, rods and
+when hosting stops and when the game is closed. It keeps what is built, shelf stock, tank fish, display tank layouts,
+crates, the day and time, the Fins (or debt), the electricity and water used so far that day, whether the shop is open,
+anything a customer had not yet paid for (it goes back on the shelves), the shop's upgrades, and each player's bucket
+and personal upgrades (a joined player is recognised by an id kept on their machine). Player positions, rods and
 bicycles start fresh.
 
 Saves are `saves/slot1.json` to `slot3.json` in Unity's `persistentDataPath`, with the previous session's file beside
@@ -183,9 +185,9 @@ placed on the floor, an arrow in front points the way they face. Floor items go 
 snaps, but a spot touching a wall, other furniture, dirt or a doorway is refused. Tank shelves hold four tanks. Tanks go only into shelf slots. Only empty tanks, and shelves with no tanks, can be picked
 up. Product shelves and the cash register (where customers pay) also go on the floor.
 
-The **Decoration** tab holds potted plants, a display tank on its own stand and posters. They are only for looks: the
-display tank holds no fish. Posters hang flat on a wall at any height, but not over a window, over something else, or on
-a wall that an upgrade takes down (until it is bought, that includes the main room's side walls).
+The **Decoration** tab holds potted plants, posters and a [display tank](#display-tank) on its own stand. Posters hang
+flat on a wall at any height, but not over a window, over something else, or on a wall that an upgrade takes down (until
+it is bought, that includes the main room's side walls).
 
 Building costs Fins, and the build menu shows each price. What you cannot afford cannot be chosen or placed. Picking an
 item up gives back its full price, so rearranging is free.
@@ -215,6 +217,42 @@ Everything is shared between players and decided by the host.
 Tank sizes and limits are in `Config/Building/`; each species' space and colour are on its fish asset. To add something
 to the build menu, create a `PlaceableSO`, `TankSO` or `WallItemSO`, give it a category and a prefab, and add it to `BuildCatalog`.
 New categories go in `PlaceableCategory`.
+
+## Display tank
+A tank you aquascape yourself, for looks. Tap **E** on it for the usual tank screen (add fish from your bucket, take them
+back, clean it), then press **Decorate**. The camera moves up to the glass, with choices at the side:
+
+- **Substrate**: gravel, white sand, black soil or coloured pebbles. Shape it by holding the button on it with a brush:
+  **Raise**, **Lower**, **Smooth**, or **Level**, which pulls the ground to the height where the drag began (for
+  terraces). **Moss** and **Grass** paint cover onto it, and **Erase** takes it off. **Reset ground** flattens it,
+  keeping the paint.
+- **Hardscape** and **Plants**: pick one and click on the ground to place it. Pieces ride up and down if the ground under
+  them is reshaped. **Clear tank** (two clicks) takes them all out.
+- A rock or piece of wood just placed gets a **gimbal**: drag the red ring to tip it forwards or back, the green one to
+  spin it, the blue one to roll it sideways. **Shift** snaps to 15 degrees. Click any placed hardscape to get its gimbal
+  back, or the ground to put it away. A selected plant gets just the green ring, since plants stay upright.
+- To move something, press **Select / move** (or right click empty ground) to put down what you are placing, then drag
+  it. This works on rocks, wood and plants. Whatever is selected has a thin orange outline.
+- Each plant has three looks. With one chosen, press **V** or click its button again for the next.
+- **Light**: the colour of the tank's lamp, or off.
+
+| Decorating | Keyboard and mouse | Gamepad |
+| --- | --- | --- |
+| Sculpt, place or select | Left click (hold to sculpt) | South button |
+| Move a piece | Drag it | Hold south on it, move the stick |
+| Rotate with the gimbal | Drag a ring (Shift: snap) | Hold south on a ring, move the stick |
+| Next look of the chosen plant | V | East button |
+| Remove the piece pointed at, or put down the chosen one | Right click | West button |
+| Turn a piece | R | Shoulders |
+| Brush or piece size | Mouse wheel | D-pad up, down |
+| Move the pointer | Mouse | Left stick |
+| Done | E or Escape | Y |
+
+Decorating is free. Its fish are not for sale: customers ignore them. They need the same cleaning as in any tank. It
+costs nothing to run, and can be picked up once it holds no fish and no pieces.
+
+Choices and limits are in `Config/Aquascape`. To add a rock or plant, make a prefab of one mesh with its pivot at its
+base and no colliders, and add it to the list there; more looks go in its **Variants**. Each entry's `id` is what saves record, so do not change it.
 
 ## Fish quality
 All fish are the same size. Each sells for its species' price times its quality, from 0x to 4x:
@@ -442,7 +480,7 @@ through a road; lowering the terrain's **Pixel Error** reduces it.
 | `World/` | `Road`, street lamps, `WaterBody`, water depth probe |
 | `Player/` | `FirstPersonController` and the bases for screens, with and without tabs |
 | `Building/` | Build mode, free placing on the shop floor and tank shelves |
-| `Tanks/` | Tank rules, networked tanks, their screen and fish visuals |
+| `Tanks/` | Tank rules, networked tanks, their screen and fish visuals, and display tank aquascaping |
 | `Equipment/` | Hotbar, equipment pick-ups and the rod rack |
 | `Stock/` | Products, crates, carrying, product shelves and ordering |
 | `Computer/` | The backroom computer, its desktop and apps |
@@ -455,7 +493,7 @@ through a road; lowering the terrain's **Pixel Error** reduces it.
 | `Items/` | `Inventory<T>`, a generic size-limited list |
 | `Fishing/` | `FishingSession` (rules), `FishingController` (input and scene), HUD and fish inventory |
 | `Editor/` | The road tool and the NavMesh and lighting bakes |
-| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, free placing, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, running cost, computer pointing and shop expansion rules |
+| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, free placing, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, running cost, aquascaping, computer pointing and shop expansion rules |
 
 Layouts are the `.uxml` files in `UI/`; change colours and sizes in `Game.uss` (screens) and `WorldText.uss` (signs and
 crate labels). Scripts find elements by name, so keep the names when editing a layout. The developer console keeps its

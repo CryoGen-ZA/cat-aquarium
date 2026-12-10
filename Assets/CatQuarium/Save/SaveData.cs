@@ -78,6 +78,42 @@ namespace CatQuarium.Save
         public float yaw;
         public List<SavedSpot> stock = new List<SavedSpot>();
         public List<SavedTank> tanks = new List<SavedTank>();
+        /// Filled only for a display tank.
+        public SavedAquascape aquascape = new SavedAquascape();
+    }
+
+    /// A display tank's contents.
+    [Serializable]
+    public class SavedAquascape
+    {
+        public string substrate;
+        public string light;
+        /// The ground's grid of heights.
+        public byte[] heights;
+        /// The moss and grass painted on it, on the same grid. Missing from older saves.
+        public byte[] paint;
+        public List<SavedPiece> pieces = new List<SavedPiece>();
+        public float dirt;
+        public List<SavedFish> fish = new List<SavedFish>();
+    }
+
+    /// A rock or plant in a display tank.
+    [Serializable]
+    public class SavedPiece
+    {
+        public string item;
+        public Vector2 position;
+        /// Only read from saves made before pieces could be tipped.
+        public float yaw;
+        public Quaternion rotation;
+        public float size;
+        public int variant;
+
+        /// Which way it was turned.
+        public Quaternion Facing()
+        {
+            return Tanks.AquaPiece.IsRotation(rotation) ? rotation : Quaternion.Euler(0f, yaw, 0f);
+        }
     }
 
     /// Products in one spot of a product shelf.

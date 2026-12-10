@@ -704,3 +704,86 @@ Label {
     height: 40px;
     font-size: 26px;
 }
+
+/* Buttons beside each other above a tank's lists */
+.tank-actions {
+    flex-direction: row;
+}
+
+.tank-actions .button {
+    margin-left: 8px;
+    margin-right: 8px;
+}
+
+/* Decorating a display tank: the tank on the left, choices down the right */
+.aqua {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.aqua__side {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 460px;
+    padding: 20px;
+    background-color: rgba(20, 31, 41, 0.94);
+}
+
+.aqua__tabs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin: 10px 0 18px 0;
+}
+
+.aqua__tab {
+    width: 205px;
+    height: 48px;
+    margin-bottom: 8px;
+    font-size: 24px;
+}
+
+.aqua__content {
+    flex-grow: 1;
+}
+
+.aqua__choice {
+    height: 46px;
+    margin-bottom: 8px;
+    font-size: 24px;
+}
+
+/* Brushes, two to a row */
+.aqua__pairs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.aqua__pairs .aqua__choice {
+    width: 205px;
+}
+
+.aqua__header {
+    height: 36px;
+    font-size: 24px;
+}
+
+.aqua__status {
+    height: 36px;
+    font-size: 22px;
+}
+
+.aqua__hint {
+    height: 90px;
+    font-size: 20px;
+}
+
+.button.button--chosen {
+    background-color: rgb(236, 168, 52);
+}
