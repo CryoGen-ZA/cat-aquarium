@@ -3,7 +3,7 @@
 A nature reserve with an ocean, a river and a lake, a town next to it, a first-person controller and a fishing
 minigame, playable in co-op over FishNet.
 
-Open `Scenes/FishingReserve.unity`, press Play and click **Host**. You start on Main Street facing the Fish Shop; walk
+Open `Content/Scenes/FishingReserve.unity`, press Play and click **Host**. You start on Main Street facing the Fish Shop; walk
 west to the end of the street and follow the dirt path through the reserve gate to reach the lake.
 
 ## The town
@@ -16,11 +16,11 @@ Town** rebuilds any that have no `Kit` yet. The Fish Shop got a new facade (fram
 dado and crown mouldings, ceiling beams, pendant fittings, bay markings, desk, rod and crate rack detail); its walls,
 colliders, wings and fittings are the originals, so the upgrade gates are untouched. Every room face has its own
 skirting, dado and crown: the walls an upgrade removes carry theirs in a `Dressing` child, so it goes with them. The
-shop's windows are real openings with clear glass (`Generated/ShopGlass`); other buildings keep the opaque tinted Glass. Bake the lighting and the NavMesh again after changing the town.
+shop's windows are real openings with clear glass (`Content/Environment/World/Materials/ShopGlass`); other buildings keep the opaque tinted Glass. Bake the lighting and the NavMesh again after changing the town.
 
 ## Co-op
 One player hosts. Others type the host's IP address and click **Join** (default port 7770, UDP; over the internet the
-host must forward it). Settings are in `Config/Coop`. Up to 4 players (see Editing the world). Closing the game leaves the session, and if the
+host must forward it). Settings are in `Content/Core/Net/Config/Coop`. Up to 4 players (see Editing the world). Closing the game leaves the session, and if the
 host leaves everyone is returned to the menu.
 
 | Thing | Decided by |
@@ -32,7 +32,7 @@ host leaves everyone is returned to the menu.
 | Who is on the computer | Host (`ComputerTerminal`), one player at a time |
 | Who is at a till, and what is in its drawer | Host (`Till`), one cashier at a time. Change laid out is only seen by the cashier |
 
-Everything stays in one scene, so players can be anywhere in it at once. The player is `Generated/Player.prefab`;
+Everything stays in one scene, so players can be anywhere in it at once. The player is `Content/Player/Prefabs/Player.prefab`;
 `LocalPlayerSetup` turns on input, camera and HUD only for your own cat.
 
 To test two players on one computer, use **Window > Multiplayer > Multiplayer Play Mode**: host in the main Editor and
@@ -72,7 +72,7 @@ leaves. One player uses it at a time. The taskbar shows the Fins and the day, an
   are bought in order, and both kinds are paid for with the business's Fins.
 - **Bills** breaks down the [running costs](#running-costs) by the hour and by the day, and shows what today has used.
 
-The desktop is `UI/Computer.uxml`, drawn to a texture on the monitor (`ComputerDesktop`).
+The desktop is `Content/Shop/Computer/UI/Computer.uxml`, drawn to a texture on the monitor (`ComputerDesktop`).
 
 ## Upgrades
 | Upgrade | For | Effect |
@@ -84,7 +84,7 @@ The desktop is `UI/Computer.uxml`, drawn to a texture on the monitor (`ComputerD
 | Enhanced Bike Speed I-II | Personal | A faster bicycle while you drive |
 | Enhanced Bucket I-III | Personal | The bucket holds 8, 10, then 15 fish instead of 5 |
 
-Names, prices and strengths are in `Config/Upgrades`. Each species' rarity is in `Config/Fish/`; every water needs a
+Names, prices and strengths are in `Content/Shop/Upgrades/Config/Upgrades`. Each species' rarity is in `Content/Aquatics/Fishing/Config/Fish/`; every water needs a
 common one. The host can set a level for free with the console command `Set Upgrade <kind> <level>`.
 
 The wings and breeding rooms are always there, shut off by walls that `UpgradeGate` removes. The lighting is baked once,
@@ -112,11 +112,11 @@ their equipment where they stood.
 Each rod belongs to one rack position. Look at an empty position and press **E** to call its rod back from wherever it
 lies. A rod in someone's hotbar cannot be recalled.
 
-The slot count (2 to 9) is on `Config/Equipment/EquipmentCatalog`. New equipment needs an `EquipmentSO` in that
+The slot count (2 to 9) is on `Content/Player/Equipment/Config/EquipmentCatalog`. New equipment needs an `EquipmentSO` in that
 catalog, a world prefab with an `EquipmentPickup`, and an entry in the player's `PlayerHotbar` held visuals.
 
 ## Fins
-The shop's money, shared by everyone and shown at the top right. A new game starts with 500 (`Config/Economy`). Sales
+The shop's money, shared by everyone and shown at the top right. A new game starts with 500 (`Content/Shop/Economy/Config/Economy`). Sales
 to customers earn it and building spends it. The host can change it from the developer console with `Add Fins <amount>`.
 Amounts are held as whole cents (`Money`), and config assets are written in Fins.
 
@@ -143,8 +143,8 @@ The shop pays rent, electricity and water. The bill is taken when someone presse
 | Breeding Room I, II | 40, 60 | 1.25, 2.00 | 1.25, 2.00 |
 
 Shelves cost nothing to run, and nor do personal upgrades. Each tier owned adds its own costs. The rent of the empty
-shop and the hours in a day are in `Config/Economy`; everything else is **Running Costs** on the item's asset in
-`Config/Building/` or the tier in `Config/Upgrades`. The build menu and the upgrade tree show what each will add.
+shop and the hours in a day are in `Content/Shop/Economy/Config/Economy`; everything else is **Running Costs** on the item's asset in
+`Content/Shop/Building/Config/` (tanks in `Content/Aquatics/Tanks/Config/`) or the tier in `Content/Shop/Upgrades/Config/Upgrades`. The build menu and the upgrade tree show what each will add.
 
 ## Opening the shop
 The sign beside the Fish Shop door opens and closes the shop (look at it and press E). It starts closed, and ending the
@@ -175,7 +175,7 @@ wheel that turns less the faster you go, and a visual lean into corners. Pedalli
 pull, and a stopped, braked bicycle stays put on a hill. The driver's machine simulates the bicycle, and
 the host does while nobody drives, holding a parking brake. It cannot be ridden into the Fish Shop (any building with a
 `NoRidingZone`, which every building you can enter needs) or into more than shallow water. Tune it in
-`Config/Bicycle`.
+`Content/Environment/Vehicles/Config/Bicycle`.
 
 ## Fish Shop and tanks
 Walk into the Fish Shop and press **B** for the build menu, which has a tab for each category (gamepad: d-pad left and
@@ -203,7 +203,7 @@ item up gives back its full price, so rearranging is free.
 | Display tank | 120 |
 
 A new shop's 500 Fins buy a tank shelf, a cash register and two small tanks, with 150 left. Prices are on the assets in
-`Config/Building/`.
+`Content/Shop/Building/Config/` and `Content/Aquatics/Tanks/Config/`.
 
 Looking at a tank puts a circle on the crosshair with its name, water, space used and dirt. Tap **E** to open its
 screen, where you move fish between it and your bucket, clean it and price its fish. Or hold **E** for two choices
@@ -214,7 +214,7 @@ A fish is accepted if there is space for its species and its water matches: salt
 
 Everything is shared between players and decided by the host.
 
-Tank sizes and limits are in `Config/Building/`; each species' space and colour are on its fish asset. To add something
+Tank sizes and limits are in `Content/Aquatics/Tanks/Config/`; each species' space and colour are on its fish asset. To add something
 to the build menu, create a `PlaceableSO`, `TankSO` or `WallItemSO`, give it a category and a prefab, and add it to `BuildCatalog`.
 New categories go in `PlaceableCategory`.
 
@@ -251,7 +251,7 @@ back, clean it), then press **Decorate**. The camera moves up to the glass, with
 Decorating is free. Its fish are not for sale: customers ignore them. They need the same cleaning as in any tank. It
 costs nothing to run, and can be picked up once it holds no fish and no pieces.
 
-Choices and limits are in `Config/Aquascape`. To add a rock or plant, make a prefab of one mesh with its pivot at its
+Choices and limits are in `Content/Aquatics/Tanks/Config/Aquascape`. To add a rock or plant, make a prefab of one mesh with its pivot at its
 base and no colliders, and add it to the list there; more looks go in its **Variants**. Each entry's `id` is what saves record, so do not change it.
 
 ## Fish quality
@@ -260,16 +260,16 @@ All fish are the same size. Each sells for its species' price times its quality,
 
 * **Base quality** (0 to 1) is rolled when the fish is caught.
 * **Condition** (-1 to 1) starts at 0. Whatever a fish loses comes off the best it can ever reach.
-* **Mutation** (+1) is a rare colour, rolled when caught (`Config/Fishing` has the chance).
+* **Mutation** (+1) is a rare colour, rolled when caught (`Content/Aquatics/Fishing/Config/Fishing` has the chance).
 
 A tank with fish gets dirty; the water turns murky and cleaning it (see Fish Shop and tanks) resets it. Fish gain condition
 while the tank is under half dirty and lose it above that. Fish in a bucket do not change. Rates are in
-`Config/TankCare`.
+`Content/Aquatics/Tanks/Config/TankCare`.
 
 ## Prices
 One price covers every item of a product or species, and is shared by all players. For a product, look at a stocked
 shelf spot with empty hands and press **E**. For fish, use the price column of a tank holding that species. Starting
-prices are on each product and fish asset; the highest allowed is in `Config/Economy`. Prices change in steps down to 0.05.
+prices are on each product and fish asset; the highest allowed is in `Content/Shop/Economy/Config/Economy`. Prices change in steps down to 0.05.
 
 Prices show in the world: a tag on the shelf edge under each stocked product, and tags low on a tank's glass for the
 species inside (up to four lines, the last counting any that do not fit). Fish tags show the species price, not what a
@@ -288,7 +288,7 @@ its arrow faces where customers should stand; you serve from the other side.
 5. Give change by clicking drawer slots; click a piece on the counter to put it back. The register's screen shows the
    total, what you received and the change due. Press **Done** on it. Too little is refused; any extra is lost to the
    shop. Notes and coins are 500, 200, 100, 50, 20, 10, 5, 2, 1, 0.50, 0.20, 0.10 and 0.05, and the drawer never runs
-   out. What they look like is in `Config/Currency`.
+   out. What they look like is in `Content/Shop/Checkout/Config/Currency`.
 
 Leaving the till keeps the money already put away; change lying out goes back in the drawer.
 
@@ -298,11 +298,11 @@ Dearer than the default price, a thing may be refused; at twice the default nobo
 left waiting for a fish, a cat gives up on it; left in the queue or at the register, it walks out and its goods go back.
 After closing, cats holding something may still pay. A register cannot be picked up while anyone is queuing at it.
 
-Numbers, timings and tolerance are in `Config/Customers`. The host can send one with `Spawn Customer` in the developer
+Numbers, timings and tolerance are in `Content/Shop/Customers/Config/Customers`. The host can send one with `Spawn Customer` in the developer
 console.
 
 ### How they decide
-`Config/CustomerVisit` is a Unity Behavior graph holding the order of a visit; double-click it to view or edit it, and
+`Content/Shop/Customers/Config/CustomerVisit` is a Unity Behavior graph holding the order of a visit; double-click it to view or edit it, and
 select a running customer on the host to watch it. Its nodes (`Customers/Nodes`) only call the matching step on
 `Customer`.
 
@@ -336,8 +336,8 @@ sale take off up to 30%. Visits cut short by closing the shop do not count.
 | How high a price they accept | 15% less to 15% more | adds to it |
 
 A higher accepted price means you can raise your [price tags](#prices) before cats say "too pricey". The **Store
-status** tab of the [player menu](#player-menu) shows where you stand. Numbers are in `Config/Reputation`, and what
-each decoration is worth is on its asset in `Config/Building`. In the developer console, `Set Reputation <0-100>` helps
+status** tab of the [player menu](#player-menu) shows where you stand. Numbers are in `Content/Shop/Reputation/Config/Reputation`, and what
+each decoration is worth is on its asset in `Content/Shop/Building/Config`. In the developer console, `Set Reputation <0-100>` helps
 with testing.
 
 ## Cleaning
@@ -352,12 +352,12 @@ patch and **hold E**.
 | 20 or more | No new customers until you clean; a warning is shown |
 
 Nothing can be built on top of a patch. Dirt is shared between players and saved. How often dirt appears, the
-thresholds and the mopping time are in `Config/Dirt`; the mud colour is on the `Generated/Grime` materials. In the
+thresholds and the mopping time are in `Content/Shop/Cleaning/Config/Dirt`; the mud colour is on the `Content/Shop/Cleaning/Materials/Grime` materials. In the
 developer console, `Add Dirt <count>` and `Clean Floor` help with testing.
 
 ## Music
 
-`Content/Audio/Music/GameLoopMusic.wav` plays while you are in the world: it fades in when you host or join and fades
+`Content/Environment/Audio/Music/GameLoopMusic.wav` plays while you are in the world: it fades in when you host or join and fades
 out when you leave. Each player hears their own.
 
 To play music from code, pass a `MusicSO` (Create > Cat-Quarium > Music) to `CatQuarium.Audio.Music`:
@@ -368,7 +368,7 @@ Music.Stop();      // fades out
 ```
 
 The asset holds the clip, volume, pitch, looping and fade length. Volume and pitch edits are heard at once. The game
-loop's is `Config/Music/GameLoop`.
+loop's is `Content/Environment/Audio/Config/GameLoop`.
 
 ## Townsfolk
 Grey cats wander the town: they walk to a spot, pause and pick another. They never go into the Fish Shop, which only
@@ -376,7 +376,7 @@ customers do (its floor is the `Shop` NavMesh area). They walk around buildings,
 other. They have no colliders, so they never block players, and they pass through bicycles and dropped things.
 The host moves them; nothing is saved. They prefer pavements and crossings to walking along the road.
 
-Their speed, pauses and range are in `Config/TownNpc`; each one is an object under `Townsfolk` in the scene. Paths
+Their speed, pauses and range are in `Content/Environment/Npc/Config/TownNpc`; each one is an object under `Townsfolk` in the scene. Paths
 use a NavMesh (AI Navigation package): run **Cat-Quarium > Bake NavMesh** after moving anything.
 The walker's size is the agent type in **Window > AI > Navigation**.
 
@@ -386,12 +386,12 @@ Day** on the backroom computer's taskbar, which pays the [running costs](#runnin
 everyone. The host runs the clock.
 
 As the sun reaches the horizon the moon rises opposite it, giving a faint blue light with shadows, and stays up until the
-day is ended. Its colour, strength, height, direction and the night sky's brightness are in `Config/Day`.
+day is ended. Its colour, strength, height, direction and the night sky's brightness are in `Content/Environment/Day/Config/Day`.
 
 The bar at the top of the screen shows the day: each part as wide as it is long, a marker for the time now and the day
 number.
 
-Lengths, timed events, lighting and the sunrise, sun and moon icons are in `Config/Day`. To put your own icon on the
+Lengths, timed events, lighting and the sunrise, sun and moon icons are in `Content/Environment/Day/Config/Day`. To put your own icon on the
 bar, give a timed event an **Icon** (any sprite); it sits under the bar at that time. A timed event has a name, a part of the day and how far through
 it (0 to 1). Night events not yet reached when the day is ended are skipped.
 
@@ -441,7 +441,7 @@ them and Esc closes. While it is open the cat ignores input.
 `Time Scale [scale]` (host only) speeds up or slows down the game, from 0 to 20; `Time Scale 1` is normal. It drives
 the day clock for everyone, but other players' movement stays at normal speed. It resets when the host stops.
 
-Adding commands is described in `DevConsole/README.md`; this game's own are in `DevCommands/`.
+Adding commands is described in `Content/Core/DevConsole/README.md`; this game's own are in `Scripts/Core/DevCommands/`.
 
 ## Stock
 Order crates in the computer's **Stock** app. Each costs its product's crate price and appears at once on one of eight
@@ -455,21 +455,36 @@ takes nothing but crates (dropped equipment lands at your feet) and cannot be mo
 `ReservedSpot`.
 While carrying you cannot fish or build. A player who disconnects drops their crate where they stood.
 
-Products, with their crate prices and counts per crate and per spot, are in `Config/Products/`. To add one, create a `ProductSO` and add
+Products, with their crate prices and counts per crate and per spot, are in `Content/Shop/Stock/Config/`. To add one, create a `ProductSO` and add
 it to `ProductCatalog`; give it a `visual` prefab (about 0.2 m wide, pivot at its base).
 
 Bindings come from `Assets/InputSystem_Actions.inputactions` (the `Player` map).
 
 ## Tuning
-Assets in `Config/`: `TownNpc` (how the townsfolk wander), `PlayerMovement`, `Fishing` (cast, bite and reel
-values, bucket size, mutation chance and the fish list) and one asset per species in `Config/Fish/`.
+Each feature keeps its settings in a `Config/` folder under `Content/`: `TownNpc` (how the townsfolk wander),
+`PlayerMovement`, `Fishing` (cast, bite and reel values, bucket size, mutation chance and the fish list) and one asset per
+species in `Content/Aquatics/Fishing/Config/Fish/`.
 
 To add a fish, use **Create > Cat-Quarium > Fish**, give it one water type, and add it to the list in `Fishing`.
 
+## Editing items
+
+**Cat-Quarium > Item Editor** lists everything in the game's catalogs on six tabs: buildables, products, fish,
+equipment, upgrades and display tank decor.
+
+- **Prices** can be typed straight into the list. They are whole Fins.
+- Selecting an item shows all its settings, and for anything with a model, the **mesh** and **material** of each part.
+  Changing one saves it into the prefab.
+- **Icon** is optional. Buildables show it in the build menu, products in the computer's Stock app, and equipment in
+  the hotbar. To use an image as an icon, set its Texture Type to *Sprite (2D and UI)*.
+- **Duplicate** makes a new item from the selected one, with its own prefab, and adds it to the end of its catalog.
+  Don't reorder or remove catalog entries: saves and co-op refer to items by their place in the list.
+  Equipment and upgrades can't be duplicated, as a new one needs code to do anything.
+
 ## Editing the world
-`Scenes/FishingReserve.unity` is the only record of the world's layout: move, add and delete things in the Editor as
-usual. Nothing regenerates it. The prefabs, materials and terrain in `Generated/` are ordinary assets, edited by hand
-too, despite the folder's name.
+`Content/Scenes/FishingReserve.unity` is the only record of the world's layout: move, add and delete things in the Editor as
+usual. Nothing regenerates it. The prefabs, materials and terrain in `Content/` are ordinary assets, edited by hand
+too.
 
 After changing the layout:
 - **Cat-Quarium > Bake NavMesh** after moving anything people walk on or around. It bakes the whole shop as open and
@@ -501,38 +516,47 @@ they are not cut where new roads cross them. On slopes seen from far away, the t
 through a road; lowering the terrain's **Pixel Error** reduces it.
 
 ## Code
+`Scripts/` holds the code and `Content/` everything else, grouped the same way: a feature's prefabs, materials and
+settings are under the same path in `Content/` as its code is in `Scripts/`. Namespaces follow the path below
+`Scripts/` (`Scripts/Aquatics/Tanks` is `CatQuarium.Aquatics.Tanks`).
+
 | Folder | Contents |
 | --- | --- |
-| `DevConsole/` | The developer console, with no game code, and its tests |
-| `DevCommands/` | This game's console commands and input blocking |
-| `Day/` | The shared clock, its events, lighting, HUD timeline and End of Day button |
-| `Events/` | `EventBus<T>` |
-| `Economy/` | The business's Fins, their counter, prices, and what a thing costs to run |
-| `Reputation/` | The shop's reputation and decoration bonus, and the stars that show it |
-| `Expenses/` | Metering and paying the running costs |
-| `Shop/` | The open/closed sign |
-| `Npc/` | The wandering townsfolk and their settings |
-| `World/` | `Road`, street lamps, `WaterBody`, water depth probe |
 | `Player/` | `FirstPersonController` and the bases for screens, with and without tabs |
-| `Building/` | Build mode, free placing on the shop floor and tank shelves |
-| `Tanks/` | Tank rules, networked tanks, their screen and fish visuals, and display tank aquascaping |
-| `Equipment/` | Hotbar, equipment pick-ups and the rod rack |
-| `Stock/` | Products, crates, carrying, product shelves and ordering |
-| `Computer/` | The backroom computer, its desktop and apps |
-| `Menu/` | The player's own screen: inventory and store status |
-| `Upgrades/` | The upgrade catalog, who owns what, and the shop's removable walls |
-| `Interaction/` | The interact button and the screens it opens |
-| `UI/` | All screen and world UI (UI Toolkit): layouts, styles, theme and the shared scrolling list |
-| `Net/` | Co-op settings and the host/join menu |
-| `Vehicles/` | Bicycles: motor, wheels, lean, chase camera, the networked bike, the stand, the rider and no-riding zones |
-| `Items/` | `Inventory<T>`, a generic size-limited list |
-| `Fishing/` | `FishingSession` (rules), `FishingController` (input and scene), HUD and fish inventory |
-| `Editor/` | The road tool and the NavMesh and lighting bakes |
-| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, free placing, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, running cost, aquascaping, computer pointing and shop expansion rules |
+| `Player/Equipment/` | Hotbar, equipment pick-ups and the rod rack |
+| `Player/Interaction/` | The interact button and the screens it opens |
+| `Player/Menu/` | The player's own screen: inventory and store status |
+| `Shop/` | The open/closed sign |
+| `Shop/Building/` | Build mode, free placing on the shop floor and tank shelves |
+| `Shop/Checkout/` | The register, the till and money |
+| `Shop/Cleaning/` | Dirt on the floor and mopping it |
+| `Shop/Computer/` | The backroom computer, its desktop and apps |
+| `Shop/Customers/` | Customers, their behaviour graph and its steps |
+| `Shop/Economy/` | The business's Fins, their counter, prices, and what a thing costs to run |
+| `Shop/Expenses/` | Metering and paying the running costs |
+| `Shop/Reputation/` | The shop's reputation and decoration bonus, and the stars that show it |
+| `Shop/Stock/` | Products, crates, carrying, product shelves and ordering |
+| `Shop/Upgrades/` | The upgrade catalog, who owns what, and the shop's removable walls |
+| `Aquatics/Fishing/` | `FishingSession` (rules), `FishingController` (input and scene), HUD and fish inventory |
+| `Aquatics/Tanks/` | Tank rules, networked tanks, their screen and fish visuals, and display tank aquascaping |
+| `Environment/Audio/` | The music |
+| `Environment/Day/` | The shared clock, its events, lighting, HUD timeline and End of Day button |
+| `Environment/Npc/` | The wandering townsfolk and their settings |
+| `Environment/Vehicles/` | Bicycles: motor, wheels, lean, chase camera, the networked bike, the stand, the rider and no-riding zones |
+| `Environment/World/` | `Road`, street lamps, `WaterBody`, water depth probe |
+| `Core/DevCommands/` | This game's console commands and input blocking |
+| `Core/DevConsole/` | The developer console, with no game code, and its tests |
+| `Core/Events/` | `EventBus<T>` |
+| `Core/Items/` | `Inventory<T>`, a generic size-limited list |
+| `Core/Net/` | Co-op settings and the host/join menu |
+| `Core/Save/` | Saving and loading |
+| `Core/UI/` | The shared scrolling list and other UI pieces |
+| `Editor/` | The road tool, the NavMesh and lighting bakes, and finding content by name |
+| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, free placing, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, running cost, aquascaping, reputation, computer pointing and shop expansion rules |
 
-Layouts are the `.uxml` files in `UI/`; change colours and sizes in `Game.uss` (screens) and `WorldText.uss` (signs and
-crate labels). Scripts find elements by name, so keep the names when editing a layout. The developer console keeps its
-own styles in `DevConsole/`.
+Layouts are the `.uxml` files in each feature's `UI/` folder under `Content/` (the HUD's is in `Content/Core/UI/`);
+change colours and sizes in `Game.uss` (screens) and `WorldText.uss` (signs and crate labels). Scripts find elements by
+name, so keep the names when editing a layout. The developer console keeps its own styles in `Content/Core/DevConsole/`.
 
 ## Tests
 Test Runner window (EditMode), or with the Editor open: `unity command test run --mode editor`.

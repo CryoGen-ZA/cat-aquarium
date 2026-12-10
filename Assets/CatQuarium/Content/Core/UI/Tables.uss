@@ -1,0 +1,47 @@
+/* Tables of figures, shown on the shop computer and in the player's menu. */
+.app-status {
+    flex-shrink: 0;
+    margin-top: 8px;
+    font-size: 20px;
+}
+
+.stock-line {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.stock-header {
+    height: 40px;
+    -unity-font-style: bold;
+    border-bottom-width: 2px;
+    border-color: rgb(30, 40, 60);
+}
+
+.stock-list {
+    flex-grow: 1;
+}
+
+.stock-row {
+    height: 62px;
+    border-bottom-width: 1px;
+    border-color: rgb(200, 204, 214);
+}
+
+.stock-name {
+    flex-grow: 1;
+}
+
+.stock-icon {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    margin-right: 10px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.bill-amount {
+    flex-shrink: 0;
+    width: 140px;
+    -unity-text-align: middle-right;
+}

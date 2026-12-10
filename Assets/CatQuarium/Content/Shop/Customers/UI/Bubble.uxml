@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../../../Core/UI/WorldText.uss" />
+    <ui:VisualElement class="bubble">
+        <ui:VisualElement class="bubble__card">
+            <ui:Label name="label" class="world-text bubble__text" />
+            <ui:VisualElement name="patience" class="patience hidden">
+                <ui:VisualElement name="patienceFill" class="patience__fill" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

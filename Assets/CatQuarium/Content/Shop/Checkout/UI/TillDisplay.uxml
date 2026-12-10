@@ -1,0 +1,35 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../../../Core/UI/WorldText.uss" />
+    <ui:VisualElement class="till">
+        <ui:VisualElement class="till__header">
+            <ui:Label text="FISH SHOP" class="till__brand" />
+            <ui:Label text="REGISTER" class="till__tag" />
+        </ui:VisualElement>
+        <ui:VisualElement name="idle" class="till__idle">
+            <ui:Label text="Welcome!" class="till__welcome" />
+        </ui:VisualElement>
+        <ui:VisualElement name="sale" class="till__sale hidden">
+            <ui:VisualElement name="items" class="till__items" />
+            <ui:VisualElement class="till__figures">
+                <ui:VisualElement class="till__row">
+                    <ui:Label text="Total" class="till__caption" />
+                    <ui:Label name="total" class="till__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="till__row">
+                    <ui:Label text="Received" class="till__caption" />
+                    <ui:Label name="received" class="till__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="till__row">
+                    <ui:Label text="Change out" class="till__caption" />
+                    <ui:Label name="changeOut" class="till__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="till__due">
+                    <ui:Label text="CHANGE DUE" class="till__due-caption" />
+                    <ui:Label name="due" class="till__due-value" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="status" class="till__status" />
+            <ui:Label name="done" text="DONE" class="till__done" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

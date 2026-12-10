@@ -1,4 +1,0 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <ui:Style src="WorldText.uss" />
-    <ui:Label name="label" class="world-text crate-label" />
-</ui:UXML>

@@ -1,4 +1,0 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" authoring-id="508698178">
-    <Style src="project://database/Assets/CatQuarium/UI/WorldText.uss?fileID=7433441132597879392&amp;guid=151c0ce7ab50a5afcacfd17b5d740587&amp;type=3#WorldText"/>
-    <ui:Label name="label" text="TEXT&#10;" class="world-text sign"/>
-</ui:UXML>

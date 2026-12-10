@@ -1,0 +1,827 @@
+.screen {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    color: white;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.hidden {
+    display: none;
+}
+
+Label {
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-center;
+    /* Hints space their parts apart with several spaces. */
+    white-space: pre-wrap;
+}
+
+/* A full-width line of the HUD. */
+.line {
+    position: absolute;
+    left: 0;
+    right: 0;
+}
+
+.crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    margin-top: -3px;
+    background-color: white;
+}
+
+.interact-hint {
+    top: 50%;
+    margin-top: 30px;
+    height: 60px;
+    font-size: 30px;
+}
+
+.message {
+    bottom: 50%;
+    margin-bottom: 190px;
+    height: 60px;
+    font-size: 40px;
+}
+
+.fishing-prompt {
+    bottom: 140px;
+    height: 60px;
+    font-size: 32px;
+}
+
+.build-hint {
+    bottom: 66px;
+    height: 80px;
+    font-size: 24px;
+}
+
+/* Above a carried crate, which fills the bottom of the view. */
+.carry-hint {
+    bottom: 190px;
+    height: 80px;
+    font-size: 24px;
+}
+
+.bucket-count {
+    position: absolute;
+    left: 30px;
+    top: 20px;
+    height: 60px;
+    font-size: 30px;
+    -unity-text-align: middle-left;
+}
+
+/* The business's money */
+.fins {
+    position: absolute;
+    right: 30px;
+    top: 20px;
+    height: 60px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.fins__icon {
+    width: 56px;
+    height: 56px;
+    margin-right: 10px;
+}
+
+.fins__amount {
+    font-size: 34px;
+    color: rgb(255, 222, 90);
+}
+
+.reputation-counter {
+    position: absolute;
+    right: 30px;
+    top: 84px;
+}
+
+.reputation {
+    flex-shrink: 0;
+    margin-bottom: 10px;
+}
+
+.reputation__line {
+    flex-direction: row;
+    align-items: center;
+}
+
+.reputation__title {
+    font-size: 26px;
+    margin-right: 16px;
+}
+
+.dirt-warning {
+    position: absolute;
+    right: 30px;
+    top: 118px;
+    font-size: 24px;
+    color: rgb(222, 160, 100);
+}
+
+/* Fishing bars */
+.bar {
+    position: absolute;
+    left: 50%;
+    margin-left: -250px;
+    width: 500px;
+    height: 28px;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+.bar__fill {
+    height: 100%;
+    width: 0;
+}
+
+.bar__label {
+    position: absolute;
+    right: 50%;
+    margin-right: 265px;
+    height: 28px;
+    font-size: 24px;
+}
+
+.power-bar {
+    bottom: 216px;
+}
+
+.power-fill {
+    background-color: rgb(242, 204, 51);
+}
+
+.tension-bar {
+    bottom: 266px;
+}
+
+.progress-bar {
+    bottom: 226px;
+}
+
+.progress-fill {
+    background-color: rgb(77, 166, 242);
+}
+
+.tension-label {
+    bottom: 266px;
+}
+
+.progress-label {
+    bottom: 226px;
+}
+
+/* Hotbar */
+.hotbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 9px;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.slot {
+    width: 130px;
+    height: 66px;
+    margin: 0 3px;
+    font-size: 20px;
+    background-color: rgba(0, 0, 0, 0.45);
+}
+
+.slot__icon {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    height: 28px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.slot--selected {
+    background-color: rgba(51, 140, 191, 0.9);
+}
+
+/* Day timeline */
+.day-bar {
+    position: absolute;
+    left: 50%;
+    top: 53px;
+    margin-left: -260px;
+    width: 520px;
+    height: 14px;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+.day-segment {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+}
+
+.day-segment--morning {
+    background-color: rgb(242, 153, 89);
+}
+
+.day-segment--afternoon {
+    background-color: rgb(115, 191, 242);
+}
+
+.day-segment--night {
+    background-color: rgb(64, 64, 128);
+}
+
+.day-icon {
+    position: absolute;
+    bottom: 16px;
+    width: 40px;
+    height: 40px;
+    margin-left: -20px;
+}
+
+.day-event-icon {
+    position: absolute;
+    top: 18px;
+    width: 32px;
+    height: 32px;
+    margin-left: -16px;
+}
+
+.day-marker {
+    position: absolute;
+    top: -6px;
+    width: 5px;
+    height: 26px;
+    margin-left: -2.5px;
+    background-color: white;
+}
+
+.day-label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 90px;
+    height: 60px;
+    font-size: 24px;
+}
+
+/* Screens */
+.overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.panel {
+    align-items: center;
+    padding: 10px 20px 18px 20px;
+    background-color: rgba(20, 31, 41, 0.94);
+}
+
+.panel--narrow {
+    width: 900px;
+    height: 700px;
+}
+
+.panel--menu {
+    width: 1200px;
+    height: 760px;
+}
+
+.panel--tank {
+    width: 1880px;
+    height: 760px;
+}
+
+.panel--price {
+    width: 900px;
+    height: 220px;
+}
+
+.panel__title {
+    height: 60px;
+    font-size: 40px;
+}
+
+.panel__close {
+    margin-top: 8px;
+    height: 30px;
+    font-size: 24px;
+}
+
+.panel__details {
+    height: 40px;
+    font-size: 26px;
+}
+
+.panel__header {
+    height: 40px;
+    font-size: 28px;
+}
+
+.panel__body {
+    flex-grow: 1;
+    align-self: stretch;
+}
+
+.panel__columns {
+    flex-direction: row;
+}
+
+.panel__column {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 10px;
+}
+
+/* Lists */
+.row-list {
+    flex-grow: 1;
+}
+
+.row-list__empty {
+    margin-top: 40px;
+    font-size: 28px;
+}
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    height: 56px;
+    margin-bottom: 6px;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.row__icon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    margin-left: 8px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.row__label {
+    flex-grow: 1;
+    /* Long text wraps instead of pushing the buttons off the row. */
+    flex-shrink: 1;
+    min-width: 0;
+    margin-left: 14px;
+    font-size: 24px;
+    -unity-text-align: middle-left;
+}
+
+.button {
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    color: white;
+    background-color: rgb(51, 115, 166);
+}
+
+.button:hover,
+.button:focus {
+    background-color: rgb(71, 161, 232);
+}
+
+.button:disabled,
+.button--refused,
+.button--refused:hover,
+.button--refused:focus {
+    background-color: rgba(51, 115, 166, 0.35);
+}
+
+.button--refused:focus {
+    border-width: 2px;
+    border-color: white;
+}
+
+.row__button {
+    flex-shrink: 0;
+    width: 130px;
+    height: 44px;
+    margin-right: 10px;
+    font-size: 24px;
+}
+
+.clean-tank {
+    width: 260px;
+    height: 44px;
+    margin-bottom: 6px;
+    font-size: 24px;
+}
+
+/* Prices */
+.panel__prices {
+    width: 520px;
+    margin: 0 10px;
+}
+
+/* Too narrow for one line: the buttons drop under the name and price. */
+.panel__prices .row {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+.panel__prices .row__label {
+    /* A minimum this wide takes a whole line to itself. */
+    min-width: 480px;
+    height: 36px;
+}
+
+.price__amount {
+    flex-shrink: 0;
+    width: 170px;
+    font-size: 24px;
+    color: rgb(255, 222, 90);
+}
+
+.price__button {
+    flex-shrink: 0;
+    width: 56px;
+    height: 44px;
+    margin-right: 6px;
+    font-size: 22px;
+}
+
+.covered {
+    display: none;
+}
+
+.computer-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 40px;
+}
+
+.computer-hint {
+    bottom: 4px;
+    height: 30px;
+    font-size: 22px;
+}
+
+/* Build menu tabs */
+.menu-tabs {
+    flex-grow: 1;
+    align-self: stretch;
+}
+
+.menu-tabs .unity-tab-view__header-container {
+    justify-content: center;
+    margin-bottom: 12px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.menu-tabs .unity-tab__header {
+    width: 200px;
+    justify-content: center;
+    padding: 8px 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.menu-tabs .unity-tab__header:hover,
+.menu-tabs .unity-tab__header:checked {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.menu-tabs .unity-tab__header-label {
+    font-size: 28px;
+    color: rgb(170, 185, 200);
+}
+
+.menu-tabs .unity-tab__header:hover .unity-tab__header-label,
+.menu-tabs .unity-tab__header:checked .unity-tab__header-label {
+    color: white;
+}
+
+.menu-tabs .unity-tab__header-underline {
+    height: 4px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.menu-tabs .unity-tab__header:checked .unity-tab__header-underline {
+    background-color: rgb(71, 161, 232);
+}
+
+.menu-tabs .unity-tab-view__content-container,
+.menu-tabs .unity-tab,
+.menu-tabs .unity-tab__content-container {
+    flex-grow: 1;
+}
+
+/* Tables on a dark panel */
+.panel .stock-header {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.panel .stock-row {
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+.panel .stock-line {
+    font-size: 22px;
+}
+
+/* Host and join */
+.connection {
+    width: 960px;
+    height: 640px;
+    justify-content: center;
+}
+
+.connection__slots {
+    align-self: stretch;
+    margin-bottom: 20px;
+}
+
+/* Keeps its space, so the buttons of every slot line up. */
+.invisible {
+    visibility: hidden;
+}
+
+.connection__title {
+    margin-bottom: 20px;
+    font-size: 56px;
+}
+
+.connection__button {
+    width: 400px;
+    height: 64px;
+    margin: 8px 0;
+    font-size: 32px;
+}
+
+.connection__address {
+    width: 400px;
+    height: 56px;
+    margin: 8px 0;
+    font-size: 30px;
+}
+
+.connection__address .unity-base-text-field__input {
+    border-width: 0;
+    color: white;
+    background-color: rgb(64, 71, 82);
+    -unity-text-align: middle-center;
+    --unity-cursor-color: white;
+}
+
+.connection__status {
+    height: 40px;
+    font-size: 24px;
+}
+
+.panel__prices .price__amount {
+    width: 124px;
+    font-size: 22px;
+}
+
+/* Tank wheel: a circle of facts on the crosshair, with choices around it while the button is held. */
+.wheel {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 330px;
+    height: 330px;
+    margin-left: -165px;
+    margin-top: -165px;
+}
+
+.wheel__slices,
+.wheel__slice {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 330px;
+    height: 330px;
+}
+
+/* A slice is drawn in its text colour. */
+.wheel__slice {
+    color: rgba(20, 28, 38, 0.82);
+}
+
+.wheel__slice--chosen {
+    color: rgba(51, 140, 191, 0.95);
+}
+
+.wheel__centre {
+    position: absolute;
+    left: 80px;
+    top: 80px;
+    width: 170px;
+    height: 170px;
+    border-radius: 85px;
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.7);
+    background-color: rgba(20, 28, 38, 0.72);
+    align-items: center;
+    justify-content: center;
+}
+
+.wheel__name {
+    font-size: 19px;
+    -unity-font-style: bold;
+}
+
+.wheel__line {
+    font-size: 16px;
+}
+
+/* Keeps the crosshair clear of the text. */
+.wheel__gap {
+    height: 20px;
+}
+
+.wheel__icon {
+    position: absolute;
+    top: 136px;
+    width: 58px;
+    height: 58px;
+    align-items: center;
+    justify-content: center;
+}
+
+.wheel__icon--left {
+    left: 9px;
+}
+
+.wheel__icon--right {
+    right: 9px;
+}
+
+.info-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 23px;
+    border-width: 3px;
+    border-color: white;
+    font-size: 29px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.sponge {
+    width: 50px;
+    height: 34px;
+    border-radius: 9px;
+    background-color: rgb(247, 208, 70);
+    overflow: hidden;
+}
+
+.sponge__scourer {
+    height: 10px;
+    background-color: rgb(63, 148, 90);
+}
+
+.sponge__hole {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background-color: rgb(205, 160, 35);
+}
+
+.sponge__hole--first {
+    left: 8px;
+    top: 15px;
+}
+
+.sponge__hole--second {
+    left: 23px;
+    top: 22px;
+}
+
+.sponge__hole--third {
+    left: 35px;
+    top: 13px;
+}
+
+/* The gamepad's pointer at the till. */
+.till-pointer {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    margin-left: -13px;
+    margin-top: -13px;
+    border-radius: 13px;
+    border-width: 4px;
+    border-color: white;
+}
+
+.till-view {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.till-hint {
+    top: 16px;
+    height: 40px;
+    font-size: 26px;
+}
+
+/* Buttons beside each other above a tank's lists */
+.tank-actions {
+    flex-direction: row;
+}
+
+.tank-actions .button {
+    margin-left: 8px;
+    margin-right: 8px;
+}
+
+/* Decorating a display tank: the tank on the left, choices down the right */
+.aqua {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.aqua__side {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 460px;
+    padding: 20px;
+    background-color: rgba(20, 31, 41, 0.94);
+}
+
+.aqua__tabs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin: 10px 0 18px 0;
+}
+
+.aqua__tab {
+    width: 205px;
+    height: 48px;
+    margin-bottom: 8px;
+    font-size: 24px;
+}
+
+.aqua__content {
+    flex-grow: 1;
+}
+
+.aqua__choice {
+    height: 46px;
+    margin-bottom: 8px;
+    font-size: 24px;
+}
+
+/* Brushes, two to a row */
+.aqua__pairs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.aqua__pairs .aqua__choice {
+    width: 205px;
+}
+
+.aqua__header {
+    height: 36px;
+    font-size: 24px;
+}
+
+.aqua__status {
+    height: 36px;
+    font-size: 22px;
+}
+
+.aqua__hint {
+    height: 90px;
+    font-size: 20px;
+}
+
+.button.button--chosen {
+    background-color: rgb(236, 168, 52);
+}

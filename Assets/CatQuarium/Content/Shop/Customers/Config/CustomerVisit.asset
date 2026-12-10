@@ -1,0 +1,1751 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-3578652277639911375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c02bb70996b49eba31d0c206e28da24, type: 3}
+  m_Name: CustomerVisit Blackboard
+  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.RuntimeBlackboardAsset
+  VersionTimestamp: 639323422105137410
+  AssetID:
+    m_Value0: 0
+    m_Value1: 0
+  m_Blackboard:
+    m_Variables:
+    - rid: 2844462060362793103
+  m_SharedBlackboardVariableGuids: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 2844462060362793103
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bad8f2220607dac4db5082ff333fafb8, type: 3}
+  m_Name: CustomerVisit
+  m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorAuthoringGraph
+  Blackboard: {fileID: 7145907248791534115}
+  m_Description: 
+  m_Nodes:
+  - rid: 2844462060362793104
+  - rid: 2844462060362793112
+  - rid: 2844462060362793113
+  - rid: 2844462060362793114
+  - rid: 2844462060362793115
+  - rid: 2844462060362793116
+  - rid: 2844462060362793117
+  - rid: 2844462060362793118
+  - rid: 2844462060362793119
+  - rid: 2844462060362793120
+  - rid: 2844462060362793121
+  - rid: 2844462060362793122
+  - rid: 2844462060362793123
+  - rid: 2844462060362793124
+  - rid: 2844462060362793125
+  - rid: 2844462060362793126
+  - rid: 2844462060362793127
+  - rid: 2844462060362793128
+  - rid: 2844462060362793129
+  - rid: 2844462060362793130
+  - rid: 2844462060362793131
+  - rid: 2844462060362793132
+  - rid: 2844462060362793133
+  - rid: 2844462060362793134
+  - rid: 2844462060362793135
+  - rid: 2844462060362793136
+  - rid: 2844462060362793137
+  - rid: 2844462060362793138
+  m_VersionTimestamp: 639323422108866250
+  m_SerializedVersion: 3
+  m_DebugInfo: {fileID: 1508174462082118359}
+  m_RuntimeGraph: {fileID: 4693103752184975834}
+  AssetID:
+    m_Value0: 15344677018652912415
+    m_Value1: 9365030220230474808
+  Story:
+    Story: 
+    StoryVariableNames: []
+    Variables: []
+  m_NodeModelsInfo:
+  - Name: On Start
+    Story: 
+    RuntimeTypeString: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 3335272451348827663
+      m_Value1: 11549843281177505721
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Sequence
+    Story: 
+    RuntimeTypeString: Unity.Behavior.SequenceComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 10181448252506100447
+      m_Value1: 8737116843063128493
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Try In Order
+    Story: 
+    RuntimeTypeString: Unity.Behavior.SelectorComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 11477120919463386923
+      m_Value1: 7730102824742023565
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Enter shop
+    Story: Enter shop
+    RuntimeTypeString: CatQuarium.Shop.Customers.Nodes.EnterShopAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 1558732228851082326
+      m_Value1: 9898788454249263710
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Choose wants
+    Story: Choose wants
+    RuntimeTypeString: CatQuarium.Shop.Customers.Nodes.ChooseWantsAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 15218351341190433258
+      m_Value1: 12931495325617919427
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Repeat Until Failure
+    Story: 
+    RuntimeTypeString: Unity.Behavior.RepeatUntilFailModifier, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 11621593790572692340
+      m_Value1: 10219770791897163173
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Next want
+    Story: Next want
+    RuntimeTypeString: CatQuarium.Shop.Customers.Nodes.NextWantAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 8259616328733617043
+      m_Value1: 4364341516170511582
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Wants a product
+    Story: Wants a product
+    RuntimeTypeString: CatQuarium.Shop.Customers.Nodes.WantsProductAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 12922231450687772696
+      m_Value1: 15766519212474065891
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Go to want
+    Story: Go to want
+    RuntimeTypeString: CatQuarium.Shop.Customers.Nodes.GoToWantAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 15336764057351271976
+      m_Value1: 16566942668624954429
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Take product
+    Story: Take product
+    RuntimeTypeString: CatQuarium.Shop.Customers.Nodes.TakeProductAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 2517463606159883204
+      m_Value1: 6039139194203390473
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Wants a fish
+    Story: Wants a fish
+    RuntimeTypeString: CatQuarium.Shop.Customers.Nodes.WantsFishAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 14282113274876201070
+      m_Value1: 16906238977728505308
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Wait for fish
+    Story: Wait for fish
+    RuntimeTypeString: CatQuarium.Shop.Customers.Nodes.WaitForFishAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 3659932293588471683
+      m_Value1: 11883467280990030712
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Skip want
+    Story: Skip want
+    RuntimeTypeString: CatQuarium.Shop.Customers.Nodes.SkipWantAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 11353252472999570119
+      m_Value1: 8793263080576416900
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Carry on
+    Story: Carry on
+    RuntimeTypeString: CatQuarium.Shop.Customers.Nodes.CarryOnAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 4854402050672089980
+      m_Value1: 16918062006798138481
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Has goods
+    Story: Has goods
+    RuntimeTypeString: CatQuarium.Shop.Customers.Nodes.HasGoodsAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 15889565545104630363
+      m_Value1: 6004065311426627508
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Queue at till
+    Story: Queue at till
+    RuntimeTypeString: CatQuarium.Shop.Customers.Nodes.QueueAtTillAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 4007012852254205203
+      m_Value1: 15517134301808837702
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Unload onto counter
+    Story: Unload onto counter
+    RuntimeTypeString: CatQuarium.Shop.Customers.Nodes.UnloadAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 14759370973777145071
+      m_Value1: 11140750390473821018
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Wait for scanning
+    Story: Wait for scanning
+    RuntimeTypeString: CatQuarium.Shop.Customers.Nodes.WaitForScanningAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 72249602186745
+      m_Value1: 13040810024913484001
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Pay
+    Story: Pay
+    RuntimeTypeString: CatQuarium.Shop.Customers.Nodes.PayAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 3461631691724136334
+      m_Value1: 7578207103269655916
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Give up
+    Story: Give up
+    RuntimeTypeString: CatQuarium.Shop.Customers.Nodes.GiveUpAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 18044832195876443986
+      m_Value1: 1485600995730392611
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Leave
+    Story: Leave
+    RuntimeTypeString: CatQuarium.Shop.Customers.Nodes.LeaveAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 4930228607970707194
+      m_Value1: 17293015168338502468
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  m_Blackboards: []
+  m_MainBlackboardAuthoringAsset: {fileID: 7145907248791534115}
+  m_CommandBuffer:
+    m_Commands: []
+  m_SubgraphsInfo: []
+  m_BlackboardMissingManagedRef: 0
+  m_GraphMissingManagedRef: 0
+  m_HasMissingTypeInManagedRef: 0
+  m_EnumDependencyCache:
+    Entries: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 2844462060362793104
+      type: {class: StartNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 3306.25, y: -170}
+        ID:
+          m_Value0: 9244868179206786011
+          m_Value1: 876590371913914238
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793105
+        NodeType:
+          m_SerializableType: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 3335272451348827663
+          m_Value1: 11549843281177505721
+        m_FieldValues: []
+        Repeat: 0
+        AllowMultipleRepeatsPerTick: 0
+    - rid: 2844462060362793105
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793104
+        m_Connections:
+        - rid: 2844462060362793139
+    - rid: 2844462060362793112
+      type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 3306.25, y: 0}
+        ID:
+          m_Value0: 4210175752663266652
+          m_Value1: 4309727341923028777
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793139
+        - rid: 2844462060362793140
+        NodeType:
+          m_SerializableType: Unity.Behavior.SequenceComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 10181448252506100447
+          m_Value1: 8737116843063128493
+        m_FieldValues: []
+    - rid: 2844462060362793113
+      type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 2702.5, y: 170}
+        ID:
+          m_Value0: 4967722532557934904
+          m_Value1: 5483612080628482261
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793141
+        - rid: 2844462060362793142
+        NodeType:
+          m_SerializableType: Unity.Behavior.SelectorComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 11477120919463386923
+          m_Value1: 7730102824742023565
+        m_FieldValues: []
+    - rid: 2844462060362793114
+      type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 1725, y: 340}
+        ID:
+          m_Value0: 16696984284608227911
+          m_Value1: 12757013151202725239
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793143
+        - rid: 2844462060362793144
+        NodeType:
+          m_SerializableType: Unity.Behavior.SequenceComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 10181448252506100447
+          m_Value1: 8737116843063128493
+        m_FieldValues: []
+    - rid: 2844462060362793115
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 0, y: 510}
+        ID:
+          m_Value0: 5804566903891525012
+          m_Value1: 773615925338496637
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793145
+        - rid: 2844462060362793146
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.EnterShopAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 1558732228851082326
+          m_Value1: 9898788454249263710
+        m_FieldValues: []
+    - rid: 2844462060362793116
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 230, y: 510}
+        ID:
+          m_Value0: 5754304367568335625
+          m_Value1: 18003129363146852013
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793147
+        - rid: 2844462060362793148
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.ChooseWantsAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 15218351341190433258
+          m_Value1: 12931495325617919427
+        m_FieldValues: []
+    - rid: 2844462060362793117
+      type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 1638.75, y: 510}
+        ID:
+          m_Value0: 4961984798618318982
+          m_Value1: 7753199121117588556
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793149
+        - rid: 2844462060362793150
+        NodeType:
+          m_SerializableType: Unity.Behavior.SelectorComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 11477120919463386923
+          m_Value1: 7730102824742023565
+        m_FieldValues: []
+    - rid: 2844462060362793118
+      type: {class: RepeatNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 977.5, y: 680}
+        ID:
+          m_Value0: 12684662567834128929
+          m_Value1: 12710303639201645204
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793151
+        - rid: 2844462060362793152
+        NodeType:
+          m_SerializableType: Unity.Behavior.RepeatUntilFailModifier, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 11621593790572692340
+          m_Value1: 10219770791897163173
+        m_FieldValues: []
+        AllowMultipleRepeatsPerTick: 0
+        <ConditionModels>k__BackingField: []
+        <RequiresAllConditionsTrue>k__BackingField: 0
+        <ShouldTruncateNodeUI>k__BackingField: 0
+        m_RepeatMode: 2
+        <ObserverType>k__BackingField: 0
+        <ReturnFailureOnConditionFail>k__BackingField: 1
+    - rid: 2844462060362793119
+      type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 977.5, y: 850}
+        ID:
+          m_Value0: 4979973177521024862
+          m_Value1: 1566787267987894683
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793153
+        - rid: 2844462060362793154
+        NodeType:
+          m_SerializableType: Unity.Behavior.SequenceComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 10181448252506100447
+          m_Value1: 8737116843063128493
+        m_FieldValues: []
+    - rid: 2844462060362793120
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 460, y: 1020}
+        ID:
+          m_Value0: 12104411539327227512
+          m_Value1: 18283132937510434032
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793155
+        - rid: 2844462060362793156
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.NextWantAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 8259616328733617043
+          m_Value1: 4364341516170511582
+        m_FieldValues: []
+    - rid: 2844462060362793121
+      type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 1495, y: 1020}
+        ID:
+          m_Value0: 13234464484207881445
+          m_Value1: 13798216139167878749
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793157
+        - rid: 2844462060362793158
+        NodeType:
+          m_SerializableType: Unity.Behavior.SelectorComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 11477120919463386923
+          m_Value1: 7730102824742023565
+        m_FieldValues: []
+    - rid: 2844462060362793122
+      type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 920, y: 1190}
+        ID:
+          m_Value0: 1630796398506433565
+          m_Value1: 10761451936599096019
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793159
+        - rid: 2844462060362793160
+        NodeType:
+          m_SerializableType: Unity.Behavior.SequenceComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 10181448252506100447
+          m_Value1: 8737116843063128493
+        m_FieldValues: []
+    - rid: 2844462060362793123
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 690, y: 1360}
+        ID:
+          m_Value0: 14261172099564692548
+          m_Value1: 15140443013555169796
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793161
+        - rid: 2844462060362793162
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.WantsProductAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 12922231450687772696
+          m_Value1: 15766519212474065891
+        m_FieldValues: []
+    - rid: 2844462060362793124
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 920, y: 1360}
+        ID:
+          m_Value0: 4215179547665760465
+          m_Value1: 5811651428136315823
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793163
+        - rid: 2844462060362793164
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.GoToWantAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 15336764057351271976
+          m_Value1: 16566942668624954429
+        m_FieldValues: []
+    - rid: 2844462060362793125
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 1150, y: 1360}
+        ID:
+          m_Value0: 12326466103848353733
+          m_Value1: 12187354843575854274
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793165
+        - rid: 2844462060362793166
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.TakeProductAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 2517463606159883204
+          m_Value1: 6039139194203390473
+        m_FieldValues: []
+    - rid: 2844462060362793126
+      type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 1610, y: 1190}
+        ID:
+          m_Value0: 12646564869402503002
+          m_Value1: 2224701683062458563
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793167
+        - rid: 2844462060362793168
+        NodeType:
+          m_SerializableType: Unity.Behavior.SequenceComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 10181448252506100447
+          m_Value1: 8737116843063128493
+        m_FieldValues: []
+    - rid: 2844462060362793127
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 1380, y: 1360}
+        ID:
+          m_Value0: 14730034200814374498
+          m_Value1: 3969961982704857008
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793169
+        - rid: 2844462060362793170
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.WantsFishAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 14282113274876201070
+          m_Value1: 16906238977728505308
+        m_FieldValues: []
+    - rid: 2844462060362793128
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 1610, y: 1360}
+        ID:
+          m_Value0: 3675497740266055319
+          m_Value1: 4031146047891157746
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793171
+        - rid: 2844462060362793172
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.GoToWantAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 15336764057351271976
+          m_Value1: 16566942668624954429
+        m_FieldValues: []
+    - rid: 2844462060362793129
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 1840, y: 1360}
+        ID:
+          m_Value0: 1175059528082800102
+          m_Value1: 5514543997427407444
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793173
+        - rid: 2844462060362793174
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.WaitForFishAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 3659932293588471683
+          m_Value1: 11883467280990030712
+        m_FieldValues: []
+    - rid: 2844462060362793130
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 2070, y: 1190}
+        ID:
+          m_Value0: 8415111818423738585
+          m_Value1: 17382969363869460262
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793175
+        - rid: 2844462060362793176
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.SkipWantAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 11353252472999570119
+          m_Value1: 8793263080576416900
+        m_FieldValues: []
+    - rid: 2844462060362793131
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 2300, y: 680}
+        ID:
+          m_Value0: 2678314366338511349
+          m_Value1: 14213214571971676635
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793177
+        - rid: 2844462060362793178
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.CarryOnAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 4854402050672089980
+          m_Value1: 16918062006798138481
+        m_FieldValues: []
+    - rid: 2844462060362793132
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 2530, y: 510}
+        ID:
+          m_Value0: 15881111786359239121
+          m_Value1: 16310114056029630438
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793179
+        - rid: 2844462060362793180
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.HasGoodsAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 15889565545104630363
+          m_Value1: 6004065311426627508
+        m_FieldValues: []
+    - rid: 2844462060362793133
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 2760, y: 510}
+        ID:
+          m_Value0: 1471207565618349631
+          m_Value1: 12886728796107861539
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793181
+        - rid: 2844462060362793182
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.QueueAtTillAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 4007012852254205203
+          m_Value1: 15517134301808837702
+        m_FieldValues: []
+    - rid: 2844462060362793134
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 2990, y: 510}
+        ID:
+          m_Value0: 16239924231681168146
+          m_Value1: 7860595563520113502
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793183
+        - rid: 2844462060362793184
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.UnloadAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 14759370973777145071
+          m_Value1: 11140750390473821018
+        m_FieldValues: []
+    - rid: 2844462060362793135
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 3220, y: 510}
+        ID:
+          m_Value0: 13994747828891319317
+          m_Value1: 5836868126189412190
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793185
+        - rid: 2844462060362793186
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.WaitForScanningAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 72249602186745
+          m_Value1: 13040810024913484001
+        m_FieldValues: []
+    - rid: 2844462060362793136
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 3450, y: 510}
+        ID:
+          m_Value0: 6724233599474441937
+          m_Value1: 7531103617536455036
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793187
+        - rid: 2844462060362793188
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.PayAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 3461631691724136334
+          m_Value1: 7578207103269655916
+        m_FieldValues: []
+    - rid: 2844462060362793137
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 3680, y: 340}
+        ID:
+          m_Value0: 13336899867822236034
+          m_Value1: 17503850134177632371
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793189
+        - rid: 2844462060362793190
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.GiveUpAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 18044832195876443986
+          m_Value1: 1485600995730392611
+        m_FieldValues: []
+    - rid: 2844462060362793138
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 3910, y: 170}
+        ID:
+          m_Value0: 9732486464623978688
+          m_Value1: 16430254362233084746
+        Parents: []
+        PortModels:
+        - rid: 2844462060362793191
+        - rid: 2844462060362793192
+        NodeType:
+          m_SerializableType: CatQuarium.Shop.Customers.Nodes.LeaveAction, CatQuarium, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 4930228607970707194
+          m_Value1: 17293015168338502468
+        m_FieldValues: []
+    - rid: 2844462060362793139
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793112
+        m_Connections:
+        - rid: 2844462060362793105
+    - rid: 2844462060362793140
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793112
+        m_Connections:
+        - rid: 2844462060362793141
+        - rid: 2844462060362793191
+    - rid: 2844462060362793141
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793113
+        m_Connections:
+        - rid: 2844462060362793140
+    - rid: 2844462060362793142
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793113
+        m_Connections:
+        - rid: 2844462060362793143
+        - rid: 2844462060362793189
+    - rid: 2844462060362793143
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793114
+        m_Connections:
+        - rid: 2844462060362793142
+    - rid: 2844462060362793144
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793114
+        m_Connections:
+        - rid: 2844462060362793145
+        - rid: 2844462060362793147
+        - rid: 2844462060362793149
+        - rid: 2844462060362793179
+        - rid: 2844462060362793181
+        - rid: 2844462060362793183
+        - rid: 2844462060362793185
+        - rid: 2844462060362793187
+    - rid: 2844462060362793145
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793115
+        m_Connections:
+        - rid: 2844462060362793144
+    - rid: 2844462060362793146
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793115
+        m_Connections: []
+    - rid: 2844462060362793147
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793116
+        m_Connections:
+        - rid: 2844462060362793144
+    - rid: 2844462060362793148
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793116
+        m_Connections: []
+    - rid: 2844462060362793149
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793117
+        m_Connections:
+        - rid: 2844462060362793144
+    - rid: 2844462060362793150
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793117
+        m_Connections:
+        - rid: 2844462060362793151
+        - rid: 2844462060362793177
+    - rid: 2844462060362793151
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793118
+        m_Connections:
+        - rid: 2844462060362793150
+    - rid: 2844462060362793152
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793118
+        m_Connections:
+        - rid: 2844462060362793153
+    - rid: 2844462060362793153
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793119
+        m_Connections:
+        - rid: 2844462060362793152
+    - rid: 2844462060362793154
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793119
+        m_Connections:
+        - rid: 2844462060362793155
+        - rid: 2844462060362793157
+    - rid: 2844462060362793155
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793120
+        m_Connections:
+        - rid: 2844462060362793154
+    - rid: 2844462060362793156
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793120
+        m_Connections: []
+    - rid: 2844462060362793157
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793121
+        m_Connections:
+        - rid: 2844462060362793154
+    - rid: 2844462060362793158
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793121
+        m_Connections:
+        - rid: 2844462060362793159
+        - rid: 2844462060362793167
+        - rid: 2844462060362793175
+    - rid: 2844462060362793159
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793122
+        m_Connections:
+        - rid: 2844462060362793158
+    - rid: 2844462060362793160
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793122
+        m_Connections:
+        - rid: 2844462060362793161
+        - rid: 2844462060362793163
+        - rid: 2844462060362793165
+    - rid: 2844462060362793161
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793123
+        m_Connections:
+        - rid: 2844462060362793160
+    - rid: 2844462060362793162
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793123
+        m_Connections: []
+    - rid: 2844462060362793163
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793124
+        m_Connections:
+        - rid: 2844462060362793160
+    - rid: 2844462060362793164
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793124
+        m_Connections: []
+    - rid: 2844462060362793165
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793125
+        m_Connections:
+        - rid: 2844462060362793160
+    - rid: 2844462060362793166
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793125
+        m_Connections: []
+    - rid: 2844462060362793167
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793126
+        m_Connections:
+        - rid: 2844462060362793158
+    - rid: 2844462060362793168
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793126
+        m_Connections:
+        - rid: 2844462060362793169
+        - rid: 2844462060362793171
+        - rid: 2844462060362793173
+    - rid: 2844462060362793169
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793127
+        m_Connections:
+        - rid: 2844462060362793168
+    - rid: 2844462060362793170
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793127
+        m_Connections: []
+    - rid: 2844462060362793171
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793128
+        m_Connections:
+        - rid: 2844462060362793168
+    - rid: 2844462060362793172
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793128
+        m_Connections: []
+    - rid: 2844462060362793173
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793129
+        m_Connections:
+        - rid: 2844462060362793168
+    - rid: 2844462060362793174
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793129
+        m_Connections: []
+    - rid: 2844462060362793175
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793130
+        m_Connections:
+        - rid: 2844462060362793158
+    - rid: 2844462060362793176
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793130
+        m_Connections: []
+    - rid: 2844462060362793177
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793131
+        m_Connections:
+        - rid: 2844462060362793150
+    - rid: 2844462060362793178
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793131
+        m_Connections: []
+    - rid: 2844462060362793179
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793132
+        m_Connections:
+        - rid: 2844462060362793144
+    - rid: 2844462060362793180
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793132
+        m_Connections: []
+    - rid: 2844462060362793181
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793133
+        m_Connections:
+        - rid: 2844462060362793144
+    - rid: 2844462060362793182
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793133
+        m_Connections: []
+    - rid: 2844462060362793183
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793134
+        m_Connections:
+        - rid: 2844462060362793144
+    - rid: 2844462060362793184
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793134
+        m_Connections: []
+    - rid: 2844462060362793185
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793135
+        m_Connections:
+        - rid: 2844462060362793144
+    - rid: 2844462060362793186
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793135
+        m_Connections: []
+    - rid: 2844462060362793187
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793136
+        m_Connections:
+        - rid: 2844462060362793144
+    - rid: 2844462060362793188
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793136
+        m_Connections: []
+    - rid: 2844462060362793189
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793137
+        m_Connections:
+        - rid: 2844462060362793142
+    - rid: 2844462060362793190
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793137
+        m_Connections: []
+    - rid: 2844462060362793191
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793138
+        m_Connections:
+        - rid: 2844462060362793140
+    - rid: 2844462060362793192
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2844462060362793138
+        m_Connections: []
+--- !u!114 &1508174462082118359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b27bb6d9a2c8d540a10dff10acc543e, type: 3}
+  m_Name: CustomerVisit Debug Info
+  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.BehaviorGraphDebugInfo
+  m_CodeBreakPointsList: []
+--- !u!114 &4693103752184975834
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db920e62f70f420bb33c771449926fa4, type: 3}
+  m_Name: CustomerVisit
+  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.BehaviorGraph
+  Graphs:
+  - rid: 2844462060362793106
+  m_DebugInfo: {fileID: 1508174462082118359}
+  m_WasCompileWithPlaceholderNode: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 2844462060362793106
+      type: {class: BehaviorGraphModule, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        AuthoringAssetID:
+          m_Value0: 15344677018652912415
+          m_Value1: 9365030220230474808
+        m_DebugInfo: {fileID: 1508174462082118359}
+        BlackboardReference:
+          rid: 2844462060362793107
+        BlackboardGroupReferences: []
+        Root:
+          rid: 2844462060362793249
+        m_VersionTimestamp: 639323422108866250
+    - rid: 2844462060362793107
+      type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        m_Blackboard:
+          rid: 2844462060362793109
+        m_Source: {fileID: -3578652277639911375}
+    - rid: 2844462060362793109
+      type: {class: Blackboard, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        m_Variables:
+        - rid: 2844462060362793110
+    - rid: 2844462060362793110
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 0}
+    - rid: 2844462060362793249
+      type: {class: Start, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 9244868179206786011
+          m_Value1: 876590371913914238
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: -2
+        m_Child:
+          rid: 2844462060362793250
+        Repeat: 0
+        AllowMultipleRepeatsPerTick: 0
+    - rid: 2844462060362793250
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 4210175752663266652
+          m_Value1: 4309727341923028777
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793249
+        m_Children:
+        - rid: 2844462060362793251
+        - rid: 2844462060362793252
+        m_RegisteredObservers: []
+    - rid: 2844462060362793251
+      type: {class: SelectorComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 4967722532557934904
+          m_Value1: 5483612080628482261
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793250
+        m_Children:
+        - rid: 2844462060362793253
+        - rid: 2844462060362793254
+        m_RegisteredObservers: []
+    - rid: 2844462060362793252
+      type: {class: LeaveAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 9732486464623978688
+          m_Value1: 16430254362233084746
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793250
+    - rid: 2844462060362793253
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 16696984284608227911
+          m_Value1: 12757013151202725239
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793251
+        m_Children:
+        - rid: 2844462060362793255
+        - rid: 2844462060362793256
+        - rid: 2844462060362793257
+        - rid: 2844462060362793258
+        - rid: 2844462060362793259
+        - rid: 2844462060362793260
+        - rid: 2844462060362793261
+        - rid: 2844462060362793262
+        m_RegisteredObservers: []
+    - rid: 2844462060362793254
+      type: {class: GiveUpAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 13336899867822236034
+          m_Value1: 17503850134177632371
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793251
+    - rid: 2844462060362793255
+      type: {class: EnterShopAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 5804566903891525012
+          m_Value1: 773615925338496637
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793253
+    - rid: 2844462060362793256
+      type: {class: ChooseWantsAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 5754304367568335625
+          m_Value1: 18003129363146852013
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793253
+    - rid: 2844462060362793257
+      type: {class: SelectorComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 4961984798618318982
+          m_Value1: 7753199121117588556
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793253
+        m_Children:
+        - rid: 2844462060362793263
+        - rid: 2844462060362793264
+        m_RegisteredObservers: []
+    - rid: 2844462060362793258
+      type: {class: HasGoodsAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 15881111786359239121
+          m_Value1: 16310114056029630438
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793253
+    - rid: 2844462060362793259
+      type: {class: QueueAtTillAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 1471207565618349631
+          m_Value1: 12886728796107861539
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793253
+    - rid: 2844462060362793260
+      type: {class: UnloadAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 16239924231681168146
+          m_Value1: 7860595563520113502
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793253
+    - rid: 2844462060362793261
+      type: {class: WaitForScanningAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 13994747828891319317
+          m_Value1: 5836868126189412190
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793253
+    - rid: 2844462060362793262
+      type: {class: PayAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 6724233599474441937
+          m_Value1: 7531103617536455036
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793253
+    - rid: 2844462060362793263
+      type: {class: RepeatUntilFailModifier, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 12684662567834128929
+          m_Value1: 12710303639201645204
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793257
+        m_Child:
+          rid: 2844462060362793265
+        m_AllowMultipleRepeatsPerTick: 0
+    - rid: 2844462060362793264
+      type: {class: CarryOnAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 2678314366338511349
+          m_Value1: 14213214571971676635
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793257
+    - rid: 2844462060362793265
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 4979973177521024862
+          m_Value1: 1566787267987894683
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793263
+        m_Children:
+        - rid: 2844462060362793266
+        - rid: 2844462060362793267
+        m_RegisteredObservers: []
+    - rid: 2844462060362793266
+      type: {class: NextWantAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 12104411539327227512
+          m_Value1: 18283132937510434032
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793265
+    - rid: 2844462060362793267
+      type: {class: SelectorComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 13234464484207881445
+          m_Value1: 13798216139167878749
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793265
+        m_Children:
+        - rid: 2844462060362793268
+        - rid: 2844462060362793269
+        - rid: 2844462060362793270
+        m_RegisteredObservers: []
+    - rid: 2844462060362793268
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 1630796398506433565
+          m_Value1: 10761451936599096019
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793267
+        m_Children:
+        - rid: 2844462060362793271
+        - rid: 2844462060362793272
+        - rid: 2844462060362793273
+        m_RegisteredObservers: []
+    - rid: 2844462060362793269
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 12646564869402503002
+          m_Value1: 2224701683062458563
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793267
+        m_Children:
+        - rid: 2844462060362793274
+        - rid: 2844462060362793275
+        - rid: 2844462060362793276
+        m_RegisteredObservers: []
+    - rid: 2844462060362793270
+      type: {class: SkipWantAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 8415111818423738585
+          m_Value1: 17382969363869460262
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793267
+    - rid: 2844462060362793271
+      type: {class: WantsProductAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 14261172099564692548
+          m_Value1: 15140443013555169796
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793268
+    - rid: 2844462060362793272
+      type: {class: GoToWantAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 4215179547665760465
+          m_Value1: 5811651428136315823
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793268
+    - rid: 2844462060362793273
+      type: {class: TakeProductAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 12326466103848353733
+          m_Value1: 12187354843575854274
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793268
+    - rid: 2844462060362793274
+      type: {class: WantsFishAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 14730034200814374498
+          m_Value1: 3969961982704857008
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793269
+    - rid: 2844462060362793275
+      type: {class: GoToWantAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 3675497740266055319
+          m_Value1: 4031146047891157746
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793269
+    - rid: 2844462060362793276
+      type: {class: WaitForFishAction, ns: CatQuarium.Shop.Customers.Nodes, asm: CatQuarium}
+      data:
+        ID:
+          m_Value0: 1175059528082800102
+          m_Value1: 5514543997427407444
+        Graph:
+          rid: 2844462060362793106
+        m_Parent:
+          rid: 2844462060362793269
+--- !u!114 &7145907248791534115
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2dd922ae02c94c87a66e46a10a7319b9, type: 3}
+  m_Name: CustomerVisit Blackboard
+  m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorBlackboardAuthoringAsset
+  AssetID:
+    m_Value0: 0
+    m_Value1: 0
+  m_Variables:
+  - rid: 2844462060362793111
+  m_VersionTimestamp: 639323422105137410
+  m_CommandBuffer:
+    m_Commands: []
+  m_RuntimeBlackboardAsset: {fileID: -3578652277639911375}
+  references:
+    version: 2
+    RefIds:
+    - rid: 2844462060362793111
+      type: {class: 'TypedVariableModel`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: {fileID: 0}
