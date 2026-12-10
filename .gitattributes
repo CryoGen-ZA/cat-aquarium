@@ -74,3 +74,6 @@
 
 # Binary terrain data
 ReserveTerrain.asset filter=lfs diff=lfs merge=lfs -text
+
+# Too big for GitHub as an ordinary file
+Assets/CatQuarium/Content/Scenes/FishingReserve.unity filter=lfs diff=lfs merge=lfs -text
