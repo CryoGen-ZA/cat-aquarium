@@ -50,6 +50,9 @@ namespace CatQuarium.Building
         /// The shop's money in cents, which building is paid from.
         public int Balance => _account != null ? _account.Balance : 0;
 
+        /// How many hours a day's running costs are billed as.
+        public int BilledHoursPerDay => _account != null ? _account.Config.BilledHoursPerDay : 0;
+
         /// Whether there is money enough to build an item.
         public bool CanAfford(PlaceableSO item)
         {
@@ -164,6 +167,12 @@ namespace CatQuarium.Building
                 PlaceableSO item = catalog.Items[_selected];
                 _affordable = CanAfford(item);
                 string cost = _affordable ? Money.Format(item.Price) : $"{Money.Format(item.Price)}, not enough Fins";
+                string running = item.RunningCosts.Describe(BilledHoursPerDay);
+                if (running.Length > 0)
+                {
+                    cost = $"{cost}; runs at {running}";
+                }
+
                 hint.Text = $"Placing: {item.DisplayName} ({cost})\n"
                     + "Click place   R rotate (Shift: fine)   Right click cancel   B menu   X pick up";
                 if (_onDirt)

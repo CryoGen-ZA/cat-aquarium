@@ -15,12 +15,15 @@ namespace CatQuarium.Building
         [SerializeField] private Vector3 size = Vector3.one;
         [Tooltip("What it costs to build, in Fins. Picking it up gives this back.")]
         [SerializeField, Min(0)] private int price;
+        [Tooltip("What it adds to the shop's bills while it is placed.")]
+        [SerializeField] private RunningCosts runningCosts;
         [SerializeField] private NetworkObject prefab;
 
         public string DisplayName => displayName;
         public PlaceableCategory Category => category;
         public Vector3 Size => size;
         public NetworkObject Prefab => prefab;
+        public RunningCosts RunningCosts => runningCosts;
 
         /// What it costs to build, in cents.
         public int Price => Money.FromFins(price);
@@ -33,6 +36,11 @@ namespace CatQuarium.Building
             if (string.IsNullOrWhiteSpace(displayName) || size.x <= 0f || size.y <= 0f || size.z <= 0f)
             {
                 Debug.LogError($"{name}: a placeable needs a display name and a positive size.", this);
+            }
+
+            if (runningCosts.IsNegative)
+            {
+                Debug.LogError($"{name}: running costs cannot be negative.", this);
             }
         }
     }

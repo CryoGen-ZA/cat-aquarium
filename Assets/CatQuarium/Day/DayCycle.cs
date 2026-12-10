@@ -1,3 +1,4 @@
+using System;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
@@ -17,11 +18,17 @@ namespace CatQuarium.Day
 
         private DayTimeline _timeline;
 
+        /// Raised on the host as a day is ended, while the clock still shows it.
+        public event Action Ending;
+
         /// The day number, starting at 1, or 0 until the time is known.
         public int Day => _timeline.Day;
 
         public DayPhase Phase => _timeline.Phase;
         public DaySO Config => config;
+
+        /// Seconds from the start of morning until the clock stops.
+        public float Length => _timeline.Length;
 
         /// Whether the clock has reached night. Right as soon as the clock is set, unlike <see cref="Phase"/>.
         public bool IsNight => _timeline.PhaseAt(_elapsed.Value) == DayPhase.Night;
@@ -84,6 +91,7 @@ namespace CatQuarium.Day
         {
             if (!IsNight) return;
 
+            Ending?.Invoke();
             _elapsed.Value = 0f;
             _day.Value++;
         }

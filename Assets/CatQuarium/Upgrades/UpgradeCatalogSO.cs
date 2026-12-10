@@ -15,19 +15,24 @@ namespace CatQuarium.Upgrades
         [SerializeField] private int price;
         [Tooltip("Speed multiplier for rod, movement and bike; fish held for the bucket. Unused for rooms.")]
         [SerializeField] private float value;
+        [Tooltip("What owning it adds to the shop's bills. Business upgrades only.")]
+        [SerializeField] private RunningCosts runningCosts;
 
         public string Name => name;
         public string Description => description;
         /// Cents it costs.
         public int Price => Money.FromFins(price);
         public float Value => value;
+        public RunningCosts RunningCosts => runningCosts;
 
-        public UpgradeTier(string name, string description, int price, float value = 0f)
+        public UpgradeTier(string name, string description, int price, float value = 0f,
+            RunningCosts runningCosts = default)
         {
             this.name = name;
             this.description = description;
             this.price = price;
             this.value = value;
+            this.runningCosts = runningCosts;
         }
     }
 
@@ -61,12 +66,17 @@ namespace CatQuarium.Upgrades
         [SerializeField] private UpgradeTrack[] tracks =
         {
             new UpgradeTrack(UpgradeKind.StoreExpansion, UpgradeScope.Business, "Store",
-                new UpgradeTier("Store Expansion I", "Opens a wing on the east side of the shop.", 1500),
-                new UpgradeTier("Store Expansion II", "Opens a wing on the west side of the shop.", 3000),
-                new UpgradeTier("Store Expansion III", "Opens a second wing on the west side.", 6000)),
+                new UpgradeTier("Store Expansion I", "Opens a wing on the east side of the shop.", 1500,
+                    runningCosts: new RunningCosts(30, 0.8f, 0f)),
+                new UpgradeTier("Store Expansion II", "Opens a wing on the west side of the shop.", 3000,
+                    runningCosts: new RunningCosts(50, 1.25f, 0f)),
+                new UpgradeTier("Store Expansion III", "Opens a second wing on the west side.", 6000,
+                    runningCosts: new RunningCosts(80, 1.65f, 0f))),
             new UpgradeTrack(UpgradeKind.BreedingRoom, UpgradeScope.Business, "Breeding",
-                new UpgradeTier("Breeding Room I", "A separate room for breeding fish, off the backroom.", 2000),
-                new UpgradeTier("Breeding Room II", "A larger breeding room with more breeding tanks.", 4000)),
+                new UpgradeTier("Breeding Room I", "A separate room for breeding fish, off the backroom.", 2000,
+                    runningCosts: new RunningCosts(40, 1.25f, 1.25f)),
+                new UpgradeTier("Breeding Room II", "A larger breeding room with more breeding tanks.", 4000,
+                    runningCosts: new RunningCosts(60, 2f, 2f))),
             new UpgradeTrack(UpgradeKind.FishingRod, UpgradeScope.Personal, "Fishing rod",
                 new UpgradeTier("Enhanced Fishing Rod I", "Quicker bites and reeling. Rare fish bite.", 300, 1.15f),
                 new UpgradeTier("Enhanced Fishing Rod II", "Quicker bites and reeling. Epic fish bite.", 800, 1.3f),
@@ -139,6 +149,12 @@ namespace CatQuarium.Upgrades
                     if (string.IsNullOrWhiteSpace(tier.Name) || tier.Price < 0 || needsValue && tier.Value <= 0f)
                     {
                         Debug.LogError($"{name}: a {track.Kind} tier needs a name, a price and a positive value.", this);
+                    }
+
+                    // Only the shop's upgrades are billed.
+                    if (tier.RunningCosts.IsNegative || needsValue && !tier.RunningCosts.IsFree)
+                    {
+                        Debug.LogError($"{name}: {tier.Name} has running costs that are negative or never billed.", this);
                     }
                 }
             }

@@ -16,5 +16,9 @@ MonoBehaviour:
   category: 1
   size: {x: 0.8, y: 0.45, z: 0.45}
   price: 100
+  runningCosts:
+    rentPerDay: 0
+    electricityPerHour: 0.4
+    waterPerHour: 0.35
   prefab: {fileID: 8090872262496356894, guid: 288da63b35a342409ba4fa287d50b984, type: 3}
   space: 14

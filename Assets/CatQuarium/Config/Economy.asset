@@ -13,4 +13,6 @@ MonoBehaviour:
   m_Name: Economy
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Economy.EconomySO
   startingFins: 500
+  baseRent: 20
+  billedHoursPerDay: 12
   finIcon: {fileID: 21300000, guid: ffdfb56f2bf7aacba87eb0b722a50040, type: 3}

@@ -74,6 +74,10 @@ Label {
     background-color: rgb(120, 90, 200);
 }
 
+.icon__picture--bills {
+    background-color: rgb(70, 150, 90);
+}
+
 .icon__letter {
     color: white;
     font-size: 56px;
@@ -157,12 +161,6 @@ Label {
     background-color: rgb(150, 156, 168);
 }
 
-.app-status {
-    flex-shrink: 0;
-    margin-top: 8px;
-    font-size: 20px;
-}
-
 .taskbar {
     flex-direction: row;
     align-items: center;
@@ -194,33 +192,6 @@ Label {
 }
 
 /* Stock */
-.stock-line {
-    flex-direction: row;
-    align-items: center;
-    flex-shrink: 0;
-}
-
-.stock-header {
-    height: 40px;
-    -unity-font-style: bold;
-    border-bottom-width: 2px;
-    border-color: rgb(30, 40, 60);
-}
-
-.stock-list {
-    flex-grow: 1;
-}
-
-.stock-row {
-    height: 62px;
-    border-bottom-width: 1px;
-    border-color: rgb(200, 204, 214);
-}
-
-.stock-name {
-    flex-grow: 1;
-}
-
 .stock-count {
     width: 130px;
     -unity-text-align: middle-center;

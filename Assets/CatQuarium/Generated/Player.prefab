@@ -597,11 +597,14 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa315cf1e1a83c87d9c16632833b9bd4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishInventoryPanel
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Menu.PlayerMenuPanel
   player: {fileID: 2830076117649074953}
   document: {fileID: 1960285610803788654}
-  bucket: {fileID: 7785739233069183812}
   toggle: {fileID: 5438522192776429761, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  previousTab: {fileID: 2411907206095950430, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  nextTab: {fileID: 7476244043514120974, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  bucket: {fileID: 7785739233069183812}
+  hotbar: {fileID: 4831766252962463536}
 --- !u!114 &2702323157595949508
 MonoBehaviour:
   m_ObjectHideFlags: 0

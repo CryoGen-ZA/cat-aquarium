@@ -141,7 +141,7 @@ namespace CatQuarium.Tests.EditMode
 
             data.Upgrade();
 
-            Assert.That(data.fins, Is.EqualTo(-1));
+            Assert.That(data.fins, Is.EqualTo(SaveData.NoFins));
         }
     }
 }

@@ -8,6 +8,7 @@ using CatQuarium.Day;
 using CatQuarium.Economy;
 using CatQuarium.Shop;
 using CatQuarium.Events;
+using CatQuarium.Expenses;
 using CatQuarium.Fishing;
 using CatQuarium.Stock;
 using CatQuarium.Tanks;
@@ -200,6 +201,7 @@ namespace CatQuarium.Save
             (int day, float elapsed) = _cycle.Clock;
             SaveData data = new SaveData { day = day, elapsed = elapsed, fins = _account.Balance,
                 shopOpen = _sign.IsOpen };
+            (data.usedElectricity, data.usedWater) = _account.GetComponent<ShopBills>().Metered;
             foreach (KeyValuePair<string, int> price in _account.GetComponent<PriceList>().Chosen)
             {
                 data.prices.Add(new SavedPrice { item = price.Key, price = price.Value });
@@ -314,10 +316,13 @@ namespace CatQuarium.Save
             _cycle.Restore(data.day, data.elapsed);
             // After the clock: the shop is open for a particular day.
             _sign.Restore(data.shopOpen);
-            if (data.fins >= 0)
+            if (data.fins != SaveData.NoFins)
             {
                 _account.Restore(data.fins);
             }
+
+            // After the clock, which the meter carries on from.
+            _account.GetComponent<ShopBills>().Restore(data.usedElectricity, data.usedWater);
 
             // Before the shelves, so that the rooms they stand in are open.
             BusinessUpgrades upgrades = _account.GetComponent<BusinessUpgrades>();

@@ -165,7 +165,7 @@ namespace CatQuarium.Computer
 
             UpgradeTier tier = _selected.Track.Tiers[_selected.Tier - 1];
             string refusal = Refusal(_selected);
-            _name.text = tier.Name;
+            _name.text = $"{tier.Name}   {tier.RunningCosts.Describe(_account.Config.BilledHoursPerDay)}";
             _description.text = refusal == "Locked"
                 ? $"{tier.Description}\nBuy {_selected.Track.Tiers[_selected.Tier - 2].Name} first."
                 : tier.Description;
