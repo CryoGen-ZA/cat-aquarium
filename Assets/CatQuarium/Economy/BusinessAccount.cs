@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace CatQuarium.Economy
 {
-    /// The money the shop has, shared by everyone. The host owns it.
+    /// The money the shop has, shared by everyone. The host owns it. Below nothing, the shop is in debt.
     public class BusinessAccount : NetworkBehaviour
     {
         [SerializeField] private EconomySO config;
@@ -52,10 +52,10 @@ namespace CatQuarium.Economy
             _balance.Value = After(0, balance);
         }
 
-        /// A balance after a change: never below nothing, and never wrapping round at the top.
+        /// A balance after a change, which may leave a debt. Never wraps round at either end.
         public static int After(int balance, int change)
         {
-            return (int)Math.Clamp((long)balance + change, 0L, int.MaxValue);
+            return (int)Math.Clamp((long)balance + change, -int.MaxValue, int.MaxValue);
         }
     }
 }

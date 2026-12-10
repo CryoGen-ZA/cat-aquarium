@@ -140286,6 +140286,7 @@ GameObject:
   - component: {fileID: 1605969146}
   - component: {fileID: 1605969145}
   - component: {fileID: 1605969144}
+  - component: {fileID: 1605969149}
   m_Layer: 0
   m_Name: BusinessAccount
   m_TagString: Untagged
@@ -140413,6 +140414,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1605969149
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1605969143}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62320bacbd2c3dc46835d52af692bb79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Expenses.ShopBills
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 1605969147}
+  _networkObjectCache: {fileID: 0}
 --- !u!1 &1606439521
 GameObject:
   m_ObjectHideFlags: 0

@@ -74,6 +74,10 @@ Label {
     background-color: rgb(120, 90, 200);
 }
 
+.icon__picture--bills {
+    background-color: rgb(70, 150, 90);
+}
+
 .icon__letter {
     color: white;
     font-size: 56px;
@@ -229,6 +233,13 @@ Label {
 .stock-order {
     width: 300px;
     -unity-text-align: middle-center;
+}
+
+/* Bills */
+.bill-amount {
+    flex-shrink: 0;
+    width: 140px;
+    -unity-text-align: middle-right;
 }
 
 /* Upgrades */

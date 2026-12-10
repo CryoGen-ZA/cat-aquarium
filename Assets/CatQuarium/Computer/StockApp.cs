@@ -3,6 +3,7 @@ using CatQuarium.Economy;
 using CatQuarium.Stock;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static CatQuarium.Computer.ComputerTable;
 
 namespace CatQuarium.Computer
 {
@@ -134,23 +135,6 @@ namespace CatQuarium.Computer
         private void Order(int product)
         {
             _carrier.RequestOrder(product);
-        }
-
-        private static VisualElement AddLine(VisualElement parent, string style)
-        {
-            VisualElement line = new VisualElement();
-            line.AddToClassList("stock-line");
-            line.AddToClassList(style);
-            parent.Add(line);
-            return line;
-        }
-
-        private static Label AddCell(VisualElement line, string text, string style)
-        {
-            Label cell = new Label(text);
-            cell.AddToClassList(style);
-            line.Add(cell);
-            return cell;
         }
     }
 }

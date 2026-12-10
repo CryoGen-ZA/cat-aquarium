@@ -129,7 +129,8 @@ namespace CatQuarium.Building
 
                     _items[column].Add(i);
                     PlaceableSO item = catalog.Items[i];
-                    list.Add($"{item.DisplayName}   {Money.Format(item.Price)}",
+                    string running = item.RunningCosts.Describe(builder.BilledHoursPerDay);
+                    list.Add($"{item.DisplayName}   {Money.Format(item.Price)}   {running}",
                         builder.CanAfford(item) ? null : "not enough Fins");
                 }
 

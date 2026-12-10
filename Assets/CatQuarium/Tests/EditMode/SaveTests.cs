@@ -67,6 +67,17 @@ namespace CatQuarium.Tests.EditMode
         }
 
         [Test]
+        public void ADebtAndTodaysUsageAreSaved()
+        {
+            _store.Write(1, new SaveData { fins = -1250, usedElectricity = 37.5f, usedWater = 12.25f }, false);
+
+            Assert.That(_store.Read(1, out SaveData read), Is.EqualTo(SlotState.Used));
+            Assert.That(read.fins, Is.EqualTo(-1250));
+            Assert.That(read.usedElectricity, Is.EqualTo(37.5f));
+            Assert.That(read.usedWater, Is.EqualTo(12.25f));
+        }
+
+        [Test]
         public void ReplacingASaveCanKeepTheOldOne()
         {
             _store.Write(1, new SaveData { day = 1 }, false);

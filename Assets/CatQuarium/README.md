@@ -61,6 +61,7 @@ leaves. One player uses it at a time. The taskbar shows the Fins and the day, an
 - **Stock** lists each product's count on shelves and in crates, and orders crates.
 - **Upgrades** is a skill tree with a **Business** tab (shared by everyone) and a **Personal** tab (your cat only). Tiers
   are bought in order, and both kinds are paid for with the business's Fins.
+- **Bills** breaks down the [running costs](#running-costs) by the hour and by the day, and shows what today has used.
 
 The desktop is `UI/Computer.uxml`, drawn to a texture on the monitor (`ComputerDesktop`).
 
@@ -100,7 +101,33 @@ catalog, a world prefab with an `EquipmentPickup`, and an entry in the player's 
 ## Fins
 The shop's money, shared by everyone and shown at the top right. A new game starts with 500 (`Config/Economy`). Sales
 to customers earn it and building spends it. The host can change it from the developer console with `Add Fins <amount>`.
-Amounts are held as whole cents (`Money`), and config assets are written in whole Fins.
+Amounts are held as whole cents (`Money`), and config assets are written in Fins.
+
+The balance goes below nothing only when the bills cannot be paid. A shop in debt cannot build, order or buy upgrades
+until sales, or picking items up for their refund, bring it back.
+
+## Running costs
+The shop pays rent, electricity and water. The bill is taken when someone presses **End of Day**.
+
+- **Electricity and water** are metered through the day, which is billed as 12 hours (one a minute at the current day
+  length). Removing something stops it adding to the bill, but what it has already used is still owed. Ending the day
+  early bills the remaining hours for whatever is still there, so keeping something all day always costs its full
+  daily figure.
+- **Rent** is a flat daily charge. An empty shop pays only this.
+
+| Source | Rent a day | Electricity an hour | Water an hour |
+| --- | --- | --- | --- |
+| The shop itself | 20 | | |
+| Cash register | | 0.35 | |
+| Small tank | | 0.25 | 0.15 |
+| Medium tank | | 0.40 | 0.35 |
+| Large tank | | 0.65 | 0.60 |
+| Store Expansion I, II, III | 30, 50, 80 | 0.80, 1.25, 1.65 | |
+| Breeding Room I, II | 40, 60 | 1.25, 2.00 | 1.25, 2.00 |
+
+Shelves cost nothing to run, and nor do personal upgrades. Each tier owned adds its own costs. The rent of the empty
+shop and the hours in a day are in `Config/Economy`; everything else is **Running Costs** on the item's asset in
+`Config/Building/` or the tier in `Config/Upgrades`. The build menu and the upgrade tree show what each will add.
 
 ## Opening the shop
 The sign beside the Fish Shop door opens and closes the shop (look at it and press E). It starts closed, and ending the
@@ -110,7 +137,7 @@ only come while it is open.
 ## Saving
 Host from one of three slots: **New game**, or **Continue** where it was left. The host's game saves when a day ends,
 when hosting stops and when the game is closed. It keeps what is built, shelf stock, tank fish, crates, the day and time,
-the Fins, whether the shop is open, anything a customer had not yet paid for (it goes back on the shelves), the shop's upgrades, and each player's bucket and personal upgrades (a joined player is recognised by an id kept on their machine). Player positions, rods and
+the Fins (or debt), the electricity and water used so far that day, whether the shop is open, anything a customer had not yet paid for (it goes back on the shelves), the shop's upgrades, and each player's bucket and personal upgrades (a joined player is recognised by an id kept on their machine). Player positions, rods and
 bicycles start fresh.
 
 Saves are `saves/slot1.json` to `slot3.json` in Unity's `persistentDataPath`, with the previous session's file beside
@@ -259,7 +286,8 @@ The walker's size is the agent type in **Window > AI > Navigation**.
 
 ## Day and night
 A day runs morning, afternoon, night. Night darkens over its set length, then holds until someone presses **End of
-Day** on the backroom computer's taskbar, which starts the next morning for everyone. The host runs the clock; nothing is saved.
+Day** on the backroom computer's taskbar, which pays the [running costs](#running-costs) and starts the next morning for
+everyone. The host runs the clock.
 
 As the sun reaches the horizon the moon rises opposite it, giving a faint blue light with shadows, and stays up until the
 day is ended. Its colour, strength, height, direction and the night sky's brightness are in `Config/Day`.
@@ -380,7 +408,8 @@ through a road; lowering the terrain's **Pixel Error** reduces it.
 | `DevCommands/` | This game's console commands and input blocking |
 | `Day/` | The shared clock, its events, lighting, HUD timeline and End of Day button |
 | `Events/` | `EventBus<T>` |
-| `Economy/` | The business's Fins, their counter, and prices |
+| `Economy/` | The business's Fins, their counter, prices, and what a thing costs to run |
+| `Expenses/` | Metering and paying the running costs |
 | `Shop/` | The open/closed sign |
 | `Npc/` | The wandering townsfolk and their settings |
 | `World/` | `Road`, street lamps, `WaterBody`, water depth probe |
@@ -398,7 +427,7 @@ through a road; lowering the terrain's **Pixel Error** reduces it.
 | `Items/` | `Inventory<T>`, a generic size-limited list |
 | `Fishing/` | `FishingSession` (rules), `FishingController` (input and scene), HUD, fish inventory and its screen |
 | `Editor/` | The road tool and the NavMesh and lighting bakes |
-| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, grid, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, computer pointing and shop expansion rules |
+| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, grid, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, running cost, computer pointing and shop expansion rules |
 
 Layouts are the `.uxml` files in `UI/`; change colours and sizes in `Game.uss` (screens) and `WorldText.uss` (signs and
 crate labels). Scripts find elements by name, so keep the names when editing a layout. The developer console keeps its

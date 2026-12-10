@@ -1,5 +1,6 @@
 using CatQuarium.Day;
 using CatQuarium.Economy;
+using CatQuarium.Expenses;
 using CatQuarium.Stock;
 using CatQuarium.Upgrades;
 using UnityEngine;
@@ -22,6 +23,7 @@ namespace CatQuarium.Computer
 
         private StockApp _stock;
         private UpgradesApp _upgrades;
+        private BillsApp _bills;
         private VisualElement _desktop;
         private VisualElement _screensaver;
         private VisualElement _window;
@@ -54,8 +56,10 @@ namespace CatQuarium.Computer
 
             _stock = new StockApp(root.Q("stockApp"), products);
             _upgrades = new UpgradesApp(root.Q("upgradesApp"));
+            _bills = new BillsApp(root.Q("billsApp"));
             root.Q<Button>("stockIcon").clicked += OpenStock;
             root.Q<Button>("upgradesIcon").clicked += OpenUpgrades;
+            root.Q<Button>("billsIcon").clicked += OpenBills;
             root.Q<Button>("windowClose").clicked += CloseWindow;
             document.panelSettings.SetScreenToPanelSpaceFunction(ToPanel);
             DeliveryArea.Changed += MarkStale;
@@ -86,7 +90,10 @@ namespace CatQuarium.Computer
                 _stale = false;
                 _stock.Refresh();
                 _upgrades.Refresh();
+                _bills.Refresh();
             }
+
+            _bills.Tick();
         }
 
         private void OnDisable()
@@ -96,6 +103,7 @@ namespace CatQuarium.Computer
             {
                 root.Q<Button>("stockIcon").clicked -= OpenStock;
                 root.Q<Button>("upgradesIcon").clicked -= OpenUpgrades;
+                root.Q<Button>("billsIcon").clicked -= OpenBills;
                 root.Q<Button>("windowClose").clicked -= CloseWindow;
             }
 
@@ -114,6 +122,7 @@ namespace CatQuarium.Computer
             _shownDay = 0;
             _stock.Bind(carrier, _account);
             _upgrades.Bind(upgrades, BusinessUpgrades.Instance, _account);
+            _bills.Bind(_account.GetComponent<ShopBills>(), BusinessUpgrades.Instance);
             _screensaver.AddToClassList("hidden");
             _desktop.RemoveFromClassList("hidden");
             CloseWindow();
@@ -136,20 +145,28 @@ namespace CatQuarium.Computer
 
         public void OpenStock()
         {
-            Show("Stock", true);
+            Show("Stock", "stockApp");
         }
 
         public void OpenUpgrades()
         {
-            Show("Upgrades", false);
+            Show("Upgrades", "upgradesApp");
         }
 
-        private void Show(string title, bool stock)
+        public void OpenBills()
+        {
+            Show("Bills", "billsApp");
+        }
+
+        private void Show(string title, string app)
         {
             _windowTitle.text = title;
             _window.RemoveFromClassList("hidden");
-            _window.Q("stockApp").EnableInClassList("hidden", !stock);
-            _window.Q("upgradesApp").EnableInClassList("hidden", stock);
+            foreach (VisualElement each in _window.Q(className: "window__body").Children())
+            {
+                each.EnableInClassList("hidden", each.name != app);
+            }
+
             _stale = true;
         }
 

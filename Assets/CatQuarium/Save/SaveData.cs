@@ -14,13 +14,19 @@ namespace CatQuarium.Save
     {
         /// Raise when a change would stop older saves loading correctly.
         public const int CurrentVersion = 3;
+        /// Marks a save with no money in it. No balance can be this low.
+        public const int NoFins = int.MinValue;
 
         public int version;
         public string savedAtUtc;
         public int day = 1;
         public float elapsed;
-        /// The business's money in cents, or -1 in a save from before there was any.
-        public int fins = -1;
+        /// The business's money in cents, negative for a debt, or <see cref="NoFins"/> in a save from before money.
+        public int fins = NoFins;
+        /// Cents of electricity used so far in the day, still to be billed.
+        public float usedElectricity;
+        /// Cents of water used so far in the day, still to be billed.
+        public float usedWater;
         public bool shopOpen;
         /// The shop's upgrade levels, indexed by <see cref="Upgrades.UpgradeKind"/>.
         public List<int> upgrades = new List<int>();

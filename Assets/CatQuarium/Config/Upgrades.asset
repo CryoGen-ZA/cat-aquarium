@@ -21,14 +21,26 @@ MonoBehaviour:
       description: Opens a wing on the east side of the shop.
       price: 1500
       value: 0
+      runningCosts:
+        rentPerDay: 30
+        electricityPerHour: 0.8
+        waterPerHour: 0
     - name: Store Expansion II
       description: Opens a wing on the west side of the shop.
       price: 3000
       value: 0
+      runningCosts:
+        rentPerDay: 50
+        electricityPerHour: 1.25
+        waterPerHour: 0
     - name: Store Expansion III
       description: Opens a second wing on the west side.
       price: 6000
       value: 0
+      runningCosts:
+        rentPerDay: 80
+        electricityPerHour: 1.65
+        waterPerHour: 0
   - kind: 1
     scope: 0
     title: Breeding
@@ -37,10 +49,18 @@ MonoBehaviour:
       description: A separate room for breeding fish, off the backroom.
       price: 2000
       value: 0
+      runningCosts:
+        rentPerDay: 40
+        electricityPerHour: 1.25
+        waterPerHour: 1.25
     - name: Breeding Room II
       description: A larger breeding room with more breeding tanks.
       price: 4000
       value: 0
+      runningCosts:
+        rentPerDay: 60
+        electricityPerHour: 2
+        waterPerHour: 2
   - kind: 2
     scope: 1
     title: Fishing rod
