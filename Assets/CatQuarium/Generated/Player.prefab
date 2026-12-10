@@ -452,6 +452,7 @@ GameObject:
   - component: {fileID: 459870954838015023}
   - component: {fileID: 3111092015903629370}
   - component: {fileID: 965122464294758406}
+  - component: {fileID: 1452819044496648935}
   m_Layer: 0
   m_Name: HUD
   m_TagString: Untagged
@@ -790,6 +791,19 @@ MonoBehaviour:
   view: {fileID: 6140761360386526017}
   glideSeconds: 0.35
   brushMaterial: {fileID: 2100000, guid: f8a569dda3159f141ad9e0539a3476ca, type: 2}
+--- !u!114 &1452819044496648935
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2005365252226361987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 748052550e74d244c884cdf575482c43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Reputation.ReputationHud
+  document: {fileID: 1960285610803788654}
 --- !u!1 &2611621138194381269
 GameObject:
   m_ObjectHideFlags: 0

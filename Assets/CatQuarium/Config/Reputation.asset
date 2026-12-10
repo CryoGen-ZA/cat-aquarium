@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ef89f570d5871639be2ea5fbcb38c01, type: 3}
+  m_Name: Reputation
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Reputation.ReputationSO
+  start: 50
+  pull: 0.08
+  servedInFull: 100
+  servedBarely: 50
+  leftEmptyHanded: 30
+  ranOutOfPatience: 0
+  shortChangePenalty: 15
+  dirtyFloor: 0.7
+  filthyFloor: 0.4
+  dirtyTanks: 0.7
+  visitors: {x: 0.6, y: 1, z: 1.5}
+  wants: {x: 0.75, y: 1, z: 1.25}
+  prices: {x: 0.85, y: 1, z: 1.15}
+  mostWants: 6
+  repeatWorth: 0.5
+  mostFromDecorations: 15
+  displayTank: 3
+  displayTankDoneUp: 12
+  plantsWanted: 6
+  hardscapeWanted: 3
+  fishWanted: 6
+  furtherTankWorth: 0.5

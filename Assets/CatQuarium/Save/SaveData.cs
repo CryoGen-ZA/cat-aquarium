@@ -16,6 +16,8 @@ namespace CatQuarium.Save
         public const int CurrentVersion = 3;
         /// Marks a save with no money in it. No balance can be this low.
         public const int NoFins = int.MinValue;
+        /// Marks a save from before the shop had a reputation.
+        public const float NoReputation = -1f;
 
         public int version;
         public string savedAtUtc;
@@ -28,6 +30,7 @@ namespace CatQuarium.Save
         /// Cents of water used so far in the day, still to be billed.
         public float usedWater;
         public bool shopOpen;
+        public float reputation = NoReputation;
         /// The shop's upgrade levels, indexed by <see cref="Upgrades.UpgradeKind"/>.
         public List<int> upgrades = new List<int>();
         public List<SavedPlaceable> placed = new List<SavedPlaceable>();

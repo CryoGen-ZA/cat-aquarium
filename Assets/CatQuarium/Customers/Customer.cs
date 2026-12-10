@@ -6,6 +6,7 @@ using CatQuarium.Checkout;
 using CatQuarium.Economy;
 using CatQuarium.Fishing;
 using CatQuarium.Interaction;
+using CatQuarium.Reputation;
 using CatQuarium.Shop;
 using CatQuarium.Stock;
 using CatQuarium.Tanks;
@@ -60,6 +61,7 @@ namespace CatQuarium.Customers
         private ShopDirt _dirt;
         private PriceList _prices;
         private CustomerSpawner _spawner;
+        private ShopReputation _reputation;
         private NavMeshPath _path;
 
         private Transform _target;
@@ -71,6 +73,12 @@ namespace CatQuarium.Customers
         private bool _handedOver;
         private bool _paid;
         private bool _gone;
+        // What the visit is rated by on the way out.
+        private bool _cameIn;
+        private bool _lostPatience;
+        private bool _shortChanged;
+        private bool _shutOut;
+        private bool _rated;
         private string _prompt;
 
         /// Raised after anything other players can see changes.
@@ -152,6 +160,7 @@ namespace CatQuarium.Customers
             _dirt = FindAnyObjectByType<ShopDirt>();
             _prices = FindAnyObjectByType<PriceList>();
             _spawner = FindAnyObjectByType<CustomerSpawner>();
+            _reputation = FindAnyObjectByType<ShopReputation>();
         }
 
         public override void OnStartServer()
@@ -255,6 +264,7 @@ namespace CatQuarium.Customers
         public void Complain()
         {
             _remark.Value = Remark.NotEnoughChange;
+            _shortChanged = true;
             _waited += config.ShortChangeSeconds;
         }
 
@@ -285,12 +295,19 @@ namespace CatQuarium.Customers
 
         public Progress ChooseWants()
         {
+            _cameIn = true;
             // Judged on coming in.
             _grumbling.Value = _dirt != null && _dirt.Level != DirtLevel.Clean;
             ShopWares.List(_shop, agent, _path, fishing, _wares);
             // The host chooses for one customer at a time, so two cannot claim the same thing at once.
             ShoppingRules.RemoveClaimed(_wares, OthersWants());
             int count = _random.Next(config.FewestWants, config.MostWants + 1);
+            if (_reputation != null)
+            {
+                count = ReputationRules.ScaleWants(count, _reputation.Wants, _random.NextDouble(),
+                    _reputation.Config.MostWants);
+            }
+
             ShoppingRules.ChooseWants(_wares, count, _random, _chosen);
             _wants.Clear();
             foreach (Want want in _chosen)
@@ -309,7 +326,11 @@ namespace CatQuarium.Customers
         {
             _prompt = null;
             _current.Value = -1;
-            if (!_sign.IsOpen) return Progress.Failed;
+            if (!_sign.IsOpen)
+            {
+                _shutOut |= AnyPending();
+                return Progress.Failed;
+            }
 
             for (int i = 0; i < _wants.Count; i++)
             {
@@ -414,6 +435,15 @@ namespace CatQuarium.Customers
 
             if (_waited < _limit && _sign.IsOpen) return Progress.Running;
 
+            if (_sign.IsOpen)
+            {
+                _lostPatience = true;
+            }
+            else
+            {
+                _shutOut = true;
+            }
+
             StopWaiting();
             _remark.Value = Remark.WaitedTooLong;
             return Progress.Failed;
@@ -460,11 +490,7 @@ namespace CatQuarium.Customers
 
         public Progress TickQueue()
         {
-            if (_waited >= _limit)
-            {
-                _remark.Value = Remark.WaitedTooLong;
-                return Progress.Failed;
-            }
+            if (_waited >= _limit) return RunOutOfPatience();
 
             int place = Till.PlaceOf(this);
             if (place != _place)
@@ -530,10 +556,7 @@ namespace CatQuarium.Customers
             {
                 if (_goods[i].Stage == GoodsStage.Bagged) continue;
 
-                if (_waited < _limit) return Progress.Running;
-
-                _remark.Value = Remark.WaitedTooLong;
-                return Progress.Failed;
+                return _waited < _limit ? Progress.Running : RunOutOfPatience();
             }
 
             return Progress.Done;
@@ -557,10 +580,7 @@ namespace CatQuarium.Customers
                 return Progress.Done;
             }
 
-            if (_waited < _limit) return Progress.Running;
-
-            _remark.Value = Remark.WaitedTooLong;
-            return Progress.Failed;
+            return _waited < _limit ? Progress.Running : RunOutOfPatience();
         }
 
         /// Leaves without buying: out of the queue, and everything unpaid back where it can go.
@@ -589,6 +609,7 @@ namespace CatQuarium.Customers
 
         public Progress BeginLeave()
         {
+            RateVisit();
             _step.Value = CustomerStep.Leaving;
             if (SetDestination(_spawner.RandomPoint())) return Progress.Running;
 
@@ -602,6 +623,42 @@ namespace CatQuarium.Customers
 
             _gone = true;
             return Progress.Done;
+        }
+
+        private Progress RunOutOfPatience()
+        {
+            _lostPatience = true;
+            _remark.Value = Remark.WaitedTooLong;
+            return Progress.Failed;
+        }
+
+        private bool AnyPending()
+        {
+            for (int i = 0; i < _wants.Count; i++)
+            {
+                if (_wants[i].State == WantState.Pending) return true;
+            }
+
+            return false;
+        }
+
+        // Once, and not at all if it never got in, or closing time is why it is going.
+        private void RateVisit()
+        {
+            if (_rated || !_cameIn || _shutOut || _reputation == null) return;
+
+            _rated = true;
+            int got = 0;
+            for (int i = 0; i < _wants.Count; i++)
+            {
+                if (_wants[i].State == WantState.Got)
+                {
+                    got++;
+                }
+            }
+
+            _reputation.Record(ReputationRules.Rate(_reputation.Config, _paid, got, _wants.Count, _lostPatience,
+                _shortChanged));
         }
 
         private List<Want> OthersWants()
@@ -634,7 +691,10 @@ namespace CatQuarium.Customers
 
         private bool RefusesPrice(ISellable item)
         {
-            float chance = ShoppingRules.BuyChance(_prices.Get(item), item.DefaultPrice, config.RefusalPriceFactor);
+            // A shop people like, and like the look of, can ask more before they balk.
+            float accepted = _reputation != null ? _reputation.Prices : 1f;
+            float chance = ShoppingRules.BuyChance(_prices.Get(item), Mathf.RoundToInt(item.DefaultPrice * accepted),
+                config.RefusalPriceFactor);
             if (_random.NextDouble() < chance) return false;
 
             _remark.Value = Remark.TooPricey;

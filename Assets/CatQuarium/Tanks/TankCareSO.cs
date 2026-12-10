@@ -19,6 +19,12 @@ namespace CatQuarium.Tanks
 
         public float TickSeconds => tickSeconds;
 
+        /// Whether a tank this dirty needs cleaning.
+        public bool IsDirty(float dirt)
+        {
+            return dirt >= dirtyThreshold;
+        }
+
         public float DirtAfter(float dirt, float seconds)
         {
             return Mathf.Clamp01(dirt + seconds / secondsToDirty);
@@ -27,7 +33,7 @@ namespace CatQuarium.Tanks
         /// What a stretch of time at a level of dirt does to a fish's condition.
         public float ConditionChange(float dirt, float seconds)
         {
-            return dirt < dirtyThreshold ? seconds / secondsToGain : -seconds / secondsToLose;
+            return !IsDirty(dirt) ? seconds / secondsToGain : -seconds / secondsToLose;
         }
 
         private void OnValidate()

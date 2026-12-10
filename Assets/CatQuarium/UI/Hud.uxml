@@ -57,6 +57,8 @@
             <ui:Label name="finsAmount" class="fins__amount" picking-mode="Ignore" />
         </ui:VisualElement>
 
+        <ui:VisualElement name="reputationCounter" class="reputation-counter hidden" picking-mode="Ignore" />
+
         <ui:VisualElement name="inventoryPanel" class="overlay hidden">
             <ui:VisualElement class="panel panel--menu">
                 <ui:TabView name="menuTabs" class="menu-tabs">
@@ -73,6 +75,7 @@
                         </ui:VisualElement>
                     </ui:Tab>
                     <ui:Tab label="Store status">
+                        <ui:VisualElement name="storeReputation" class="reputation" />
                         <ui:VisualElement name="storeBills" class="panel__body" />
                         <ui:Label name="storeMissing" text="No shop figures here." class="row-list__empty hidden" />
                     </ui:Tab>

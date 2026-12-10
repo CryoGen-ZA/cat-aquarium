@@ -4,6 +4,7 @@ using CatQuarium.Equipment;
 using CatQuarium.Expenses;
 using CatQuarium.Fishing;
 using CatQuarium.Player;
+using CatQuarium.Reputation;
 using CatQuarium.UI;
 using CatQuarium.Upgrades;
 using UnityEngine;
@@ -26,6 +27,9 @@ namespace CatQuarium.Menu
         private VisualElement _billsRoot;
         private VisualElement _noShop;
         private BillsApp _bills;
+        private VisualElement _reputationRoot;
+        private ReputationSummary _reputationSummary;
+        private ShopReputation _reputation;
         private bool _hasShop;
         // Positions shift when a release arrives, so only one request is in flight at a time.
         private int _releasing = -1;
@@ -49,6 +53,7 @@ namespace CatQuarium.Menu
             if (_hasShop && CurrentTab == StoreTab && IsOpen)
             {
                 _bills.Tick();
+                ShowReputation();
             }
         }
 
@@ -72,6 +77,8 @@ namespace CatQuarium.Menu
             _billsRoot = tabs.Q("storeBills");
             _noShop = tabs.Q("storeMissing");
             _bills = new BillsApp(_billsRoot);
+            _reputationRoot = tabs.Q("storeReputation");
+            _reputationSummary = new ReputationSummary(_reputationRoot);
         }
 
         protected override void OnOpened()
@@ -90,6 +97,7 @@ namespace CatQuarium.Menu
             else
             {
                 _bills.Refresh();
+                ShowReputation();
             }
         }
 
@@ -100,9 +108,19 @@ namespace CatQuarium.Menu
             _hasShop = account != null;
             _billsRoot.EnableInClassList("hidden", !_hasShop);
             _noShop.EnableInClassList("hidden", _hasShop);
+            _reputation = _hasShop ? account.GetComponent<ShopReputation>() : null;
+            _reputationRoot.EnableInClassList("hidden", _reputation == null);
             if (_hasShop)
             {
                 _bills.Bind(account.GetComponent<ShopBills>(), BusinessUpgrades.Instance);
+            }
+        }
+
+        private void ShowReputation()
+        {
+            if (_reputation != null && _reputation.IsSpawned)
+            {
+                _reputationSummary.Show(_reputation);
             }
         }
 

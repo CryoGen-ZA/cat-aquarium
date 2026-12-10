@@ -1710902,6 +1710902,7 @@ GameObject:
   - component: {fileID: 1605969145}
   - component: {fileID: 1605969144}
   - component: {fileID: 1605969149}
+  - component: {fileID: 1605969150}
   m_Layer: 0
   m_Name: BusinessAccount
   m_TagString: Untagged
@@ -1711044,6 +1711045,22 @@ MonoBehaviour:
   _componentIndexCache: 255
   _addedNetworkObject: {fileID: 1605969147}
   _networkObjectCache: {fileID: 0}
+--- !u!114 &1605969150
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1605969143}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 447ecb6eefcd1b5e192e75b8055a69f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Reputation.ShopReputation
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 1605969147}
+  _networkObjectCache: {fileID: 0}
+  config: {fileID: 11400000, guid: 4eee357f689f1456db545dbe6aff61fe, type: 2}
 --- !u!1 &1606439521
 GameObject:
   m_ObjectHideFlags: 0

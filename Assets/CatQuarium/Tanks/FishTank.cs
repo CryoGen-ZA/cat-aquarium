@@ -35,6 +35,10 @@ namespace CatQuarium.Tanks
         public IReadOnlyList<FishCatch> Contents => _contents;
         /// From 0 (clean) to 1.
         public float Dirt => _dirt.Value;
+        /// Whether it is dirty enough to harm its fish and put people off.
+        public bool IsDirty => care.IsDirty(Dirt);
+        /// How many fish it holds, on any machine.
+        public int FishCount => _records.Count;
         /// Not while it holds fish, or anything a player has arranged in it.
         public bool CanPickUp => _records.Count == 0 && (_aquascape == null || _aquascape.IsEmpty);
         /// What kind of water its fish have made it.

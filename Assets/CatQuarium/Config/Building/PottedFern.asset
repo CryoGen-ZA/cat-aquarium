@@ -20,4 +20,5 @@ MonoBehaviour:
     rentPerDay: 0
     electricityPerHour: 0
     waterPerHour: 0
+  decorationPercent: 3
   prefab: {fileID: 8939310158616052634, guid: 548f27b7717ddc03aaddcfa6580abf85, type: 3}

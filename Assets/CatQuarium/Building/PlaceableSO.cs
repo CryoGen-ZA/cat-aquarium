@@ -17,6 +17,8 @@ namespace CatQuarium.Building
         [SerializeField, Min(0)] private int price;
         [Tooltip("What it adds to the shop's bills while it is placed.")]
         [SerializeField] private RunningCosts runningCosts;
+        [Tooltip("The percentage it adds to the shop's decoration bonus.")]
+        [SerializeField, Min(0f)] private float decorationPercent;
         [SerializeField] private NetworkObject prefab;
 
         public string DisplayName => displayName;
@@ -24,6 +26,7 @@ namespace CatQuarium.Building
         public Vector3 Size => size;
         public NetworkObject Prefab => prefab;
         public RunningCosts RunningCosts => runningCosts;
+        public float DecorationPercent => decorationPercent;
 
         /// What it costs to build, in cents.
         public int Price => Money.FromFins(price);

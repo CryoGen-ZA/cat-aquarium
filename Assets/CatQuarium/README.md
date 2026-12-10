@@ -95,7 +95,7 @@ with those walls left out, so growing the shop needs no extra scenarios.
 
 - **Inventory** lists the fish in your bucket, each of which you can release, and your key items: the equipment in your
   hotbar.
-- **Store status** breaks down the shop's [running costs](#running-costs), as the computer's **Bills** app does. Where
+- **Store status** shows the shop's [reputation and decoration bonus](#reputation-and-decoration), and breaks down the shop's [running costs](#running-costs), as the computer's **Bills** app does. Where
   there is no shop it says so.
 
 ## Bucket
@@ -306,6 +306,40 @@ console.
 select a running customer on the host to watch it. Its nodes (`Customers/Nodes`) only call the matching step on
 `Customer`.
 
+## Reputation and decoration
+
+The stars under your money are the shop's **reputation**, out of five. It starts at two and a half. Each customer rates
+their visit as they leave, and the reputation moves a little way towards that rating, so it takes steady good service
+to build up.
+
+| Visit | Rating out of 100 |
+|---|---|
+| Paid and got everything | 100 |
+| Paid, but missed some things | 50 to 100, by how much they got |
+| Left with nothing: sold out, too pricey or nothing to their taste | 30 |
+| Kept waiting too long | 0 |
+
+Too little change takes 15 off. A dirty floor leaves 70% of any rating and a filthy one 40%; dirty tanks of fish for
+sale take off up to 30%. Visits cut short by closing the shop do not count.
+
+**Decorations** add a bonus:
+
+- Potted plants add 3% and posters 2%. Each further copy of the same one is worth half the one before. Together they
+  add 15% at most.
+- A display tank adds 3%, and up to 12% more the better it is done up: six plants, three pieces of hardscape, some moss
+  or grass and six fish. It loses the extra while dirty. A second display tank counts half.
+
+| | Reputation, from no stars to five | Decoration bonus |
+|---|---|---|
+| How often customers come, and how many at once | 40% less to 50% more | |
+| How many things they want | 25% less to 25% more | adds to it |
+| How high a price they accept | 15% less to 15% more | adds to it |
+
+A higher accepted price means you can raise your [price tags](#prices) before cats say "too pricey". The **Store
+status** tab of the [player menu](#player-menu) shows where you stand. Numbers are in `Config/Reputation`, and what
+each decoration is worth is on its asset in `Config/Building`. In the developer console, `Set Reputation <0-100>` helps
+with testing.
+
 ## Cleaning
 
 Customers track mud in: walking around the shop floor, they now and then leave a patch of grime, and dirt landing on
@@ -474,6 +508,7 @@ through a road; lowering the terrain's **Pixel Error** reduces it.
 | `Day/` | The shared clock, its events, lighting, HUD timeline and End of Day button |
 | `Events/` | `EventBus<T>` |
 | `Economy/` | The business's Fins, their counter, prices, and what a thing costs to run |
+| `Reputation/` | The shop's reputation and decoration bonus, and the stars that show it |
 | `Expenses/` | Metering and paying the running costs |
 | `Shop/` | The open/closed sign |
 | `Npc/` | The wandering townsfolk and their settings |

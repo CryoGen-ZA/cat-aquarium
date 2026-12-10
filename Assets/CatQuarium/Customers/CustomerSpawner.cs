@@ -1,5 +1,6 @@
 using CatQuarium.Checkout;
 using CatQuarium.Cleaning;
+using CatQuarium.Reputation;
 using CatQuarium.Shop;
 using FishNet.Object;
 using UnityEngine;
@@ -21,6 +22,7 @@ namespace CatQuarium.Customers
 
         private float _timer = FirstArrivalSeconds;
         private ShopDirt _dirt;
+        private ShopReputation _reputation;
 
         private void Update()
         {
@@ -35,7 +37,14 @@ namespace CatQuarium.Customers
             _timer -= Time.deltaTime;
             if (_timer > 0f) return;
 
-            _timer = Random.Range(config.ArrivalSeconds.x, config.ArrivalSeconds.y);
+            if (_reputation == null)
+            {
+                _reputation = FindAnyObjectByType<ShopReputation>();
+            }
+
+            // A well thought of shop draws people more often, and more of them at once.
+            float draw = _reputation != null ? _reputation.Visitors : 1f;
+            _timer = Random.Range(config.ArrivalSeconds.x, config.ArrivalSeconds.y) / draw;
             if (_dirt == null)
             {
                 _dirt = FindAnyObjectByType<ShopDirt>();
@@ -44,7 +53,7 @@ namespace CatQuarium.Customers
             if (_dirt != null && _dirt.Level == DirtLevel.Filthy) return;
 
             // With nowhere to pay, there is no point coming.
-            if (FindObjectsByType<Customer>().Length < config.MaxAtOnce && FindAnyObjectByType<Till>() != null
+            if (FindObjectsByType<Customer>().Length < Mathf.RoundToInt(config.MaxAtOnce * draw) && FindAnyObjectByType<Till>() != null
                 && ShopWares.AnyForSale())
             {
                 Spawn();

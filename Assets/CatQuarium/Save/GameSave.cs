@@ -10,6 +10,7 @@ using CatQuarium.Shop;
 using CatQuarium.Events;
 using CatQuarium.Expenses;
 using CatQuarium.Fishing;
+using CatQuarium.Reputation;
 using CatQuarium.Stock;
 using CatQuarium.Tanks;
 using CatQuarium.Upgrades;
@@ -213,6 +214,11 @@ namespace CatQuarium.Save
                 data.upgrades.Add(upgrades.Level((UpgradeKind)i));
             }
 
+            if (_account.TryGetComponent(out ShopReputation reputation))
+            {
+                data.reputation = reputation.Value;
+            }
+
             CaptureUnpaid(data);
             CaptureDirt(data);
             foreach (PlacedItem placed in FindObjectsByType<PlacedItem>())
@@ -383,6 +389,11 @@ namespace CatQuarium.Save
             if (data.fins != SaveData.NoFins)
             {
                 _account.Restore(data.fins);
+            }
+
+            if (data.reputation >= 0f && _account.TryGetComponent(out ShopReputation reputation))
+            {
+                reputation.Restore(data.reputation);
             }
 
             // After the clock, which the meter carries on from.

@@ -101,10 +101,31 @@ Label {
     color: rgb(255, 222, 90);
 }
 
-.dirt-warning {
+.reputation-counter {
     position: absolute;
     right: 30px;
     top: 84px;
+}
+
+.reputation {
+    flex-shrink: 0;
+    margin-bottom: 10px;
+}
+
+.reputation__line {
+    flex-direction: row;
+    align-items: center;
+}
+
+.reputation__title {
+    font-size: 26px;
+    margin-right: 16px;
+}
+
+.dirt-warning {
+    position: absolute;
+    right: 30px;
+    top: 118px;
     font-size: 24px;
     color: rgb(222, 160, 100);
 }
