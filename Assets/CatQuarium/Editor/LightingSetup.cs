@@ -31,6 +31,16 @@ namespace CatQuarium.Editor
                 gate.GetBarriers(barriers);
             }
 
+            // A flag left on one from earlier would still put it in the bake.
+            foreach (GameObject barrier in barriers)
+            {
+                foreach (MeshRenderer renderer in barrier.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    GameObjectUtility.SetStaticEditorFlags(renderer.gameObject,
+                        GameObjectUtility.GetStaticEditorFlags(renderer.gameObject) & ~StaticEditorFlags.ContributeGI);
+                }
+            }
+
             Bounds town = default;
             bool any = false;
             foreach (MeshRenderer renderer in Object.FindObjectsByType<MeshRenderer>())

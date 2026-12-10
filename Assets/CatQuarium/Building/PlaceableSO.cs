@@ -31,6 +31,9 @@ namespace CatQuarium.Building
         /// True if it goes in a shelf slot rather than on the floor.
         public virtual bool GoesInShelfSlot => false;
 
+        /// True if it hangs on a wall rather than standing on the floor.
+        public virtual bool GoesOnWall => false;
+
         protected virtual void OnValidate()
         {
             if (string.IsNullOrWhiteSpace(displayName) || size.x <= 0f || size.y <= 0f || size.z <= 0f)

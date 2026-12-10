@@ -19,5 +19,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 160b3b7b048b973c8aa6bdd019eb2a13, type: 2}
   - {fileID: 11400000, guid: b1e8583557eb9915a975b49bc61cfc7c, type: 2}
   - {fileID: 11400000, guid: e394d90f903f9627ba04b90def36e95b, type: 2}
+  - {fileID: 11400000, guid: c29b82f7131a246c0863de8497447803, type: 2}
+  - {fileID: 11400000, guid: 6a172c89e2d5294f2a60e042a008b3ee, type: 2}
+  - {fileID: 11400000, guid: b1a0dfd6399aeffde9c2cd393e7aaab1, type: 2}
+  - {fileID: 11400000, guid: 21f86642a46d4cdab96e554e880e0dc0, type: 2}
+  - {fileID: 11400000, guid: 4ae155903f4b4e4dbb6e29685e3b99e1, type: 2}
+  - {fileID: 11400000, guid: 309196db7dd7eabb5a37473b593e8457, type: 2}
+  - {fileID: 11400000, guid: 4d3aebd972a3cb1f081d7d7ba4923d46, type: 2}
   reach: 5
   fishing: {fileID: 11400000, guid: a01837c387befcff89b412b64bce1e59, type: 2}

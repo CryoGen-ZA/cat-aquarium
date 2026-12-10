@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CatQuarium.Building
@@ -21,6 +22,10 @@ namespace CatQuarium.Building
         [Tooltip("Doorways, in floor coordinates.")]
         [SerializeField] private Rect[] keepClear = { new Rect(-1.5f, 2.75f, 3f, 2f) };
         [SerializeField] private Section[] sections = Array.Empty<Section>();
+        [Tooltip("Windows, which nothing may be hung over.")]
+        [SerializeField] private Renderer[] windows = Array.Empty<Renderer>();
+
+        private readonly HashSet<Transform> _bareWalls = new HashSet<Transform>();
 
         /// Which sections are open.
         public int OpenLevel { get; set; }
@@ -33,6 +38,34 @@ namespace CatQuarium.Building
             Vector3 local = transform.InverseTransformPoint(position);
             Vector2 point = new Vector2(local.x, local.z);
             return Inside(Main, point) || TryFindSection(point, out _);
+        }
+
+        /// Stops anything being hung on a wall, such as one that may later be taken down.
+        public void KeepBare(Transform wall)
+        {
+            _bareWalls.Add(wall);
+        }
+
+        /// Whether things may be hung on a surface.
+        public bool CanHangOn(Collider surface)
+        {
+            for (Transform part = surface.transform; part != null; part = part.parent)
+            {
+                if (_bareWalls.Contains(part)) return false;
+            }
+
+            return true;
+        }
+
+        /// Whether any of a box of space takes in a window.
+        public bool CoversWindow(Bounds space)
+        {
+            foreach (Renderer window in windows)
+            {
+                if (window != null && window.bounds.Intersects(space)) return true;
+            }
+
+            return false;
         }
 
         /// <summary>

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0768893eb800cf7abb26dff6205e0fcc, type: 3}
+  m_Name: PosterFish
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Building.WallItemSO
+  displayName: Fish poster
+  category: 3
+  size: {x: 0.7, y: 0.95, z: 0.04}
+  price: 8
+  runningCosts:
+    rentPerDay: 0
+    electricityPerHour: 0
+    waterPerHour: 0
+  prefab: {fileID: 7487154751307905343, guid: c55e0dec1fa1b7d12abafceccec59eff, type: 3}

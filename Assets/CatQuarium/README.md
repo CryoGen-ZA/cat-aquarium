@@ -183,6 +183,10 @@ placed on the floor, an arrow in front points the way they face. Floor items go 
 snaps, but a spot touching a wall, other furniture, dirt or a doorway is refused. Tank shelves hold four tanks. Tanks go only into shelf slots. Only empty tanks, and shelves with no tanks, can be picked
 up. Product shelves and the cash register (where customers pay) also go on the floor.
 
+The **Decoration** tab holds potted plants, a display tank on its own stand and posters. They are only for looks: the
+display tank holds no fish. Posters hang flat on a wall at any height, but not over a window, over something else, or on
+a wall that an upgrade takes down (until it is bought, that includes the main room's side walls).
+
 Building costs Fins, and the build menu shows each price. What you cannot afford cannot be chosen or placed. Picking an
 item up gives back its full price, so rearranging is free.
 
@@ -192,6 +196,9 @@ item up gives back its full price, so rearranging is free.
 | Cash register | 150 |
 | Small, medium, large tank | 50, 100, 200 |
 | Product shelf | 120 |
+| Potted cactus, fern, palm | 12, 15, 25 |
+| Poster (fish, paw, reef) | 8 |
+| Display tank | 120 |
 
 A new shop's 500 Fins buy a tank shelf, a cash register and two small tanks, with 150 left. Prices are on the assets in
 `Config/Building/`.
@@ -206,7 +213,7 @@ A fish is accepted if there is space for its species and its water matches: salt
 Everything is shared between players and decided by the host.
 
 Tank sizes and limits are in `Config/Building/`; each species' space and colour are on its fish asset. To add something
-to the build menu, create a `PlaceableSO` or `TankSO`, give it a category and a prefab, and add it to `BuildCatalog`.
+to the build menu, create a `PlaceableSO`, `TankSO` or `WallItemSO`, give it a category and a prefab, and add it to `BuildCatalog`.
 New categories go in `PlaceableCategory`.
 
 ## Fish quality
@@ -333,6 +340,9 @@ The clock publishes `DayPhaseChanged` and `DayEventReached`. Someone joining mid
 Sun, moon and lamps light and shadow the scene live. The light bouncing off surfaces is baked into Adaptive Probe
 Volumes, once each for morning, midday, evening and night (`Day/LightingScenarios`), and the game blends between them
 as the clock runs. Sky occlusion lets ambient light follow the clock too.
+
+**Surface Cache GI is currently on** for PC and works the bounce light out live, so the baked probes are not used. To go
+back to them, untick **Surface Cache Global Illumination** on `Assets/Settings/PC_Renderer`.
 
 **Bake after changing the layout**, and after changing sun, moon or lamp settings: **Cat-Quarium > Bake Lighting** (about
 7 minutes). Without a fresh bake the bounce light belongs to the previous layout. The bake uses the compute GPU baker,

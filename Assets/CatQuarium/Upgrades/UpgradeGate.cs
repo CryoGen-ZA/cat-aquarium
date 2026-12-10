@@ -23,6 +23,15 @@ namespace CatQuarium.Upgrades
 
         private void OnEnable()
         {
+            // Or what hangs on one would be left in mid air once it is bought away.
+            foreach (Part part in parts)
+            {
+                if (!part.WhenOwned)
+                {
+                    floor.KeepBare(part.Target.transform);
+                }
+            }
+
             BusinessUpgrades.AnyChanged += Apply;
             BusinessUpgrades current = BusinessUpgrades.Instance;
             Apply(current != null && current.IsSpawned ? current : null);

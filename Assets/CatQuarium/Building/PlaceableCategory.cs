@@ -5,6 +5,7 @@ namespace CatQuarium.Building
     {
         Shelves,
         Tanks,
-        Counters
+        Counters,
+        Decoration
     }
 }

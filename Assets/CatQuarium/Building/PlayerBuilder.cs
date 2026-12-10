@@ -173,8 +173,9 @@ namespace CatQuarium.Building
                     cost = $"{cost}; runs at {running}";
                 }
 
+                string turning = item.GoesOnWall ? string.Empty : "R rotate (Shift: fine)   ";
                 hint.Text = $"Placing: {item.DisplayName} ({cost})\n"
-                    + "Click place   R rotate (Shift: fine)   Right click cancel   B menu   X pick up";
+                    + $"Click place   {turning}Right click cancel   B menu   X pick up";
                 if (_onDirt)
                 {
                     hint.Text = $"Mop the floor first\n{hint.Text}";
@@ -218,6 +219,10 @@ namespace CatQuarium.Building
             {
                 AimAtSlot(item, hit);
             }
+            else if (item.GoesOnWall)
+            {
+                AimAtWall(item, hit);
+            }
             else
             {
                 AimAtFloor(item, hit.point);
@@ -238,6 +243,17 @@ namespace CatQuarium.Building
             if (free && place.action.WasPressedThisFrame())
             {
                 RequestPlaceInSlot(_selected, shelf, slot.Index);
+            }
+        }
+
+        private void AimAtWall(PlaceableSO item, RaycastHit hit)
+        {
+            bool allowed = WallPlace.TryPlace(_area, item.Size, hit.point, hit.normal, out Vector3 position,
+                out Quaternion rotation) && _affordable;
+            preview.Show(item, position, rotation, allowed, false);
+            if (allowed && place.action.WasPressedThisFrame())
+            {
+                RequestPlaceOnWall(_selected, hit.point, hit.normal);
             }
         }
 
@@ -294,7 +310,8 @@ namespace CatQuarium.Building
             if (index < 0 || index >= catalog.Items.Count) return;
 
             PlaceableSO item = catalog.Items[index];
-            if (item.GoesInShelfSlot || !catalog.IsWithinReach(transform.position, point)) return;
+            if (item.GoesInShelfSlot || item.GoesOnWall) return;
+            if (!catalog.IsWithinReach(transform.position, point)) return;
             if (float.IsNaN(yaw) || float.IsInfinity(yaw)) return;
             if (!_area.TryPlace(point, item.Size, Mathf.Repeat(yaw, 360f), out Vector3 position,
                 out Quaternion rotation)) return;
@@ -302,6 +319,20 @@ namespace CatQuarium.Building
             // Or furniture could be used to hide dirt.
             if (_dirt.AnyUnder(item.Size, position, rotation)) return;
             // Paid last, so that nothing is charged for a request refused for another reason.
+            if (!_account.TrySpend(item.Price)) return;
+
+            ServerManager.Spawn(Instantiate(item.Prefab, position, rotation));
+        }
+
+        [ServerRpc]
+        private void RequestPlaceOnWall(int index, Vector3 point, Vector3 normal)
+        {
+            if (index < 0 || index >= catalog.Items.Count) return;
+
+            PlaceableSO item = catalog.Items[index];
+            if (!item.GoesOnWall || !catalog.IsWithinReach(transform.position, point)) return;
+            if (!WallPlace.TryPlace(_area, item.Size, point, normal, out Vector3 position,
+                out Quaternion rotation)) return;
             if (!_account.TrySpend(item.Price)) return;
 
             ServerManager.Spawn(Instantiate(item.Prefab, position, rotation));
