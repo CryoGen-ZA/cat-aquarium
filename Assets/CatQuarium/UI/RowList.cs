@@ -20,6 +20,7 @@ namespace CatQuarium.UI
         /// Number of rows shown.
         public int Count => _count;
 
+        /// A null button caption makes a list of plain lines, which cannot be selected.
         public RowList(VisualElement parent, string buttonCaption, string emptyText)
         {
             _buttonCaption = buttonCaption;

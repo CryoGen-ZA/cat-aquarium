@@ -3,7 +3,7 @@ using UnityEngine.UIElements;
 
 namespace CatQuarium.UI
 {
-    /// One line in a list, with a button that acts on it.
+    /// One line in a list, usually with a button that acts on it.
     public class ListRow
     {
         private const string RefusedClass = "button--refused";
@@ -16,6 +16,11 @@ namespace CatQuarium.UI
         public VisualElement Element { get; } = new VisualElement();
         public Button Button { get; } = new Button();
 
+        /// <summary>
+        /// Creates an empty line.
+        /// </summary>
+        /// <param name="buttonCaption">Text on the button, or null for a line without one.</param>
+        /// <param name="clicked">Called with the line's index when the button is used.</param>
         public ListRow(string buttonCaption, Action<int> clicked)
         {
             _clicked = clicked;
@@ -25,6 +30,7 @@ namespace CatQuarium.UI
             Button.AddToClassList("row__button");
             Button.text = buttonCaption;
             Button.clicked += OnClicked;
+            Button.EnableInClassList("hidden", buttonCaption == null);
             Element.Add(_label);
             Element.Add(Button);
         }

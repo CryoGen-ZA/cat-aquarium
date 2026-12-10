@@ -1,4 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:cq="CatQuarium.UI">
+    <ui:Style src="Tables.uss" />
     <ui:Style src="Game.uss" />
     <ui:VisualElement name="hud" class="screen" picking-mode="Ignore">
         <ui:VisualElement name="hotbar" class="hotbar" picking-mode="Ignore" />
@@ -57,9 +58,25 @@
         </ui:VisualElement>
 
         <ui:VisualElement name="inventoryPanel" class="overlay hidden">
-            <ui:VisualElement class="panel panel--narrow">
-                <ui:Label name="inventoryTitle" class="panel__title" />
-                <ui:VisualElement name="inventoryList" class="panel__body" />
+            <ui:VisualElement class="panel panel--menu">
+                <ui:TabView name="menuTabs" class="menu-tabs">
+                    <ui:Tab label="Inventory">
+                        <ui:VisualElement class="panel__body panel__columns">
+                            <ui:VisualElement class="panel__column">
+                                <ui:Label name="inventoryTitle" class="panel__header" />
+                                <ui:VisualElement name="inventoryList" class="panel__body" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="panel__column">
+                                <ui:Label text="Key items" class="panel__header" />
+                                <ui:VisualElement name="keyItemList" class="panel__body" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:Tab>
+                    <ui:Tab label="Store status">
+                        <ui:VisualElement name="storeBills" class="panel__body" />
+                        <ui:Label name="storeMissing" text="No shop figures here." class="row-list__empty hidden" />
+                    </ui:Tab>
+                </ui:TabView>
                 <ui:Label text="Tab to close" class="panel__close" />
             </ui:VisualElement>
         </ui:VisualElement>
@@ -115,7 +132,7 @@
         <ui:VisualElement name="buildMenu" class="overlay hidden">
             <ui:VisualElement class="panel panel--narrow">
                 <ui:Label text="Build" class="panel__title" />
-                <ui:TabView name="buildTabs" class="build-tabs" />
+                <ui:TabView name="buildTabs" class="menu-tabs" />
                 <ui:Label text="B to close" class="panel__close" />
             </ui:VisualElement>
         </ui:VisualElement>

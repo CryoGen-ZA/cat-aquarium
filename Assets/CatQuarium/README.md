@@ -36,7 +36,8 @@ join with `localhost` from a virtual player.
 | Move / look | WASD / mouse | Left / right stick |
 | Sprint / jump | Shift / Space | Left stick press / A |
 | Cast, strike, reel | Left click | X |
-| Open / close the bucket | Tab | Select |
+| Open / close your [menu](#player-menu) | Tab | Select |
+| In your menu or the build menu: change tab | Click the tab | D-pad left, right |
 | At a tank: open its screen / choose from its wheel | Tap E / hold E, move the mouse, let go | Tap / hold Y, right stick |
 | Use the computer, pick up a rod, pick up or put down a crate | E | Y |
 | At a till: pick up money, give change, press Done / leave | Left click / E or Escape | Left stick moves the pointer, south button / Y |
@@ -81,9 +82,17 @@ common one. The host can set a level for free with the console command `Set Upgr
 The wings and breeding rooms are always there, shut off by walls that `UpgradeGate` removes. The lighting is baked once,
 with those walls left out, so growing the shop needs no extra scenarios.
 
+## Player menu
+**Tab** opens a screen with two tabs (`PlayerMenuPanel`). It always opens on the first.
+
+- **Inventory** lists the fish in your bucket, each of which you can release, and your key items: the equipment in your
+  hotbar.
+- **Store status** breaks down the shop's [running costs](#running-costs), as the computer's **Bills** app does. Where
+  there is no shop it says so.
+
 ## Bucket
-Each player has their own bucket (`PlayerFishBucket`). Open it to see each fish and release any of them. A full bucket
-stops you casting. A save holding more fish than the bucket takes keeps them all; you cannot cast until there is room. The host keeps it across scene loads and drops it when you disconnect. Opening the bucket does not
+Each player has their own bucket (`PlayerFishBucket`). Your [menu](#player-menu) shows each fish in it. A full bucket
+stops you casting. A save holding more fish than the bucket takes keeps them all; you cannot cast until there is room. The host keeps it across scene loads and drops it when you disconnect. Opening the menu does not
 pause a fish on the line.
 
 ## Hotbar and equipment
@@ -413,19 +422,20 @@ through a road; lowering the terrain's **Pixel Error** reduces it.
 | `Shop/` | The open/closed sign |
 | `Npc/` | The wandering townsfolk and their settings |
 | `World/` | `Road`, street lamps, `WaterBody`, water depth probe |
-| `Player/` | `FirstPersonController` |
+| `Player/` | `FirstPersonController` and the bases for screens, with and without tabs |
 | `Building/` | Build mode, the shop floor grid and tank shelves |
 | `Tanks/` | Tank rules, networked tanks, their screen and fish visuals |
 | `Equipment/` | Hotbar, equipment pick-ups and the rod rack |
 | `Stock/` | Products, crates, carrying, product shelves and ordering |
 | `Computer/` | The backroom computer, its desktop and apps |
+| `Menu/` | The player's own screen: inventory and store status |
 | `Upgrades/` | The upgrade catalog, who owns what, and the shop's removable walls |
 | `Interaction/` | The interact button and the screens it opens |
 | `UI/` | All screen and world UI (UI Toolkit): layouts, styles, theme and the shared scrolling list |
 | `Net/` | Co-op settings and the host/join menu |
 | `Vehicles/` | Bicycles: motor, wheels, lean, chase camera, the networked bike, the stand, the rider and no-riding zones |
 | `Items/` | `Inventory<T>`, a generic size-limited list |
-| `Fishing/` | `FishingSession` (rules), `FishingController` (input and scene), HUD, fish inventory and its screen |
+| `Fishing/` | `FishingSession` (rules), `FishingController` (input and scene), HUD and fish inventory |
 | `Editor/` | The road tool and the NavMesh and lighting bakes |
 | `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, grid, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, running cost, computer pointing and shop expansion rules |
 

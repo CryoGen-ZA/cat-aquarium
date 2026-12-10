@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="project://database/Assets/CatQuarium/UI/Computer.uss" />
+    <ui:Style src="Tables.uss" />
     <ui:VisualElement name="monitor" class="monitor">
         <ui:VisualElement name="screensaver" class="screensaver">
             <ui:Label name="screensaverText" text="Cat-OS" class="screensaver__text" />

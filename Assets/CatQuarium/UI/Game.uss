@@ -267,6 +267,11 @@ Label {
     height: 700px;
 }
 
+.panel--menu {
+    width: 1200px;
+    height: 760px;
+}
+
 .panel--tank {
     width: 1880px;
     height: 760px;
@@ -436,19 +441,19 @@ Label {
 }
 
 /* Build menu tabs */
-.build-tabs {
+.menu-tabs {
     flex-grow: 1;
     align-self: stretch;
 }
 
-.build-tabs .unity-tab-view__header-container {
+.menu-tabs .unity-tab-view__header-container {
     justify-content: center;
     margin-bottom: 12px;
     border-width: 0;
     background-color: rgba(0, 0, 0, 0);
 }
 
-.build-tabs .unity-tab__header {
+.menu-tabs .unity-tab__header {
     width: 200px;
     justify-content: center;
     padding: 8px 0;
@@ -456,34 +461,47 @@ Label {
     border-width: 0;
 }
 
-.build-tabs .unity-tab__header:hover,
-.build-tabs .unity-tab__header:checked {
+.menu-tabs .unity-tab__header:hover,
+.menu-tabs .unity-tab__header:checked {
     background-color: rgba(255, 255, 255, 0.08);
 }
 
-.build-tabs .unity-tab__header-label {
+.menu-tabs .unity-tab__header-label {
     font-size: 28px;
     color: rgb(170, 185, 200);
 }
 
-.build-tabs .unity-tab__header:hover .unity-tab__header-label,
-.build-tabs .unity-tab__header:checked .unity-tab__header-label {
+.menu-tabs .unity-tab__header:hover .unity-tab__header-label,
+.menu-tabs .unity-tab__header:checked .unity-tab__header-label {
     color: white;
 }
 
-.build-tabs .unity-tab__header-underline {
+.menu-tabs .unity-tab__header-underline {
     height: 4px;
     background-color: rgba(0, 0, 0, 0);
 }
 
-.build-tabs .unity-tab__header:checked .unity-tab__header-underline {
+.menu-tabs .unity-tab__header:checked .unity-tab__header-underline {
     background-color: rgb(71, 161, 232);
 }
 
-.build-tabs .unity-tab-view__content-container,
-.build-tabs .unity-tab,
-.build-tabs .unity-tab__content-container {
+.menu-tabs .unity-tab-view__content-container,
+.menu-tabs .unity-tab,
+.menu-tabs .unity-tab__content-container {
     flex-grow: 1;
+}
+
+/* Tables on a dark panel */
+.panel .stock-header {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.panel .stock-row {
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+.panel .stock-line {
+    font-size: 22px;
 }
 
 /* Host and join */
