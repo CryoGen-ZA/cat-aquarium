@@ -78,6 +78,10 @@ Label {
     background-color: rgb(70, 150, 90);
 }
 
+.icon__picture--hiring {
+    background-color: rgb(200, 80, 130);
+}
+
 .icon__letter {
     color: white;
     font-size: 56px;
@@ -306,4 +310,35 @@ Label {
 .tree-detail__buy {
     width: 260px;
     height: 60px;
+}
+
+/* Hiring */
+.hiring-card {
+    align-self: center;
+    width: 760px;
+    margin-top: 40px;
+    padding: 28px 36px;
+    background-color: white;
+    border-radius: 10px;
+}
+
+.hiring-card__title {
+    margin-bottom: 16px;
+    font-size: 36px;
+    -unity-font-style: bold;
+}
+
+.hiring-card__text {
+    margin-bottom: 28px;
+}
+
+.hiring-card__buttons {
+    flex-direction: row;
+    justify-content: center;
+}
+
+.hiring-card__button {
+    min-width: 260px;
+    height: 60px;
+    margin: 0 10px;
 }

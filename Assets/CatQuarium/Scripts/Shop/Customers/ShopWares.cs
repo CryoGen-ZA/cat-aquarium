@@ -40,15 +40,27 @@ namespace CatQuarium.Shop.Customers
         public static bool TryFindApproach(Transform target, BuildArea shop, NavMeshAgent agent, NavMeshPath path,
             out Vector3 point)
         {
+            return TryFindApproach(target, shop, shop, agent.areaMask, 0f, agent, path, out point);
+        }
+
+        /// <summary>
+        /// A spot beside something, on certain NavMesh areas, with a whole path to it.
+        /// </summary>
+        /// <param name="shop">Whose floor height to stand at.</param>
+        /// <param name="bounds">The spot must be inside this, or anywhere if null.</param>
+        /// <param name="extra">How much further than usual to stand.</param>
+        public static bool TryFindApproach(Transform target, BuildArea shop, BuildArea bounds, int areas, float extra,
+            NavMeshAgent agent, NavMeshPath path, out Vector3 point)
+        {
             for (int side = 0; side < 4; side++)
             {
                 Vector3 direction = side < 2 ? target.forward : target.right;
-                float distance = side < 2 ? StandOff : SideStandOff;
+                float distance = (side < 2 ? StandOff : SideStandOff) + extra;
                 Vector3 wanted = target.position + direction * (side % 2 == 0 ? distance : -distance);
                 wanted.y = shop.transform.position.y;
                 // Not round the far side of a wall.
-                if (!shop.Contains(wanted)) continue;
-                if (!NavMesh.SamplePosition(wanted, out NavMeshHit hit, SampleDistance, agent.areaMask)) continue;
+                if (bounds != null && !bounds.Contains(wanted)) continue;
+                if (!NavMesh.SamplePosition(wanted, out NavMeshHit hit, SampleDistance, areas)) continue;
                 if (!agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete) continue;
 
                 point = hit.position;
@@ -127,7 +139,7 @@ namespace CatQuarium.Shop.Customers
         {
             foreach (FishTank tank in Object.FindObjectsByType<FishTank>())
             {
-                if (tank.IsSpawned && tank.Tank.ForSale && tank.TryRestore(fishCatch)) return true;
+                if (tank.IsSpawned && tank.Tank.ForSale && tank.TryAdd(fishCatch)) return true;
             }
 
             foreach (PlayerFishBucket bucket in Object.FindObjectsByType<PlayerFishBucket>())

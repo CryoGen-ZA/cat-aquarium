@@ -27,6 +27,12 @@
                         </ui:VisualElement>
                         <ui:Label text="Bills" class="icon__name" />
                     </ui:Button>
+                    <ui:Button name="hiringIcon" class="icon">
+                        <ui:VisualElement class="icon__picture icon__picture--hiring">
+                            <ui:Label text="H" class="icon__letter" />
+                        </ui:VisualElement>
+                        <ui:Label text="Hiring" class="icon__name" />
+                    </ui:Button>
                 </ui:VisualElement>
 
                 <ui:VisualElement name="window" class="window hidden">
@@ -38,6 +44,7 @@
                         <ui:VisualElement name="stockApp" class="app" />
                         <ui:VisualElement name="upgradesApp" class="app" />
                         <ui:VisualElement name="billsApp" class="app" />
+                        <ui:VisualElement name="hiringApp" class="app" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>

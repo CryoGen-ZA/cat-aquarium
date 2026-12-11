@@ -71,6 +71,7 @@ leaves. One player uses it at a time. The taskbar shows the Fins and the day, an
 - **Upgrades** is a skill tree with a **Business** tab (shared by everyone) and a **Personal** tab (your cat only). Tiers
   are bought in order, and both kinds are paid for with the business's Fins.
 - **Bills** breaks down the [running costs](#running-costs) by the hour and by the day, and shows what today has used.
+- **Hiring** puts up a job listing for a [hired worker](#hired-worker).
 
 The desktop is `Content/Shop/Computer/UI/Computer.uxml`, drawn to a texture on the monitor (`ComputerDesktop`).
 
@@ -78,7 +79,7 @@ The desktop is `Content/Shop/Computer/UI/Computer.uxml`, drawn to a texture on t
 | Upgrade | For | Effect |
 | --- | --- | --- |
 | Store Expansion I-III | Business | Opens a wing: first the east one, then two on the west |
-| Breeding Room I-II | Business | Opens a room off the backroom, then doubles it. Its tanks are stand-ins; fish cannot be bred yet |
+| Breeding Room I-II | Business | Opens a room off the backroom with two [breeding tanks](#breeding), then doubles it and adds three |
 | Enhanced Fishing Rod I-III | Personal | Quicker bites and reeling; Rare, then Epic, then Legendary fish bite |
 | Enhanced Movement Speed | Personal | Faster walking and running |
 | Enhanced Bike Speed I-II | Personal | A faster bicycle while you drive |
@@ -153,7 +154,7 @@ only come while it is open.
 
 ## Saving
 Host from one of three slots: **New game**, or **Continue** where it was left. The host's game saves when a day ends,
-when hosting stops and when the game is closed. It keeps what is built, shelf stock, tank fish, display tank layouts,
+when hosting stops and when the game is closed. It keeps what is built, shelf stock, tank fish (including breeding tanks), display tank layouts,
 crates, the day and time, the Fins (or debt), the electricity and water used so far that day, whether the shop is open,
 anything a customer had not yet paid for (it goes back on the shelves), the shop's upgrades, and each player's bucket
 and personal upgrades (a joined player is recognised by an id kept on their machine). Player positions, rods and
@@ -206,9 +207,17 @@ A new shop's 500 Fins buy a tank shelf, a cash register and two small tanks, wit
 `Content/Shop/Building/Config/` and `Content/Aquatics/Tanks/Config/`.
 
 Looking at a tank puts a circle on the crosshair with its name, water, space used and dirt. Tap **E** to open its
-screen, where you move fish between it and your bucket, clean it and price its fish. Or hold **E** for two choices
+screen, where you move fish between it and your bucket, clean it (see Cleaning a tank) and price its fish. Or hold **E** for two choices
 around the circle: **i** (the screen) and a sponge (clean it). The view stays still while they show; move the mouse or
 right stick towards one and let go, or let go in the middle to do nothing.
+
+### Cleaning a tank
+As a tank gets dirty, an even green film grows over its glass. To scrape it off, choose the sponge, or press **Clean
+tank** on its screen. The view moves up to the glass on your side. Hold left click, or the gamepad's south button, and
+drag the scraper over it. Only that front pane needs doing; once nearly all the algae is off, the tank is clean. **E** or **Escape** stops
+early, which leaves the tank as dirty as it was.
+
+A tank with fish needs cleaning three times a day. It gets no dirtier once the day's clock has stopped at night.
 
 A fish is accepted if there is space for its species and its water matches: salt and fresh never share a tank.
 
@@ -262,9 +271,24 @@ All fish are the same size. Each sells for its species' price times its quality,
 * **Condition** (-1 to 1) starts at 0. Whatever a fish loses comes off the best it can ever reach.
 * **Mutation** (+1) is a rare colour, rolled when caught (`Content/Aquatics/Fishing/Config/Fishing` has the chance).
 
-A tank with fish gets dirty; the water turns murky and cleaning it (see Fish Shop and tanks) resets it. Fish gain condition
+A tank with fish gets dirty; algae greens its glass and cleaning it (see Cleaning a tank) resets it. Fish gain condition
 while the tank is under half dirty and lose it above that. Fish in a bucket do not change. Rates are in
 `Content/Aquatics/Tanks/Config/TankCare`.
+
+## Breeding
+The Breeding Room upgrade puts tanks in the room off the backroom: two at level I and three more at level II. Use them
+like any tank. They are fixed in place, their fish are not for sale, and they need the same cleaning.
+
+A tank holding **exactly two fish of one species** breeds when the day ends, leaving 1 to 3 young in it, as many as there
+is room for. The tank's screen says whether it will. Take the young out to sell them or to breed them; with more than
+two fish in it, the tank does not breed. The parents can breed again every night.
+
+* **Base quality** is the parents' average, up to 0.15 either way, so breeding your best fish pays off.
+* **Rare colour** is as likely as for a caught fish with no rare parent, 25% with one and 50% with two.
+* **Condition** starts at 0.
+
+Brood size and these chances are in `Content/Aquatics/Breeding/Config/Breeding`, and the tank's space in
+`Content/Aquatics/Tanks/Config/BreedingTank`. `BreedingRoom`, in the Fish Shop, holds where each tank stands.
 
 ## Prices
 One price covers every item of a product or species, and is shared by all players. For a product, look at a stocked
@@ -354,6 +378,16 @@ patch and **hold E**.
 Nothing can be built on top of a patch. Dirt is shared between players and saved. How often dirt appears, the
 thresholds and the mopping time are in `Content/Shop/Cleaning/Config/Dirt`; the mud colour is on the `Content/Shop/Cleaning/Materials/Grime` materials. In the
 developer console, `Add Dirt <count>` and `Clean Floor` help with testing.
+
+## Hired worker
+Post a job listing in the **Hiring** app. After a minute or three a cat replies with the daily wage they want; hire them
+or turn them down and wait for another. They start the next morning, mop the floor, clean any tank that is getting
+dirty (the breeding tanks too), and go home when night starts. The wage is taken at **End of Day**. **Let go** sends them
+away for good, still paying for a day already started.
+
+Names, messages, wages and working times are in `Content/Shop/Staff/Config/Worker`. In the developer console,
+`Send Applicant` and `Start Shift` help with testing. The back room is its own NavMesh area, `Staff`, which customers and
+townsfolk are kept out of.
 
 ## Music
 
@@ -531,12 +565,14 @@ settings are under the same path in `Content/` as its code is in `Scripts/`. Nam
 | `Shop/Checkout/` | The register, the till and money |
 | `Shop/Cleaning/` | Dirt on the floor and mopping it |
 | `Shop/Computer/` | The backroom computer, its desktop and apps |
+| `Shop/Staff/` | The job listing and the hired worker |
 | `Shop/Customers/` | Customers, their behaviour graph and its steps |
 | `Shop/Economy/` | The business's Fins, their counter, prices, and what a thing costs to run |
 | `Shop/Expenses/` | Metering and paying the running costs |
 | `Shop/Reputation/` | The shop's reputation and decoration bonus, and the stars that show it |
 | `Shop/Stock/` | Products, crates, carrying, product shelves and ordering |
 | `Shop/Upgrades/` | The upgrade catalog, who owns what, and the shop's removable walls |
+| `Aquatics/Breeding/` | Breeding rules, the breeding room and its tanks |
 | `Aquatics/Fishing/` | `FishingSession` (rules), `FishingController` (input and scene), HUD and fish inventory |
 | `Aquatics/Tanks/` | Tank rules, networked tanks, their screen and fish visuals, and display tank aquascaping |
 | `Environment/Audio/` | The music |
@@ -552,7 +588,7 @@ settings are under the same path in `Content/` as its code is in `Scripts/`. Nam
 | `Core/Save/` | Saving and loading |
 | `Core/UI/` | The shared scrolling list and other UI pieces |
 | `Editor/` | The road tool, the NavMesh and lighting bakes, and finding content by name |
-| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, free placing, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, running cost, aquascaping, reputation, computer pointing and shop expansion rules |
+| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, free placing, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, running cost, aquascaping, reputation, computer pointing, shop expansion and breeding rules |
 
 Layouts are the `.uxml` files in each feature's `UI/` folder under `Content/` (the HUD's is in `Content/Core/UI/`);
 change colours and sizes in `Game.uss` (screens) and `WorldText.uss` (signs and crate labels). Scripts find elements by

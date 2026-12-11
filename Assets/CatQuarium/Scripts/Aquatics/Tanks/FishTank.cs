@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CatQuarium.Shop.Building;
 using CatQuarium.Aquatics.Fishing;
+using CatQuarium.Environment.Day;
 using CatQuarium.Player.Interaction;
 using FishNet.Connection;
 using FishNet.Object;
@@ -25,6 +26,7 @@ namespace CatQuarium.Aquatics.Tanks
 
         private TankInventory _store;
         private Aquascape _aquascape;
+        private DayCycle _clock;
 
         /// Raised after the fish in the tank, or its dirt, change.
         public event Action Changed;
@@ -87,9 +89,9 @@ namespace CatQuarium.Aquatics.Tanks
             return _records[index];
         }
 
-        /// Puts back a saved fish, unless the tank rules now refuse it. Host only.
+        /// Adds a fish that came from nobody's bucket, unless the tank rules refuse it. Host only.
         [Server]
-        public bool TryRestore(FishCatch fishCatch)
+        public bool TryAdd(FishCatch fishCatch)
         {
             return _store.TryAdd(fishCatch);
         }
@@ -155,8 +157,23 @@ namespace CatQuarium.Aquatics.Tanks
         {
             if (_store.Count == 0) return;
 
-            _dirt.Value = care.DirtAfter(_dirt.Value, care.TickSeconds);
+            // Not once the day's clock has stopped, so that a long night does not call for more cleaning.
+            if (!DayIsOver())
+            {
+                _dirt.Value = care.DirtAfter(_dirt.Value, care.TickSeconds);
+            }
+
             _store.ChangeCondition(care.ConditionChange(_dirt.Value, care.TickSeconds));
+        }
+
+        private bool DayIsOver()
+        {
+            if (_clock == null)
+            {
+                _clock = FindAnyObjectByType<DayCycle>();
+            }
+
+            return _clock != null && _clock.Clock.elapsed >= _clock.Length;
         }
 
         private void OnDirtChanged(float previous, float next, bool asServer)

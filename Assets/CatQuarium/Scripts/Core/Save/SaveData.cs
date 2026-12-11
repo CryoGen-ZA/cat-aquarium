@@ -38,6 +38,8 @@ namespace CatQuarium.Core.Save
         public List<SavedBucket> buckets = new List<SavedBucket>();
         public List<SavedPrice> prices = new List<SavedPrice>();
         public List<SavedDirt> dirt = new List<SavedDirt>();
+        public List<SavedBreedingTank> breeding = new List<SavedBreedingTank>();
+        public SavedHiring hiring = new SavedHiring();
         /// Products customers had taken but not paid for, to go back on the shelves.
         public List<string> unpaidProducts = new List<string>();
         /// Fish customers had been handed but not paid for.
@@ -136,6 +138,29 @@ namespace CatQuarium.Core.Save
         public string item;
         public float dirt;
         public List<SavedFish> fish = new List<SavedFish>();
+    }
+
+    /// A tank in one spot of the breeding room.
+    [Serializable]
+    public class SavedBreedingTank
+    {
+        public int spot;
+        public float dirt;
+        public List<SavedFish> fish = new List<SavedFish>();
+    }
+
+    /// The job listing, applicant or hired worker.
+    [Serializable]
+    public class SavedHiring
+    {
+        /// A <see cref="Shop.Staff.HiringStage"/>.
+        public int stage;
+        public string name;
+        public string message;
+        public int wage;
+        public int startDay;
+        /// Seconds until someone replies to the listing.
+        public float replyIn;
     }
 
     [Serializable]

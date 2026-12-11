@@ -11,12 +11,10 @@ namespace CatQuarium.Aquatics.Tanks
         private const float SwimSpeed = 0.7f;
         private const float WallGap = 0.12f;
         private static readonly int BaseColour = Shader.PropertyToID("_BaseColor");
-        private static readonly Color Murk = new Color(0.35f, 0.33f, 0.1f, 0.7f);
 
         [SerializeField] private FishTank tank;
         [Tooltip("One metre long along X; copied for each fish.")]
         [SerializeField] private Transform template;
-        [SerializeField] private Renderer water;
         [Tooltip("Where fish swim, if not the whole of the tank's size: width, height and depth from this object up.")]
         [SerializeField] private Vector3 swimArea;
 
@@ -61,9 +59,6 @@ namespace CatQuarium.Aquatics.Tanks
 
         private void Refresh()
         {
-            _properties.SetColor(BaseColour, Color.Lerp(water.sharedMaterial.GetColor(BaseColour), Murk, tank.Dirt));
-            water.SetPropertyBlock(_properties);
-
             _shown = tank.Contents.Count;
             while (_fish.Count < _shown)
             {

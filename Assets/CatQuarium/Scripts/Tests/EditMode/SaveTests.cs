@@ -67,6 +67,42 @@ namespace CatQuarium.Tests.EditMode
         }
 
         [Test]
+        public void BreedingTanksAreSavedAndOlderSavesHaveNone()
+        {
+            SaveData data = new SaveData();
+            data.breeding.Add(new SavedBreedingTank
+            {
+                spot = 3, dirt = 0.2f, fish = new List<SavedFish> { new SavedFish { species = "Guppy" } }
+            });
+
+            _store.Write(1, data, false);
+
+            Assert.That(_store.Read(1, out SaveData read), Is.EqualTo(SlotState.Used));
+            Assert.That(read.breeding[0].spot, Is.EqualTo(3));
+            Assert.That(read.breeding[0].dirt, Is.EqualTo(0.2f));
+            Assert.That(read.breeding[0].fish[0].species, Is.EqualTo("Guppy"));
+            Assert.That(JsonUtility.FromJson<SaveData>("{\"version\":3}").breeding, Is.Empty);
+        }
+
+        [Test]
+        public void TheWorkerIsSavedAndOlderSavesHaveNone()
+        {
+            SaveData data = new SaveData
+            {
+                hiring = new SavedHiring { stage = 3, name = "Mochi", wage = 4000, startDay = 5 }
+            };
+
+            _store.Write(1, data, false);
+
+            Assert.That(_store.Read(1, out SaveData read), Is.EqualTo(SlotState.Used));
+            Assert.That(read.hiring.stage, Is.EqualTo(3));
+            Assert.That(read.hiring.name, Is.EqualTo("Mochi"));
+            Assert.That(read.hiring.wage, Is.EqualTo(4000));
+            Assert.That(read.hiring.startDay, Is.EqualTo(5));
+            Assert.That(JsonUtility.FromJson<SaveData>("{\"version\":3}").hiring.stage, Is.EqualTo(0));
+        }
+
+        [Test]
         public void ADebtAndTodaysUsageAreSaved()
         {
             _store.Write(1, new SaveData { fins = -1250, usedElectricity = 37.5f, usedWater = 12.25f }, false);

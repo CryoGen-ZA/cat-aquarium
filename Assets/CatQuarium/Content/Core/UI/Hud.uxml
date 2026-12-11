@@ -142,6 +142,17 @@
             <ui:VisualElement name="aquaPointer" class="till-pointer hidden" picking-mode="Ignore" />
         </ui:VisualElement>
 
+        <ui:VisualElement name="cleaningPanel" class="aqua hidden" picking-mode="Ignore">
+            <ui:VisualElement name="cleaningScraper" class="scraper" picking-mode="Ignore">
+                <ui:VisualElement class="scraper__handle" picking-mode="Ignore" />
+                <ui:VisualElement class="scraper__head" picking-mode="Ignore">
+                    <ui:VisualElement class="scraper__blade" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="cleaningStatus" class="line cleaning-status" picking-mode="Ignore" />
+            <ui:Label text="Hold left click or A and drag to scrape      E or Esc to stop" class="line cleaning-hint" picking-mode="Ignore" />
+        </ui:VisualElement>
+
         <ui:VisualElement name="computerPanel" class="computer-panel hidden" picking-mode="Ignore">
             <ui:Label text="E or Esc to leave the computer" class="line computer-hint" picking-mode="Ignore" />
         </ui:VisualElement>

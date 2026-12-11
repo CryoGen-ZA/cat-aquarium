@@ -168,6 +168,8 @@ namespace CatQuarium.Shop.Customers
             _current.Value = -1;
             agent.enabled = true;
             agent.speed = config.WalkSpeed;
+            // The back room is for staff.
+            agent.areaMask &= ~(1 << NavMesh.GetAreaFromName("Staff"));
             // Unequal priorities, so two meeting head on do not both give way.
             agent.avoidancePriority = Random.Range(20, 60);
             brain.enabled = true;

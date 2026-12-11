@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using CatQuarium.Shop.Building;
 using CatQuarium.Shop.Economy;
 using CatQuarium.Shop.Expenses;
+using CatQuarium.Shop.Staff;
 using CatQuarium.Shop.Upgrades;
 using UnityEngine.UIElements;
 using static CatQuarium.Shop.Computer.ComputerTable;
@@ -142,8 +143,10 @@ namespace CatQuarium.Shop.Computer
         {
             _shownElectricity = _bills.UsedElectricity;
             _shownWater = _bills.UsedWater;
+            int wage = _bills.TryGetComponent(out ShopHiring hiring) ? hiring.WageDueToday : 0;
+            string with = wage > 0 ? $"rent and {Money.Format(wage)} wages" : "rent";
             _today.text = $"Used today: power {Money.Format(_shownElectricity)}, water {Money.Format(_shownWater)}.\n"
-                + $"Due at End of Day, with rent: {Money.Format(_bills.ExpectedBill())}.";
+                + $"Due at End of Day, with {with}: {Money.Format(_bills.ExpectedBill() + wage)}.";
         }
     }
 }

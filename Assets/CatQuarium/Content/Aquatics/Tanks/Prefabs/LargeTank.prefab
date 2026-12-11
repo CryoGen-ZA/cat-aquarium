@@ -1201,6 +1201,7 @@ GameObject:
   - component: {fileID: 6243928762927821232}
   - component: {fileID: 1460454024714920496}
   - component: {fileID: 1692016670342915010}
+  - component: {fileID: 4481049273321218549}
   m_Layer: 0
   m_Name: LargeTank
   m_TagString: Untagged
@@ -1398,6 +1399,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Building.PlacedItem
   item: {fileID: 11400000, guid: 160b3b7b048b973c8aa6bdd019eb2a13, type: 2}
+--- !u!114 &4481049273321218549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3206504132269275594}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b03340a65f3c8d148d297dfa302d1c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Aquatics.Tanks.TankAlgaeView
+  tank: {fileID: 1989346880130503784}
+  water: {fileID: 6342769620403767952}
+  material: {fileID: 2100000, guid: 066fbe89ac7d91e11aca4abca4c7aca2, type: 2}
 --- !u!1 &3206994870522282620
 GameObject:
   m_ObjectHideFlags: 0

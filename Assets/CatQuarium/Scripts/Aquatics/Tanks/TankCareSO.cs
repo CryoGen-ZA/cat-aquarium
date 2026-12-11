@@ -6,8 +6,9 @@ namespace CatQuarium.Aquatics.Tanks
     [CreateAssetMenu(menuName = "Cat-Quarium/Tank Care", fileName = "TankCare")]
     public class TankCareSO : ScriptableObject
     {
-        [Tooltip("For a tank with fish to go from clean to filthy.")]
-        [SerializeField] private float secondsToDirty = 360f;
+        [Tooltip("For a tank with fish to go from clean to filthy. At 470, with a threshold of half and a day of 720 "
+            + "seconds, a tank needs cleaning three times a day.")]
+        [SerializeField] private float secondsToDirty = 470f;
         [Tooltip("Fish gain condition below this much dirt and lose it from here up.")]
         [SerializeField, Range(0f, 1f)] private float dirtyThreshold = 0.5f;
         [Tooltip("For a fish in a clean enough tank to gain 1 condition.")]

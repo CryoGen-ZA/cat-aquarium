@@ -14,6 +14,7 @@ namespace CatQuarium.Aquatics.Tanks
     {
         [SerializeField] private PlayerFishBucket bucket;
         [SerializeField] private AquascapePanel decorating;
+        [SerializeField] private GlassCleaningPanel cleaning;
 
         private readonly List<FishSO> _species = new List<FishSO>();
         private readonly List<PriceRow> _priceRows = new List<PriceRow>();
@@ -27,6 +28,7 @@ namespace CatQuarium.Aquatics.Tanks
         private RowList _bucketList;
         private RowList _tankList;
         private FishTank _tank;
+        private ITankNote _note;
         private PriceList _prices;
         // Where the last button was used, so a gamepad stays there while the rows change under it.
         private RowList _usedList;
@@ -84,6 +86,7 @@ namespace CatQuarium.Aquatics.Tanks
             if (_prices == null || !TryOpenPanel()) return;
 
             _tank = tank;
+            _note = tank.GetComponent<ITankNote>();
             _tank.Changed += Refresh;
             _tank.Removed += Close;
             _prices.Changed += Refresh;
@@ -109,6 +112,7 @@ namespace CatQuarium.Aquatics.Tanks
             _tank.Removed -= Close;
             _prices.Changed -= Refresh;
             _tank = null;
+            _note = null;
         }
 
         private void Refresh()
@@ -119,6 +123,12 @@ namespace CatQuarium.Aquatics.Tanks
             _title.text = size.DisplayName;
             _details.text = $"{_tank.WaterName}   Space {TankRules.UsedSpace(_tank.Contents)}/{size.Space}"
                 + $"   Dirt {_tank.Dirt * 100f:0}%   Bucket {bucket.Count}/{bucket.Capacity}";
+            if (_note != null)
+            {
+                _details.text += $"   {_note.Note}";
+            }
+
+            _clean.SetEnabled(_tank.Dirt > 0f);
 
             _bucketList.Begin();
             for (int i = 0; i < bucket.Count; i++)
@@ -225,7 +235,11 @@ namespace CatQuarium.Aquatics.Tanks
 
         private void Clean()
         {
-            _tank.RequestClean();
+            if (_tank == null) return;
+
+            FishTank tank = _tank;
+            Close();
+            cleaning.TryUse(tank);
         }
     }
 }

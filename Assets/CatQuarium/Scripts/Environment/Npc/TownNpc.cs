@@ -53,8 +53,8 @@ namespace CatQuarium.Environment.Npc
         {
             agent.enabled = true;
             agent.speed = config.WalkSpeed;
-            // The shop is for customers.
-            agent.areaMask &= ~(1 << NavMesh.GetAreaFromName("Shop"));
+            // The shop is for customers, and its back room for staff.
+            agent.areaMask &= ~((1 << NavMesh.GetAreaFromName("Shop")) | (1 << NavMesh.GetAreaFromName("Staff")));
             // They cross roads, but never set out to stand in one.
             _footAreas = agent.areaMask & ~(1 << NavMesh.GetAreaFromName("Road"));
             // Unequal priorities, so two meeting head on do not both give way.

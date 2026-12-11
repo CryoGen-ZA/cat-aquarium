@@ -453,6 +453,7 @@ GameObject:
   - component: {fileID: 3111092015903629370}
   - component: {fileID: 965122464294758406}
   - component: {fileID: 1452819044496648935}
+  - component: {fileID: 7757152004369754441}
   m_Layer: 0
   m_Name: HUD
   m_TagString: Untagged
@@ -624,6 +625,7 @@ MonoBehaviour:
   interactor: {fileID: 1788388536459108767}
   bucket: {fileID: 7785739233069183812}
   decorating: {fileID: 965122464294758406}
+  cleaning: {fileID: 7757152004369754441}
 --- !u!114 &8426831580868249716
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -771,6 +773,7 @@ MonoBehaviour:
   interactor: {fileID: 1788388536459108767}
   document: {fileID: 1960285610803788654}
   panel: {fileID: 2702323157595949508}
+  cleaning: {fileID: 7757152004369754441}
   interact: {fileID: 1781555164194001046, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   look: {fileID: -5630151704836100654, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!114 &965122464294758406
@@ -804,6 +807,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Reputation.ReputationHud
   document: {fileID: 1960285610803788654}
+--- !u!114 &7757152004369754441
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2005365252226361987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60305fb293e2925628a6dd56dad2f8ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Aquatics.Tanks.GlassCleaningPanel
+  player: {fileID: 2830076117649074953}
+  document: {fileID: 1960285610803788654}
+  interactor: {fileID: 1788388536459108767}
+  view: {fileID: 6140761360386526017}
+  glideSeconds: 0.35
+  algaeMaterial: {fileID: 2100000, guid: 066fbe89ac7d91e11aca4abca4c7aca2, type: 2}
 --- !u!1 &2611621138194381269
 GameObject:
   m_ObjectHideFlags: 0

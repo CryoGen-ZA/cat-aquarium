@@ -1,6 +1,7 @@
 using CatQuarium.Environment.Day;
 using CatQuarium.Shop.Economy;
 using CatQuarium.Shop.Expenses;
+using CatQuarium.Shop.Staff;
 using CatQuarium.Shop.Stock;
 using CatQuarium.Shop.Upgrades;
 using UnityEngine;
@@ -24,6 +25,8 @@ namespace CatQuarium.Shop.Computer
         private StockApp _stock;
         private UpgradesApp _upgrades;
         private BillsApp _bills;
+        private HiringApp _hiringApp;
+        private ShopHiring _hiring;
         private VisualElement _desktop;
         private VisualElement _screensaver;
         private VisualElement _window;
@@ -57,9 +60,11 @@ namespace CatQuarium.Shop.Computer
             _stock = new StockApp(root.Q("stockApp"), products);
             _upgrades = new UpgradesApp(root.Q("upgradesApp"));
             _bills = new BillsApp(root.Q("billsApp"));
+            _hiringApp = new HiringApp(root.Q("hiringApp"));
             root.Q<Button>("stockIcon").clicked += OpenStock;
             root.Q<Button>("upgradesIcon").clicked += OpenUpgrades;
             root.Q<Button>("billsIcon").clicked += OpenBills;
+            root.Q<Button>("hiringIcon").clicked += OpenHiring;
             root.Q<Button>("windowClose").clicked += CloseWindow;
             document.panelSettings.SetScreenToPanelSpaceFunction(ToPanel);
             DeliveryArea.Changed += MarkStale;
@@ -82,6 +87,7 @@ namespace CatQuarium.Shop.Computer
                 _shownDay = _cycle.Day;
                 _shownPhase = _cycle.Phase;
                 _clock.text = $"Day {_shownDay}  {_shownPhase}";
+                _stale = true;
             }
 
             // Once a frame at most, and after anything removed this frame has gone.
@@ -91,6 +97,7 @@ namespace CatQuarium.Shop.Computer
                 _stock.Refresh();
                 _upgrades.Refresh();
                 _bills.Refresh();
+                _hiringApp.Refresh();
             }
 
             _bills.Tick();
@@ -104,6 +111,7 @@ namespace CatQuarium.Shop.Computer
                 root.Q<Button>("stockIcon").clicked -= OpenStock;
                 root.Q<Button>("upgradesIcon").clicked -= OpenUpgrades;
                 root.Q<Button>("billsIcon").clicked -= OpenBills;
+                root.Q<Button>("hiringIcon").clicked -= OpenHiring;
                 root.Q<Button>("windowClose").clicked -= CloseWindow;
             }
 
@@ -123,6 +131,14 @@ namespace CatQuarium.Shop.Computer
             _stock.Bind(carrier, _account);
             _upgrades.Bind(upgrades, BusinessUpgrades.Instance, _account);
             _bills.Bind(_account.GetComponent<ShopBills>(), BusinessUpgrades.Instance);
+            StopWatchingHiring();
+            _hiring = _account.GetComponent<ShopHiring>();
+            _hiringApp.Bind(_hiring);
+            if (_hiring != null)
+            {
+                _hiring.Changed += MarkStale;
+            }
+
             _screensaver.AddToClassList("hidden");
             _desktop.RemoveFromClassList("hidden");
             CloseWindow();
@@ -135,6 +151,7 @@ namespace CatQuarium.Shop.Computer
         {
             _viewer = null;
             _upgrades?.Unbind();
+            StopWatchingHiring();
             _desktop?.AddToClassList("hidden");
             _screensaver?.RemoveFromClassList("hidden");
             if (_screensaverText != null)
@@ -158,6 +175,11 @@ namespace CatQuarium.Shop.Computer
             Show("Bills", "billsApp");
         }
 
+        public void OpenHiring()
+        {
+            Show("Hiring", "hiringApp");
+        }
+
         private void Show(string title, string app)
         {
             _windowTitle.text = title;
@@ -173,6 +195,15 @@ namespace CatQuarium.Shop.Computer
         private void CloseWindow()
         {
             _window.AddToClassList("hidden");
+        }
+
+        private void StopWatchingHiring()
+        {
+            if (_hiring != null)
+            {
+                _hiring.Changed -= MarkStale;
+                _hiring = null;
+            }
         }
 
         private void MarkStale()

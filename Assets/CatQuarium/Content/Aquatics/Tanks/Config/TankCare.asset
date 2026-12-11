@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 22d0e05468d0a3f68b927aea4c96bdef, type: 3}
   m_Name: TankCare
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Tanks.TankCareSO
-  secondsToDirty: 360
+  secondsToDirty: 470
   dirtyThreshold: 0.5
   secondsToGain: 600
   secondsToLose: 300

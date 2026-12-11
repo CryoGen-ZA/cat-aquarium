@@ -28,6 +28,7 @@ namespace CatQuarium.Aquatics.Tanks
         [SerializeField] private PlayerInteractor interactor;
         [SerializeField] private UIDocument document;
         [SerializeField] private TankPanel panel;
+        [SerializeField] private GlassCleaningPanel cleaning;
         [SerializeField] private InputActionReference interact;
         [SerializeField] private InputActionReference look;
 
@@ -172,7 +173,7 @@ namespace CatQuarium.Aquatics.Tanks
             }
             else if (choice == Clean)
             {
-                tank.RequestClean();
+                cleaning.TryUse(tank);
             }
         }
 

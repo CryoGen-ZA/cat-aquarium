@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using CatQuarium.Aquatics.Breeding;
 using CatQuarium.Shop.Building;
 using CatQuarium.Shop.Cleaning;
 using CatQuarium.Shop.Customers;
@@ -9,6 +10,7 @@ using CatQuarium.Shop.Economy;
 using CatQuarium.Shop;
 using CatQuarium.Core.Events;
 using CatQuarium.Shop.Expenses;
+using CatQuarium.Shop.Staff;
 using CatQuarium.Aquatics.Fishing;
 using CatQuarium.Shop.Reputation;
 using CatQuarium.Shop.Stock;
@@ -221,6 +223,8 @@ namespace CatQuarium.Core.Save
 
             CaptureUnpaid(data);
             CaptureDirt(data);
+            CaptureBreeding(data);
+            CaptureHiring(data);
             foreach (PlacedItem placed in FindObjectsByType<PlacedItem>())
             {
                 // Tanks are saved with the shelf they stand on.
@@ -274,6 +278,66 @@ namespace CatQuarium.Core.Save
             foreach (SavedDirt saved in data.dirt)
             {
                 dirt.Restore(saved.position, saved.yaw, saved.amount);
+            }
+        }
+
+        private void CaptureHiring(SaveData data)
+        {
+            if (!_account.TryGetComponent(out ShopHiring hiring)) return;
+
+            HiringState state = hiring.State;
+            data.hiring = new SavedHiring
+            {
+                stage = (int)state.Stage, name = state.Name, message = state.Message, wage = state.Wage,
+                startDay = state.StartDay, replyIn = hiring.ReplyIn
+            };
+        }
+
+        private void RestoreHiring(SaveData data)
+        {
+            SavedHiring saved = data.hiring;
+            if (saved == null || !_account.TryGetComponent(out ShopHiring hiring)) return;
+            if (!Enum.IsDefined(typeof(HiringStage), (byte)saved.stage)) return;
+
+            hiring.Restore(new HiringState
+            {
+                Stage = (HiringStage)saved.stage, Name = saved.name, Message = saved.message, Wage = saved.wage,
+                StartDay = saved.startDay
+            }, saved.replyIn);
+        }
+
+        private static void CaptureBreeding(SaveData data)
+        {
+            BreedingRoom room = FindAnyObjectByType<BreedingRoom>();
+            if (room == null) return;
+
+            for (int i = 0; i < room.SpotCount; i++)
+            {
+                BreedingTank breeding = room.TankAt(i);
+                if (breeding == null) continue;
+
+                FishTank tank = breeding.Tank;
+                data.breeding.Add(new SavedBreedingTank { spot = i, dirt = tank.Dirt, fish = ToSaved(tank.Contents) });
+            }
+        }
+
+        // After the upgrades, which decide which tanks the room has.
+        private void RestoreBreeding(SaveData data, BusinessUpgrades upgrades)
+        {
+            BreedingRoom room = FindAnyObjectByType<BreedingRoom>();
+            if (room == null) return;
+
+            room.Open(upgrades);
+            foreach (SavedBreedingTank saved in data.breeding)
+            {
+                BreedingTank breeding = room.TankAt(saved.spot);
+                if (breeding == null)
+                {
+                    Debug.LogWarning($"The breeding room has no tank in saved spot {saved.spot}.", this);
+                    continue;
+                }
+
+                Restore(breeding.Tank, saved.dirt, saved.fish);
             }
         }
 
@@ -374,7 +438,7 @@ namespace CatQuarium.Core.Save
             tank.RestoreDirt(dirt);
             foreach (FishCatch fishCatch in ToCatches(fish))
             {
-                if (!tank.TryRestore(fishCatch))
+                if (!tank.TryAdd(fishCatch))
                 {
                     Debug.LogWarning($"A saved {fishCatch.Species.name} no longer fits its tank.", this);
                 }
@@ -398,6 +462,7 @@ namespace CatQuarium.Core.Save
 
             // After the clock, which the meter carries on from.
             _account.GetComponent<ShopBills>().Restore(data.usedElectricity, data.usedWater);
+            RestoreHiring(data);
 
             // Before the shelves, so that the rooms they stand in are open.
             BusinessUpgrades upgrades = _account.GetComponent<BusinessUpgrades>();
@@ -405,6 +470,8 @@ namespace CatQuarium.Core.Save
             {
                 upgrades.SetLevel((UpgradeKind)i, data.upgrades[i]);
             }
+
+            RestoreBreeding(data, upgrades);
 
             PriceList prices = _account.GetComponent<PriceList>();
             foreach (SavedPrice price in data.prices)

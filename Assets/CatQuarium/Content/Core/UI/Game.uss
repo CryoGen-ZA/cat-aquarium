@@ -825,3 +825,52 @@ Label {
 .button.button--chosen {
     background-color: rgb(236, 168, 52);
 }
+
+/* Scraping algae off a tank's glass. The scraper's size is set from code to match what it clears. */
+.cleaning-status {
+    position: absolute;
+    top: 40px;
+    font-size: 40px;
+}
+
+.cleaning-hint {
+    position: absolute;
+    bottom: 40px;
+    font-size: 26px;
+}
+
+.scraper {
+    position: absolute;
+    align-items: center;
+}
+
+.scraper__head {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(225, 235, 240, 0.25);
+    border-width: 3px;
+    border-color: rgb(235, 140, 40);
+    border-radius: 6px;
+}
+
+.scraper__blade {
+    height: 10px;
+    background-color: rgb(200, 208, 214);
+}
+
+.scraper__handle {
+    position: absolute;
+    top: 100%;
+    width: 22px;
+    height: 120px;
+    background-color: rgb(235, 140, 40);
+    border-bottom-left-radius: 11px;
+    border-bottom-right-radius: 11px;
+}
+
+.scraper--pressed .scraper__head {
+    background-color: rgba(225, 235, 240, 0.45);
+}
