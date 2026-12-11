@@ -38,6 +38,7 @@ namespace CatQuarium.Aquatics.Tanks
         /// From 0 (clean) to 1.
         public float Dirt => _dirt.Value;
         /// Whether it is dirty enough to harm its fish and put people off.
+        public FishingSO Fishing => fishing;
         public bool IsDirty => care.IsDirty(Dirt);
         /// How many fish it holds, on any machine.
         public int FishCount => _records.Count;

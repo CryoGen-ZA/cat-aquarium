@@ -4,13 +4,19 @@ using UnityEngine;
 
 namespace CatQuarium.Aquatics.Tanks
 {
-    /// Shows a tank's fish as simple swimming shapes.
+    /// Shows a tank's fish swimming: as their species' model, or as simple shapes if it has none.
     public class TankFishView : MonoBehaviour
     {
         private const float FishLength = 0.09f;
-        private const float SwimSpeed = 0.7f;
+        // The template's body and tail together come to a little over a metre.
+        private const float ModelLength = 1.2f;
+        // Extra tail beats at the height of a sprint, in radians per second.
+        private const float SprintBeat = 16f;
         private const float WallGap = 0.12f;
+        // The depth wave runs at 0.6 of the width wave, so the path closes after five turns of the first.
+        private const float FullLoop = Mathf.PI * 10f;
         private static readonly int BaseColour = Shader.PropertyToID("_BaseColor");
+        private static readonly int SwimPhase = Shader.PropertyToID("_SwimPhase");
 
         [SerializeField] private FishTank tank;
         [Tooltip("One metre long along X; copied for each fish.")]
@@ -19,6 +25,9 @@ namespace CatQuarium.Aquatics.Tanks
         [SerializeField] private Vector3 swimArea;
 
         private readonly List<Transform> _fish = new List<Transform>();
+        // How far round its loop each fish is, and how far ahead its tail has beaten by sprinting.
+        private readonly List<float> _angles = new List<float>();
+        private readonly List<float> _beats = new List<float>();
         private MaterialPropertyBlock _properties;
         private int _shown;
 
@@ -39,17 +48,33 @@ namespace CatQuarium.Aquatics.Tanks
             Vector3 size = swimArea == Vector3.zero ? tank.Tank.Size : swimArea;
             float halfWidth = size.x * (0.5f - WallGap);
             float halfDepth = size.z * (0.5f - WallGap);
+            FishSwimming swimming = tank.Fishing.Swimming;
             for (int i = 0; i < _shown; i++)
             {
                 // Offsets by an irrational-looking step keep fish from moving in lockstep.
                 float phase = i * 2.4f;
-                float angle = Time.time * SwimSpeed + phase;
+                float sprint = swimming.Sprint(Time.time, i);
+                _angles[i] = Mathf.Repeat(_angles[i] + swimming.Speed(sprint) * Time.deltaTime, FullLoop);
+                float angle = _angles[i];
+                Beat(i, sprint);
                 float height = size.y * (0.25f + 0.5f * Mathf.Repeat(i * 0.37f, 1f));
                 Transform fish = _fish[i];
                 fish.localPosition = new Vector3(Mathf.Sin(angle) * halfWidth, height,
                     Mathf.Sin(angle * 0.6f + phase) * halfDepth);
                 fish.localRotation = Quaternion.Euler(0f, Mathf.Cos(angle) >= 0f ? 0f : 180f, 0f);
             }
+        }
+
+        private void Beat(int index, float sprint)
+        {
+            Transform model = _fish[index].Find(FishLook.ModelName);
+            if (model == null || !model.gameObject.activeSelf) return;
+
+            _beats[index] = Mathf.Repeat(_beats[index] + sprint * SprintBeat * Time.deltaTime, Mathf.PI * 2f);
+            Renderer body = model.GetComponent<Renderer>();
+            body.GetPropertyBlock(_properties);
+            _properties.SetFloat(SwimPhase, _beats[index]);
+            body.SetPropertyBlock(_properties);
         }
 
         private void OnDisable()
@@ -62,6 +87,9 @@ namespace CatQuarium.Aquatics.Tanks
             _shown = tank.Contents.Count;
             while (_fish.Count < _shown)
             {
+                // Spread around the loop to start with.
+                _angles.Add(_fish.Count * 2.4f);
+                _beats.Add(0f);
                 _fish.Add(Instantiate(template, transform));
             }
 
@@ -77,13 +105,8 @@ namespace CatQuarium.Aquatics.Tanks
 
         private void Dress(Transform fish, FishCatch fishCatch)
         {
-            fish.localScale = Vector3.one * FishLength;
-            FishSO species = fishCatch.Species;
-            _properties.SetColor(BaseColour, fishCatch.Mutated ? species.MutantColour : species.Colour);
-            foreach (Renderer part in fish.GetComponentsInChildren<Renderer>(true))
-            {
-                part.SetPropertyBlock(_properties);
-            }
+            fish.localScale = Vector3.one * (FishLength * fishCatch.Species.Size);
+            FishLook.Dress(fish, fishCatch.Species, fishCatch.Mutated, ModelLength, _properties);
         }
     }
 }

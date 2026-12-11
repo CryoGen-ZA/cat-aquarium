@@ -29,11 +29,29 @@ namespace CatQuarium.Aquatics.Fishing
         [SerializeField] private int defaultPrice = 10;
         [Tooltip("How much of a tank's space one of these takes.")]
         [SerializeField] private int tankSpace = 1;
+        [Tooltip("How big it looks: 1 is normal, 0.5 half as long. Tank space is set separately.")]
+        [SerializeField, Range(0.25f, 2f)] private float size = 1f;
         [SerializeField] private Color colour = Color.white;
         [Tooltip("The colour of a mutated one.")]
         [SerializeField] private Color mutantColour = new Color(1f, 0.3f, 0.85f);
 
+        // Edited in the item editor, which makes the model from the picture.
+        [HideInInspector, SerializeField] private Texture2D sideImage;
+        [HideInInspector, SerializeField] private float thickness = 0.18f;
+        [HideInInspector, SerializeField] private bool facesLeft;
+        [HideInInspector, SerializeField] private Mesh model;
+        [HideInInspector, SerializeField] private Material modelMaterial;
+
         public string DisplayName => displayName;
+        /// A side view with a transparent background that the model is made from, or null.
+        public Texture2D SideImage => sideImage;
+        /// How wide the model is at its widest, as a share of its length.
+        public float Thickness => thickness;
+        /// Whether the fish in the picture has its nose to the left.
+        public bool FacesLeft => facesLeft;
+        public Mesh Model => model;
+        public Material ModelMaterial => modelMaterial;
+        public bool HasModel => model != null && modelMaterial != null;
         public WaterType Water => water;
         public FishRarity Rarity => rarity;
         public float RarityWeight => rarityWeight;
@@ -42,6 +60,7 @@ namespace CatQuarium.Aquatics.Fishing
         public string PriceKey => name;
         public Color MutantColour => mutantColour;
         public int TankSpace => tankSpace;
+        public float Size => size;
         public Color Colour => colour;
         public bool IsSaltwater => water == WaterType.Ocean;
 
