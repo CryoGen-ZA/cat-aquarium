@@ -162,23 +162,36 @@ Label {
 }
 
 .tension-bar {
-    bottom: 266px;
-}
-
-.progress-bar {
     bottom: 226px;
-}
-
-.progress-fill {
-    background-color: rgb(77, 166, 242);
 }
 
 .tension-label {
-    bottom: 266px;
+    bottom: 226px;
 }
 
-.progress-label {
-    bottom: 226px;
+/* Points the way the hooked fish pulls; the player leans the other way. */
+.pull-arrow {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: 110px;
+    height: 20px;
+    margin-top: -10px;
+    flex-direction: row;
+    align-items: center;
+    transform-origin: left center;
+}
+
+.pull-arrow__shaft {
+    width: 86px;
+    height: 8px;
+    background-color: rgb(230, 70, 55);
+}
+
+.pull-arrow__head {
+    width: 24px;
+    height: 20px;
+    background-color: rgb(230, 70, 55);
 }
 
 /* Hotbar */

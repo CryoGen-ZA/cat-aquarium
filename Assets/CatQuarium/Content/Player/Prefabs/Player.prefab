@@ -220,8 +220,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 162321292209566553}
-  - component: {fileID: 4075766693704198288}
-  - component: {fileID: 3075449502924466160}
   m_Layer: 0
   m_Name: Rod
   m_TagString: Untagged
@@ -239,68 +237,12 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0.5445295, y: -0, z: 0.024201307, w: 0.83839256}
   m_LocalPosition: {x: 0.3, y: -0.14999999, z: 0.9}
-  m_LocalScale: {x: 0.025, y: 0.49284887, z: 0.025}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 5973014446618039004}
   m_Father: {fileID: 8144946220239594921}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &4075766693704198288
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1354305879235658205}
-  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
---- !u!23 &3075449502924466160
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1354305879235658205}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: b8329ca1d0be02402be9d436abc99051, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &1841802225501910567
 GameObject:
   m_ObjectHideFlags: 0
@@ -824,7 +766,6 @@ MonoBehaviour:
   interactor: {fileID: 1788388536459108767}
   view: {fileID: 6140761360386526017}
   glideSeconds: 0.35
-  algaeMaterial: {fileID: 2100000, guid: 066fbe89ac7d91e11aca4abca4c7aca2, type: 2}
 --- !u!1 &2611621138194381269
 GameObject:
   m_ObjectHideFlags: 0
@@ -1720,10 +1661,12 @@ MonoBehaviour:
   upgrades: {fileID: 5441341855425056698}
   rod: {fileID: 11400000, guid: 22526b98a9d000bc18e8f87e78c4f170, type: 2}
   aim: {fileID: 8144946220239594921}
-  rodTip: {fileID: 6902770915000427773}
   bobber: {fileID: 2226178221737770529}
   line: {fileID: 1233519467483452306}
+  rodBender: {fileID: 6173295103793009549}
   cast: {fileID: 1120369429361536294, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  move: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  look: {fileID: -5630151704836100654, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   castMask:
     serializedVersion: 2
     m_Bits: 17
@@ -2095,37 +2038,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &8259468881919655451
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6902770915000427773}
-  m_Layer: 0
-  m_Name: RodTip
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6902770915000427773
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8259468881919655451}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.28, y: 0.05, z: 1.35}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 8144946220239594921}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8717346240796221811
 GameObject:
   m_ObjectHideFlags: 0
@@ -2160,7 +2072,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 162321292209566553}
-  - {fileID: 6902770915000427773}
   - {fileID: 7803263253041293105}
   - {fileID: 3591858879197425857}
   m_Father: {fileID: 4456438529574639719}
@@ -2283,3 +2194,80 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 551a2bf6437eb1cc895b19a7654baf5a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Vehicles.VehicleFollowCamera
+--- !u!1001 &2826557727358445492
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 162321292209566553}
+    m_Modifications:
+    - target: {fileID: 8255661576001451065, guid: 34f037a8119806b40ba81b978a8db7d8, type: 3}
+      propertyPath: view
+      value: 
+      objectReference: {fileID: 8144946220239594921}
+    - target: {fileID: 8493115690434442600, guid: 34f037a8119806b40ba81b978a8db7d8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8493115690434442600, guid: 34f037a8119806b40ba81b978a8db7d8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8493115690434442600, guid: 34f037a8119806b40ba81b978a8db7d8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8493115690434442600, guid: 34f037a8119806b40ba81b978a8db7d8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8493115690434442600, guid: 34f037a8119806b40ba81b978a8db7d8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8493115690434442600, guid: 34f037a8119806b40ba81b978a8db7d8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8493115690434442600, guid: 34f037a8119806b40ba81b978a8db7d8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8493115690434442600, guid: 34f037a8119806b40ba81b978a8db7d8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8493115690434442600, guid: 34f037a8119806b40ba81b978a8db7d8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8493115690434442600, guid: 34f037a8119806b40ba81b978a8db7d8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8825702926226019599, guid: 34f037a8119806b40ba81b978a8db7d8, type: 3}
+      propertyPath: m_Name
+      value: FishingRodVisual
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 34f037a8119806b40ba81b978a8db7d8, type: 3}
+--- !u!4 &5973014446618039004 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8493115690434442600, guid: 34f037a8119806b40ba81b978a8db7d8, type: 3}
+  m_PrefabInstance: {fileID: 2826557727358445492}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6173295103793009549 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8255661576001451065, guid: 34f037a8119806b40ba81b978a8db7d8, type: 3}
+  m_PrefabInstance: {fileID: 2826557727358445492}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bad5658830198f4fa6cb0691a2345be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Aquatics.Fishing.RodBender

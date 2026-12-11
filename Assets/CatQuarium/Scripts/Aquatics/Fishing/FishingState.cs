@@ -17,7 +17,7 @@ namespace CatQuarium.Aquatics.Fishing
         HitGround,
         MissedBite,
         LineSnapped,
-        GotAway,
-        TooFar
+        TooFar,
+        TooClose
     }
 }

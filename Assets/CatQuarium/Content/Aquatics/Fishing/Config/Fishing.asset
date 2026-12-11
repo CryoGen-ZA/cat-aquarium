@@ -18,20 +18,37 @@ MonoBehaviour:
   castLift: 3
   castGravity: 12
   maxLineLength: 40
+  minCastDistance: 12
   biteDelay: {x: 2, y: 7}
   hookWindow: 1
   startTension: 0.3
-  startProgress: 0.15
-  reelRate: 0.18
-  pullingReelFactor: 0.35
-  escapeRate: 0.06
+  catchDistance: 3
+  dragLimit: 3
+  reelSpeed: 5
+  activeReelSpeed: 0.3
+  dragSpeed: 1.5
+  tautStrain: 0.3
   tensionRise: 0.35
-  pullTensionMultiplier: 2
+  reelStrain: 0.5
+  pullTensionMultiplier: 1.2
   tensionFall: 0.6
-  slackTension: 0.05
-  slackTimeLimit: 2.5
   pullDuration: {x: 0.6, y: 1.5}
   restDuration: {x: 1, y: 2.5}
+  pullWanderSpeed: 1.2
+  minFightTime: 8
+  maxFightTime: 12
+  staminaDrain: 0.1
+  staminaRecover: 0.08
+  tiredThreshold: 0.2
+  recoveredThreshold: 0.6
+  swimRadius: 3
+  swimSpeed: 4
+  tiredSwimFactor: 0.25
+  restSwimFactor: 0.2
+  handReach: 0.12
+  handTurnDegrees: 12
+  handSmoothTime: 0.1
+  maxBendDegrees: 90
   mutationChance: 0.05
   bucketCapacity: 5
   fish:

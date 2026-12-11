@@ -39,9 +39,9 @@
             <ui:VisualElement class="bar tension-bar">
                 <ui:VisualElement name="tensionFill" class="bar__fill" />
             </ui:VisualElement>
-            <ui:Label text="Catch" class="bar__label progress-label" />
-            <ui:VisualElement class="bar progress-bar">
-                <ui:VisualElement name="progressFill" class="bar__fill progress-fill" />
+            <ui:VisualElement name="pullArrow" class="pull-arrow" picking-mode="Ignore">
+                <ui:VisualElement class="pull-arrow__shaft" picking-mode="Ignore" />
+                <ui:VisualElement class="pull-arrow__head" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:Label name="buildHint" class="line build-hint" picking-mode="Ignore" />

@@ -48,6 +48,9 @@ namespace CatQuarium.Player
         /// While set, looking around does nothing: the mouse or stick is being used for something else.
         public bool LookLocked { get; set; }
 
+        /// While set, walking input is ignored: the stick is being used for something else.
+        public bool MoveLocked { get; set; }
+
         /// Where a seated player is looking, in degrees around and down.
         public float LookYaw => _lookYaw;
         public float LookPitch => _pitch;
@@ -167,7 +170,7 @@ namespace CatQuarium.Player
 
         private void Move()
         {
-            Vector2 input = _menuOpen
+            Vector2 input = _menuOpen || MoveLocked
                 ? Vector2.zero
                 : Vector2.ClampMagnitude(move.action.ReadValue<Vector2>(), 1f);
             float speed = (sprint.action.IsPressed() ? config.SprintSpeed : config.WalkSpeed) * SpeedMultiplier;

@@ -60,8 +60,27 @@ join with `localhost` from a virtual player.
 | Driving a bicycle: pedal and reverse, steer / brake / pedal hard | W, S, A, D / Space / Shift | Left stick / south button / left stick press |
 | Free the cursor | Escape (click to capture again) | |
 
-Hold to charge a cast and release to throw. Click when the bobber dips, then hold to reel. Ease off while the fish
-pulls: full tension snaps the line, and a slack line lets the fish go.
+Hold to charge a cast and release to throw. The bobber has to land at least 12 m from you, so a weak cast fails with
+"Cast farther out." Click when the bobber dips to hook the fish, then fight it.
+
+- One bar shows the tension of the line, from green to red. Full tension snaps the line.
+- The fish pulls from the moment it is hooked. A red arrow shows which way, and the bobber swims off that way. The
+  bobber stays where the fish dragged it, creeps on a little between pulls, and swims more slowly as the fish tires.
+- Lean the other way with the move or look stick (or WASD) to tire the fish without letting the tension bar fill. A
+  fish you do not counter drags the bobber out, up to a limit, and strains the line there. Walking and turning are
+  locked during the fight.
+- A fight lasts at least 8 seconds, and every fight ends with a tired fish: a good fight tires it at about 8 seconds
+  and no fight lasts longer than 12. The fish cannot get away before it is tired. Once it is tired, hold the reel button to bring the
+  bobber in; the fish is landed when the bobber is within 3 m of you. A tired fish cannot recover while you are
+  reeling, only if you stop.
+- Reeling a fish that still has fight in it hardly brings the bobber in and strains the line: a short mistake is
+  forgiven, but holding the reel through pulls snaps it.
+- The rod base follows your stick, keys or mouse as if the cat were moving it with its paws: it pulls and turns toward
+  the direction you push, and springs back when you let go. The rod still bends so its tip always points at the
+  bobber.
+
+The fight values are under **Fight** in `Content/Aquatics/Fishing/Config/Fishing`. The rod is built by
+**Cat-Quarium > Build Fishing Rod**, which makes the skinned rod mesh and fits it to the player.
 
 ## Computer
 Press **E** at the backroom computer: the view moves up to the monitor and the mouse works its desktop. **E** or **Esc**
@@ -594,7 +613,7 @@ settings are under the same path in `Content/` as its code is in `Scripts/`. Nam
 | `Shop/Stock/` | Products, crates, carrying, product shelves and ordering |
 | `Shop/Upgrades/` | The upgrade catalog, who owns what, and the shop's removable walls |
 | `Aquatics/Breeding/` | Breeding rules, the breeding room and its tanks |
-| `Aquatics/Fishing/` | `FishingSession` (rules), `FishingController` (input and scene), HUD and fish inventory |
+| `Aquatics/Fishing/` | `FishingSession` (rules), `FishingController` (input and scene), `RodBender` and `RodMeshBuilder` (bending rod), HUD and fish inventory |
 | `Aquatics/Tanks/` | Tank rules, networked tanks, their screen and fish visuals, and display tank aquascaping |
 | `Environment/Audio/` | The music |
 | `Environment/Day/` | The shared clock, its events, lighting, HUD timeline and End of Day button |

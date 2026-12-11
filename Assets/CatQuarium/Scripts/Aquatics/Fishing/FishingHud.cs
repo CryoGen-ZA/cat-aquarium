@@ -10,6 +10,7 @@ namespace CatQuarium.Aquatics.Fishing
         [SerializeField] private PlayerFishBucket bucket;
         [SerializeField] private UIDocument document;
         [SerializeField] private Color safeColour = new Color(0.35f, 0.8f, 0.35f);
+        [SerializeField] private Color warnColour = new Color(0.95f, 0.8f, 0.2f);
         [SerializeField] private Color dangerColour = new Color(0.9f, 0.25f, 0.2f);
 
         private Label _prompt;
@@ -19,7 +20,8 @@ namespace CatQuarium.Aquatics.Fishing
         private VisualElement _powerFill;
         private VisualElement _reelBars;
         private VisualElement _tensionFill;
-        private VisualElement _progressFill;
+        private VisualElement _pullArrow;
+        private bool _shownTired;
 
         private void OnEnable()
         {
@@ -31,7 +33,7 @@ namespace CatQuarium.Aquatics.Fishing
             _powerFill = root.Q("powerFill");
             _reelBars = root.Q("reelBars");
             _tensionFill = root.Q("tensionFill");
-            _progressFill = root.Q("progressFill");
+            _pullArrow = root.Q("pullArrow");
             fishing.StateChanged += OnStateChanged;
             fishing.PullChanged += OnPullChanged;
             fishing.Caught += OnCaught;
@@ -52,8 +54,13 @@ namespace CatQuarium.Aquatics.Fishing
             else if (fishing.State == FishingState.Reeling)
             {
                 SetFill(_tensionFill, fishing.Tension);
-                SetFill(_progressFill, fishing.Progress);
-                _tensionFill.style.backgroundColor = Color.Lerp(safeColour, dangerColour, fishing.Tension);
+                ShowPullArrow();
+                if (fishing.IsFishTired != _shownTired)
+                {
+                    _shownTired = fishing.IsFishTired;
+                    ShowPrompt();
+                }
+                _tensionFill.style.backgroundColor = TensionColour(fishing.Tension);
             }
         }
 
@@ -65,6 +72,25 @@ namespace CatQuarium.Aquatics.Fishing
             fishing.Lost -= OnLost;
             bucket.Changed -= OnBucketChanged;
             fishing.CanFishChanged -= ShowPrompt;
+        }
+
+        // The arrow shows only while the fish pulls. Screen y runs downwards, so the angle is negated.
+        private void ShowPullArrow()
+        {
+            bool show = fishing.IsFishPulling && !fishing.IsFishTired;
+            _pullArrow.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            if (show)
+            {
+                _pullArrow.style.rotate = new Rotate(new Angle(-fishing.PullAngle * Mathf.Rad2Deg, AngleUnit.Degree));
+            }
+        }
+
+        // Green, then yellow, then red: a straight green-to-red blend turns muddy in the middle.
+        private Color TensionColour(float tension)
+        {
+            return tension < 0.5f
+                ? Color.Lerp(safeColour, warnColour, tension * 2f)
+                : Color.Lerp(warnColour, dangerColour, tension * 2f - 1f);
         }
 
         private static void SetFill(VisualElement fill, float amount)
@@ -101,7 +127,10 @@ namespace CatQuarium.Aquatics.Fishing
                 case FishingState.Charging: return "Release to cast";
                 case FishingState.Waiting: return "Waiting for a bite... (click to reel in)";
                 case FishingState.Bite: return "BITE! Click now!";
-                case FishingState.Reeling: return "Hold to reel, release to ease the line";
+                case FishingState.Reeling:
+                    return fishing.IsFishTired
+                        ? "The fish is tired! Hold to reel it in!"
+                        : "Lean away from the fish's pull (move or look) to tire it out";
                 default: return string.Empty;
             }
         }
@@ -110,7 +139,7 @@ namespace CatQuarium.Aquatics.Fishing
         {
             if (fishing.State != FishingState.Reeling) return;
 
-            _prompt.text = pulling ? "The fish is pulling! Ease off!" : PromptFor(FishingState.Reeling);
+            ShowPrompt();
         }
 
         private void OnCaught(FishCatch fishCatch)
@@ -132,8 +161,8 @@ namespace CatQuarium.Aquatics.Fishing
                 case LossReason.HitGround: _message.text = "Cast into the water."; break;
                 case LossReason.MissedBite: _message.text = "Too slow, the fish left."; break;
                 case LossReason.LineSnapped: _message.text = "The line snapped!"; break;
-                case LossReason.GotAway: _message.text = "The fish got away."; break;
                 case LossReason.TooFar: _message.text = "You walked too far from your line."; break;
+                case LossReason.TooClose: _message.text = "Cast farther out."; break;
             }
         }
     }
