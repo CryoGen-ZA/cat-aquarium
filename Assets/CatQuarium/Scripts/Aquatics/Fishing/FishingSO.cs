@@ -30,7 +30,7 @@ namespace CatQuarium.Aquatics.Fishing
         [Tooltip("The farthest, in metres, a fish can drag the bobber past where it was hooked.")]
         [SerializeField] private float dragLimit = 3f;
         [Tooltip("Metres per second the bobber comes in while the fish is tired and the reel is held.")]
-        [SerializeField] private float reelSpeed = 5f;
+        [SerializeField] private float reelSpeed = 3f;
         [Tooltip("Metres per second the bobber comes in when reeling a fish that still has fight in it.")]
         [SerializeField] private float activeReelSpeed = 0.3f;
         [Tooltip("Metres per second the fish drags the bobber out while it pulls and the player does not lean against it.")]
@@ -44,12 +44,10 @@ namespace CatQuarium.Aquatics.Fishing
         [SerializeField] private float reelStrain = 0.5f;
         [SerializeField] private float pullTensionMultiplier = 1.2f;
         [SerializeField] private float tensionFall = 0.6f;
-        [SerializeField] private Vector2 pullDuration = new Vector2(0.6f, 1.5f);
-        [SerializeField] private Vector2 restDuration = new Vector2(1f, 2.5f);
+        [Tooltip("Seconds between the fish picking a new side (left or right) to pull towards.")]
+        [SerializeField] private Vector2 pullChangeInterval = new Vector2(0.3f, 1f);
 
         [Header("Fight")]
-        [Tooltip("Radians per second the pull direction drifts while the fish pulls.")]
-        [SerializeField] private float pullWanderSpeed = 1.2f;
         [Tooltip("The fish cannot tire sooner than this many seconds after being hooked.")]
         [SerializeField] private float minFightTime = 8f;
         [Tooltip("Every fish is tired by this many seconds after being hooked, whatever the player does.")]
@@ -57,7 +55,7 @@ namespace CatQuarium.Aquatics.Fishing
         [Tooltip("Extra stamina lost per second of a perfect counter-lean, before dividing by the fish's strength.")]
         [SerializeField] private float staminaDrain = 0.1f;
         [Tooltip("Stamina a tired fish regains per second.")]
-        [SerializeField] private float staminaRecover = 0.08f;
+        [SerializeField] private float staminaRecover = 0.05f;
         [Tooltip("The fish is tired once its stamina falls to this.")]
         [SerializeField, Range(0f, 1f)] private float tiredThreshold = 0.2f;
         [Tooltip("A tired fish fights again once its stamina climbs back to this.")]
@@ -107,9 +105,7 @@ namespace CatQuarium.Aquatics.Fishing
         public float ReelStrain => reelStrain;
         public float PullTensionMultiplier => pullTensionMultiplier;
         public float TensionFall => tensionFall;
-        public Vector2 PullDuration => pullDuration;
-        public Vector2 RestDuration => restDuration;
-        public float PullWanderSpeed => pullWanderSpeed;
+        public Vector2 PullChangeInterval => pullChangeInterval;
         public float MinFightTime => minFightTime;
         public float MaxFightTime => maxFightTime;
         /// Stamina lost per second whatever the player does: just enough to tire any fish by the maximum fight time.
@@ -183,10 +179,10 @@ namespace CatQuarium.Aquatics.Fishing
                 Debug.LogError($"{name}: cast values must be positive and ordered.", this);
             }
 
-            if (biteDelay.y < biteDelay.x || hookWindow <= 0f || pullDuration.x <= 0f || restDuration.x <= 0f
-                || pullDuration.y < pullDuration.x || restDuration.y < restDuration.x)
+            if (biteDelay.y < biteDelay.x || hookWindow <= 0f || pullChangeInterval.x <= 0f
+                || pullChangeInterval.y < pullChangeInterval.x)
             {
-                Debug.LogError($"{name}: bite, pull and rest timings must be positive and ordered.", this);
+                Debug.LogError($"{name}: bite and pull timings must be positive and ordered.", this);
             }
 
             if (reelSpeed <= 0f || activeReelSpeed < 0f || dragSpeed < 0f || tautStrain < 0f || dragLimit <= 0f || tensionRise <= 0f

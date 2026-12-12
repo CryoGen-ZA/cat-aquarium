@@ -16,7 +16,6 @@ namespace CatQuarium.Aquatics.Fishing
         private WaterType _water;
         private FishSO _fish;
         private float _timer;
-        private float _wanderSign = 1f;
         private float _fightTime;
 
         public event Action<FishingState> StateChanged;
@@ -206,7 +205,6 @@ namespace CatQuarium.Aquatics.Fishing
                 Distance += _config.DragSpeed * _fish.Strength * (1f - held) * deltaTime;
                 LimitDrag(held, deltaTime);
                 Stamina -= _config.StaminaDrain * held / _fish.Strength * deltaTime;
-                PullAngle += _wanderSign * _config.PullWanderSpeed * _fish.Strength * deltaTime;
             }
             else
             {
@@ -276,14 +274,23 @@ namespace CatQuarium.Aquatics.Fishing
                 return;
             }
 
-            if (reeling) return;
-
+            // The fish gets its breath back whether or not it is being reeled in, so the player has a limited window.
             Stamina += _config.StaminaRecover * deltaTime;
             if (Stamina >= _config.RecoveredThreshold)
             {
                 IsTired = false;
-                _timer = Roll(_config.RestDuration);
+                BeginPull();
+                PullChanged?.Invoke(true);
             }
+        }
+
+        /// The fish has hit the edge of where it can swim, so it pulls the other way.
+        public void TurnAround()
+        {
+            if (State != FishingState.Reeling || !IsFishPulling) return;
+
+            PullAngle = Mathf.Approximately(PullAngle, 0f) ? Mathf.PI : 0f;
+            _timer = Roll(_config.PullChangeInterval);
         }
 
         private void TickPull(float deltaTime)
@@ -293,25 +300,15 @@ namespace CatQuarium.Aquatics.Fishing
             _timer -= deltaTime;
             if (_timer > 0f) return;
 
-            if (IsFishPulling)
-            {
-                IsFishPulling = false;
-                _timer = Roll(_config.RestDuration);
-            }
-            else
-            {
-                BeginPull();
-            }
-
-            PullChanged?.Invoke(IsFishPulling);
+            // The fish never rests: it just picks a new side, at random, over and over.
+            BeginPull();
         }
 
         private void BeginPull()
         {
             IsFishPulling = true;
-            _timer = Roll(_config.PullDuration);
-            PullAngle = _random() * Mathf.PI * 2f;
-            _wanderSign = _random() < 0.5f ? -1f : 1f;
+            _timer = Roll(_config.PullChangeInterval);
+            PullAngle = _random() < 0.5f ? 0f : Mathf.PI;
         }
 
         private void StopPulling()

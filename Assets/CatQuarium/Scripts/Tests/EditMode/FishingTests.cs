@@ -125,20 +125,39 @@ namespace CatQuarium.Tests.EditMode
         }
 
         [Test]
-        public void IgnoringTheFightStillEndsWithATiredFish()
+        public void IgnoringTheFightSnapsTheLine()
         {
             Hook();
-            float elapsed = 0f;
-            while (!_session.IsTired && _session.State == FishingState.Reeling && elapsed < 30f)
+            Advance(10f, Vector2.zero, false);
+
+            Assert.AreEqual(LossReason.LineSnapped, _lost);
+        }
+
+        [Test]
+        public void TheFishNeverRestsWhileItFights()
+        {
+            int step = 0;
+            float[] values = { 0.2f, 0.3f, 0.7f, 0.9f, 0.1f };
+            _session = new FishingSession(_config, () => values[step++ % values.Length]);
+            _session.Lost += reason => _lost = reason;
+            Hook();
+            bool left = false;
+            bool right = false;
+            for (float time = 0f; time < _config.MinFightTime && _session.State == FishingState.Reeling; time += Step)
             {
-                _session.Tick(Step, Vector2.zero, false);
-                elapsed += Step;
+                _session.Tick(Step, CounterLean(1f), false);
+                if (_session.IsTired) break;
+
+                Assert.IsTrue(_session.IsFishPulling);
+                float x = Mathf.Cos(_session.PullAngle);
+                Assert.AreEqual(1f, Mathf.Abs(x), 0.001f);
+                Assert.AreEqual(0f, Mathf.Sin(_session.PullAngle), 0.001f);
+                left |= x < 0f;
+                right |= x > 0f;
             }
 
+            Assert.IsTrue(left && right);
             Assert.IsNull(_lost);
-            Assert.IsTrue(_session.IsTired);
-            Assert.GreaterOrEqual(elapsed, _config.MinFightTime - Step);
-            Assert.LessOrEqual(elapsed, _config.MaxFightTime + 2f * Step);
         }
 
         [Test]
@@ -201,18 +220,31 @@ namespace CatQuarium.Tests.EditMode
         }
 
         [Test]
-        public void ATiredFishCannotRecoverWhileItIsReeledIn()
+        public void ATiredFishRecoversAndFightsAgainEvenWhileReeledIn()
         {
             Hook();
             Fight(40f, 1f, false, () => _session.IsTired);
             Assert.IsTrue(_session.IsTired);
-            float stamina = _session.Stamina;
 
-            _session.Tick(Step, Vector2.zero, true);
-            _session.Tick(Step, Vector2.zero, true);
+            for (int i = 0; i < 1000 && _session.IsTired && _session.State == FishingState.Reeling; i++)
+            {
+                _session.Tick(Step, Vector2.zero, false);
+            }
 
-            Assert.IsTrue(_session.IsTired);
-            Assert.AreEqual(stamina, _session.Stamina, 0.0001f);
+            Assert.IsFalse(_session.IsTired);
+            Assert.IsTrue(_session.IsFishPulling);
+        }
+
+        [Test]
+        public void TurningAroundSwitchesThePullSideAndKeepsPulling()
+        {
+            Hook();
+            float before = Mathf.Cos(_session.PullAngle);
+
+            _session.TurnAround();
+
+            Assert.AreEqual(-before, Mathf.Cos(_session.PullAngle), 0.001f);
+            Assert.IsTrue(_session.IsFishPulling);
         }
 
         [Test]
@@ -288,13 +320,13 @@ namespace CatQuarium.Tests.EditMode
         {
             Hook();
             float start = _session.Distance;
-            Advance(2f, Vector2.zero, false);
+            Fight(2f, 0.5f, false);
             Assert.Greater(_session.Distance, start);
 
             float farthest = _session.Distance;
             while (!_session.IsTired && _session.State == FishingState.Reeling)
             {
-                _session.Tick(Step, Vector2.zero, false);
+                _session.Tick(Step, CounterLean(0.5f), false);
                 farthest = Mathf.Max(farthest, _session.Distance);
             }
 
@@ -302,19 +334,6 @@ namespace CatQuarium.Tests.EditMode
             Assert.Greater(_session.Progress, 0f);
             Assert.IsNull(_lost);
             Assert.IsTrue(_session.IsTired);
-        }
-
-        [Test]
-        public void ANeglectedFishCanStillBeReeledInOnceTired()
-        {
-            Hook();
-            for (int i = 0; i < 4000 && _session.State == FishingState.Reeling; i++)
-            {
-                _session.Tick(Step, Vector2.zero, _session.IsTired);
-            }
-
-            Assert.IsNull(_lost);
-            Assert.AreSame(_lakeFish, _caught?.Species);
         }
 
         [Test]
@@ -370,7 +389,7 @@ namespace CatQuarium.Tests.EditMode
             }
         }
 
-        // A lean along the fish's pull (-1 gives straight into it, 1 straight away), or none while it rests.
+        // A lean along the fish's pull (-1 gives straight into it, 1 straight away), or none once it is tired.
         private Vector2 CounterLean(float alignment)
         {
             if (!_session.IsFishPulling) return Vector2.zero;

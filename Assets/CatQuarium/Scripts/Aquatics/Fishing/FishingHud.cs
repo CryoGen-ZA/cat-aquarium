@@ -20,8 +20,8 @@ namespace CatQuarium.Aquatics.Fishing
         private VisualElement _powerFill;
         private VisualElement _reelBars;
         private VisualElement _tensionFill;
-        private VisualElement _pullArrow;
         private bool _shownTired;
+        private CatchBanner _catchBanner;
 
         private void OnEnable()
         {
@@ -33,13 +33,13 @@ namespace CatQuarium.Aquatics.Fishing
             _powerFill = root.Q("powerFill");
             _reelBars = root.Q("reelBars");
             _tensionFill = root.Q("tensionFill");
-            _pullArrow = root.Q("pullArrow");
             fishing.StateChanged += OnStateChanged;
             fishing.PullChanged += OnPullChanged;
             fishing.Caught += OnCaught;
             fishing.Lost += OnLost;
             bucket.Changed += OnBucketChanged;
             fishing.CanFishChanged += ShowPrompt;
+            _catchBanner = new CatchBanner(root);
             _message.text = string.Empty;
             OnStateChanged(fishing.State);
             OnBucketChanged();
@@ -47,6 +47,7 @@ namespace CatQuarium.Aquatics.Fishing
 
         private void Update()
         {
+            _catchBanner.Tick(Time.deltaTime);
             if (fishing.State == FishingState.Charging)
             {
                 SetFill(_powerFill, fishing.CastCharge);
@@ -54,7 +55,6 @@ namespace CatQuarium.Aquatics.Fishing
             else if (fishing.State == FishingState.Reeling)
             {
                 SetFill(_tensionFill, fishing.Tension);
-                ShowPullArrow();
                 if (fishing.IsFishTired != _shownTired)
                 {
                     _shownTired = fishing.IsFishTired;
@@ -72,17 +72,8 @@ namespace CatQuarium.Aquatics.Fishing
             fishing.Lost -= OnLost;
             bucket.Changed -= OnBucketChanged;
             fishing.CanFishChanged -= ShowPrompt;
-        }
-
-        // The arrow shows only while the fish pulls. Screen y runs downwards, so the angle is negated.
-        private void ShowPullArrow()
-        {
-            bool show = fishing.IsFishPulling && !fishing.IsFishTired;
-            _pullArrow.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
-            if (show)
-            {
-                _pullArrow.style.rotate = new Rotate(new Angle(-fishing.PullAngle * Mathf.Rad2Deg, AngleUnit.Degree));
-            }
+            _catchBanner.Dispose();
+            _catchBanner = null;
         }
 
         // Green, then yellow, then red: a straight green-to-red blend turns muddy in the middle.
@@ -130,7 +121,7 @@ namespace CatQuarium.Aquatics.Fishing
                 case FishingState.Reeling:
                     return fishing.IsFishTired
                         ? "The fish is tired! Hold to reel it in!"
-                        : "Lean away from the fish's pull (move or look) to tire it out";
+                        : "Lean left or right against the fish's pull (move or look) to tire it out";
                 default: return string.Empty;
             }
         }
@@ -144,8 +135,8 @@ namespace CatQuarium.Aquatics.Fishing
 
         private void OnCaught(FishCatch fishCatch)
         {
-            string rare = fishCatch.Mutated ? "rare " : string.Empty;
-            _message.text = $"You caught a {rare}{fishCatch.Species.DisplayName} ({fishCatch.Multiplier:0.00}x)!";
+            _message.text = string.Empty;
+            _catchBanner.Show(fishCatch);
         }
 
         private void OnBucketChanged()

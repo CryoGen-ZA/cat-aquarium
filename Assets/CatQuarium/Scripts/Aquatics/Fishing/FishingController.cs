@@ -3,9 +3,9 @@ using CatQuarium.Player.Equipment;
 using CatQuarium.Player;
 using CatQuarium.Shop.Upgrades;
 using CatQuarium.Environment.World;
-using FishNet.Connection;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
+using FishNet.Transporting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Random = UnityEngine.Random;
@@ -13,19 +13,19 @@ using Random = UnityEngine.Random;
 namespace CatQuarium.Aquatics.Fishing
 {
     /// <summary>
-    /// One player's fishing. The owner sends input, the host runs the rules and the bobber, and every machine draws
-    /// the result.
+    /// One player's fishing. The owner runs the rules and the bobber, so it answers input at once. The host is told of
+    /// catches, and passes on what other players need to draw the line.
     /// </summary>
     public class FishingController : NetworkBehaviour
     {
         private const float LowestBobberHeight = -20f;
         private const float DipDepth = 0.15f;
         private const float DipSpeed = 14f;
+        private const float MinSwimFade = 0.05f;
         private const float SwimFadeDistance = 6f;
         private const float MinAxisLength = 0.01f;
-        private const float MaxCastOriginDistance = 4f;
         private const float SwimProbeHeight = 5f;
-        private const float FightResendDistance = 0.05f;
+        private const float RemoteSmoothTime = 0.1f;
 
         [SerializeField] private FishingSO config;
         [SerializeField] private FirstPersonController player;
@@ -44,47 +44,46 @@ namespace CatQuarium.Aquatics.Fishing
         [Tooltip("Layers the bobber can hit: ground and water.")]
         [SerializeField] private LayerMask castMask;
 
-        // A send rate of zero means every network tick, which the bars and bobber need to look smooth.
-        private readonly SyncVar<FishingState> _state = new SyncVar<FishingState>(new SyncTypeSettings(0f));
-        private readonly SyncVar<bool> _pulling = new SyncVar<bool>(new SyncTypeSettings(0f));
-        private readonly SyncVar<float> _charge = new SyncVar<float>(new SyncTypeSettings(0f));
-        private readonly SyncVar<float> _tension = new SyncVar<float>(new SyncTypeSettings(0f));
-        private readonly SyncVar<float> _pullAngle = new SyncVar<float>(new SyncTypeSettings(0f));
-        private readonly SyncVar<bool> _tired = new SyncVar<bool>(new SyncTypeSettings(0f));
-        private readonly SyncVar<Vector2> _fightSynced = new SyncVar<Vector2>(new SyncTypeSettings(0f));
-        private readonly SyncVar<Vector3> _bobberPosition = new SyncVar<Vector3>(new SyncTypeSettings(0f));
+        // What other players see. A send rate of zero means every network tick.
+        private readonly SyncVar<FishingState> _remoteState = new SyncVar<FishingState>(ViewSettings());
+        private readonly SyncVar<bool> _remotePulling = new SyncVar<bool>(ViewSettings());
+        private readonly SyncVar<Vector2> _remoteFight = new SyncVar<Vector2>(ViewSettings());
+        private readonly SyncVar<Vector3> _remoteBobber = new SyncVar<Vector3>(ViewSettings());
 
-        // Host only.
+        // Owner only.
         private FishingSession _session;
+        private Vector3 _bobberPosition;
         private Vector3 _bobberVelocity;
         private Vector3 _flightPosition;
         private Vector3 _landingPoint;
         private bool _reeling;
         private Vector2 _fight;
         private float _swimSideways;
+        private (FishingState state, bool pulling, Vector3 bobber, Vector2 fight) _sentView;
 
-        // Owner only.
-        private bool _chargeRequested;
-        private bool _sentReeling;
-        private Vector2 _sentFight;
+        // Other players only: the bobber eases between the positions that arrive.
+        private Vector3 _smoothedBobber;
+        private Vector3 _smoothedVelocity;
 
-        private FishingState _shownState;
-        private bool _shownPulling;
-
+        /// Raised on the owner only.
         public event Action<FishingState> StateChanged;
+        /// Raised on the owner only.
         public event Action<bool> PullChanged;
         /// Raised on the owner only.
         public event Action<FishCatch> Caught;
         /// Raised on the owner only.
         public event Action<LossReason> Lost;
 
-        public FishingState State => _state.Value;
-        public bool IsFishPulling => _pulling.Value;
-        public float CastCharge => _charge.Value;
-        public float Tension => _tension.Value;
-        /// Direction the hooked fish pulls, in radians: 0 is right and a quarter turn is up.
-        public float PullAngle => _pullAngle.Value;
-        public bool IsFishTired => _tired.Value;
+        public FishingState State => IsOwner ? _session.State : _remoteState.Value;
+        public bool IsFishPulling => IsOwner ? _session.IsFishPulling : _remotePulling.Value;
+        /// Known to the owner only.
+        public float CastCharge => _session.CastCharge;
+        /// Known to the owner only.
+        public float Tension => _session.Tension;
+        /// Direction the hooked fish pulls, in radians: 0 is right and a quarter turn is up. Known to the owner only.
+        public float PullAngle => _session.PullAngle;
+        /// Known to the owner only.
+        public bool IsFishTired => _session.IsTired;
         /// Whether the rod is in the player's paws.
         public bool CanFish => hotbar.Equipped == rod;
 
@@ -93,8 +92,11 @@ namespace CatQuarium.Aquatics.Fishing
 
         private void Awake()
         {
-            _state.OnChange += OnStateSynced;
-            _pulling.OnChange += OnPullingSynced;
+            _session = new FishingSession(config, () => Random.value);
+            _session.StateChanged += OnStateChanged;
+            _session.PullChanged += OnPullChanged;
+            _session.Caught += OnCaught;
+            _session.Lost += OnLost;
             ShowLine(false);
         }
 
@@ -105,36 +107,39 @@ namespace CatQuarium.Aquatics.Fishing
 
         private void Update()
         {
-            if (IsOwner)
-            {
-                SendInput();
-            }
+            if (!IsOwner) return;
 
-            if (IsServerStarted)
-            {
-                Simulate(Time.deltaTime);
-            }
+            ReadInput();
+            Simulate(Time.deltaTime);
         }
 
         private void LateUpdate()
         {
-            // The owner reads its own input at once; everyone else sees it as the host received it.
+            FishingState state = State;
             Vector2 fight = Vector2.zero;
-            if (State == FishingState.Reeling)
+            if (state == FishingState.Reeling)
             {
-                fight = IsOwner ? _sentFight : _fightSynced.Value;
+                fight = IsOwner ? _fight : _remoteFight.Value;
             }
 
             rodBender.Hold(aim, fight, config.HandReach, config.HandTurnDegrees, config.HandSmoothTime,
                 Time.deltaTime);
-            if (!line.enabled)
+            bool appeared = false;
+            bool show = state != FishingState.Idle && state != FishingState.Charging;
+            if (show != line.enabled)
+            {
+                ShowLine(show);
+                appeared = show;
+            }
+
+            if (!show)
             {
                 rodBender.Relax(Time.deltaTime);
                 return;
             }
 
-            Vector3 position = _bobberPosition.Value;
-            if (State == FishingState.Bite || IsFishPulling)
+            Vector3 position = IsOwner ? _bobberPosition : SmoothRemoteBobber(appeared);
+            if (state == FishingState.Bite || IsFishPulling)
             {
                 position.y -= Mathf.PingPong(Time.time * DipSpeed * DipDepth, DipDepth);
             }
@@ -142,7 +147,7 @@ namespace CatQuarium.Aquatics.Fishing
             // After the camera has moved, so the line stays attached to the rod. The rod bends to point at the bobber
             // while a fish is on and is straight while the line is slack.
             bobber.position = position;
-            if (State == FishingState.Reeling)
+            if (state == FishingState.Reeling)
             {
                 rodBender.Aim(position, config.MaxBendDegrees, Time.deltaTime);
             }
@@ -155,6 +160,23 @@ namespace CatQuarium.Aquatics.Fishing
             line.SetPosition(1, position);
         }
 
+        // A line that has just appeared starts where it is, not where the last one was.
+        private Vector3 SmoothRemoteBobber(bool appeared)
+        {
+            if (appeared)
+            {
+                _smoothedBobber = _remoteBobber.Value;
+                _smoothedVelocity = Vector3.zero;
+            }
+            else
+            {
+                _smoothedBobber = Vector3.SmoothDamp(_smoothedBobber, _remoteBobber.Value, ref _smoothedVelocity,
+                    RemoteSmoothTime);
+            }
+
+            return _smoothedBobber;
+        }
+
         private void OnDisable()
         {
             hotbar.Changed -= OnEquipmentChanged;
@@ -165,81 +187,77 @@ namespace CatQuarium.Aquatics.Fishing
             }
         }
 
-        public override void OnStartServer()
-        {
-            _session = new FishingSession(config, () => Random.value);
-            _session.Caught += OnSessionCaught;
-            _session.Lost += OnSessionLost;
-        }
-
-        public override void OnStopServer()
-        {
-            _session.Caught -= OnSessionCaught;
-            _session.Lost -= OnSessionLost;
-        }
-
         public override void OnStartClient()
         {
-            if (IsOwner)
-            {
-                cast.action.Enable();
-            }
+            if (!IsOwner) return;
+
+            cast.action.Enable();
+            TimeManager.OnTick += SendView;
+        }
+
+        public override void OnStopClient()
+        {
+            TimeManager.OnTick -= SendView;
         }
 
         // Putting the rod away, whatever the reason, brings the line in.
         private void OnEquipmentChanged()
         {
-            if (IsOwner && !CanFish && State != FishingState.Idle)
+            if (IsOwner && !CanFish)
             {
-                _chargeRequested = false;
-                RequestCancel();
+                _session.Cancel();
             }
 
             CanFishChanged?.Invoke();
         }
 
-        private void SendInput()
+        private void ReadInput()
         {
             if (!player.AcceptsInput || !CanFish)
             {
-                if (_chargeRequested)
+                if (State == FishingState.Charging)
                 {
-                    _chargeRequested = false;
-                    RequestCancel();
+                    _session.Cancel();
                 }
 
-                SendReeling(false);
-                SendFight(Vector2.zero);
+                _reeling = false;
+                _fight = Vector2.zero;
                 return;
             }
 
             bool pressed = cast.action.WasPressedThisFrame();
             bool held = cast.action.IsPressed();
-
-            // Charging is tracked locally: a quick click can end before the host's state arrives.
-            if (_chargeRequested)
+            if (State == FishingState.Charging)
             {
                 if (!held)
                 {
-                    _chargeRequested = false;
-                    RequestCast(rodBender.Tip.position, aim.forward);
+                    Cast();
                 }
             }
             else if (pressed)
             {
                 if (State == FishingState.Idle && !bucket.IsFull)
                 {
-                    _chargeRequested = true;
-                    RequestCharge();
+                    _session.BeginCharge();
                 }
                 else if (State == FishingState.Waiting || State == FishingState.Bite)
                 {
-                    RequestStrike();
+                    _session.Hook(PlanarDistance(_landingPoint));
                 }
             }
 
-            SendReeling(held);
-            SendFight(State == FishingState.Reeling ? ReadFight() : Vector2.zero);
+            _reeling = held;
+            _fight = State == FishingState.Reeling ? ReadFight() : Vector2.zero;
+        }
+
+        private void Cast()
+        {
+            float speed = _session.ReleaseCast();
+            _session.BestRarity = (FishRarity)upgrades.Level(UpgradeKind.FishingRod);
+            _session.RodSpeed = upgrades.Value(UpgradeKind.FishingRod, 1f);
+            _flightPosition = rodBender.Tip.position;
+            _bobberVelocity = aim.forward * speed + Vector3.up * config.CastLift;
+            _bobberPosition = _flightPosition;
         }
 
         // Whichever of the two sticks (or keys) is pushed further leans the rod.
@@ -249,76 +267,6 @@ namespace CatQuarium.Aquatics.Fishing
             Vector2 looked = look.action.ReadValue<Vector2>();
             Vector2 chosen = looked.sqrMagnitude > moved.sqrMagnitude ? looked : moved;
             return Vector2.ClampMagnitude(chosen, 1f);
-        }
-
-        private void SendFight(Vector2 fight)
-        {
-            bool released = fight == Vector2.zero && _sentFight != Vector2.zero;
-            if (!released && (fight - _sentFight).sqrMagnitude < FightResendDistance * FightResendDistance) return;
-
-            _sentFight = fight;
-            RequestFight(fight);
-        }
-
-        private void SendReeling(bool reeling)
-        {
-            if (reeling == _sentReeling) return;
-
-            _sentReeling = reeling;
-            RequestReeling(reeling);
-        }
-
-        [ServerRpc]
-        private void RequestCharge()
-        {
-            if (bucket.IsFull || !CanFish) return;
-
-            _session.BeginCharge();
-            Publish();
-        }
-
-        [ServerRpc]
-        private void RequestCancel()
-        {
-            _session.Cancel();
-            Publish();
-        }
-
-        [ServerRpc]
-        private void RequestCast(Vector3 origin, Vector3 direction)
-        {
-            if (_session.State != FishingState.Charging) return;
-
-            // The origin comes from the client, so keep it near that client's cat.
-            origin = transform.position + Vector3.ClampMagnitude(origin - transform.position, MaxCastOriginDistance);
-            float speed = _session.ReleaseCast();
-            _session.BestRarity = (FishRarity)upgrades.Level(UpgradeKind.FishingRod);
-            _session.RodSpeed = upgrades.Value(UpgradeKind.FishingRod, 1f);
-            _flightPosition = origin;
-            _bobberVelocity = direction.normalized * speed + Vector3.up * config.CastLift;
-            _bobberPosition.Value = origin;
-            Publish();
-        }
-
-        [ServerRpc]
-        private void RequestStrike()
-        {
-            _session.Hook(PlanarDistance(_landingPoint));
-            Publish();
-        }
-
-        [ServerRpc]
-        private void RequestReeling(bool reeling)
-        {
-            _reeling = reeling;
-        }
-
-        [ServerRpc]
-        private void RequestFight(Vector2 fight)
-        {
-            // The vector comes from the client, so it cannot lean harder than a full stick.
-            _fight = Vector2.ClampMagnitude(fight, 1f);
-            _fightSynced.Value = _fight;
         }
 
         private void Simulate(float deltaTime)
@@ -334,18 +282,24 @@ namespace CatQuarium.Aquatics.Fishing
             {
                 UpdateLine();
             }
-
-            Publish();
         }
 
-        private void Publish()
+        private void SendView()
         {
-            _state.Value = _session.State;
-            _pulling.Value = _session.IsFishPulling;
-            _charge.Value = _session.CastCharge;
-            _tension.Value = _session.Tension;
-            _pullAngle.Value = _session.PullAngle;
-            _tired.Value = _session.IsTired;
+            var view = (State, IsFishPulling, _bobberPosition, _fight);
+            if (view == _sentView) return;
+
+            _sentView = view;
+            ReportView(view.State, view.IsFishPulling, view._bobberPosition, view._fight);
+        }
+
+        [ServerRpc]
+        private void ReportView(FishingState state, bool pulling, Vector3 bobberPosition, Vector2 fight)
+        {
+            _remoteState.Value = state;
+            _remotePulling.Value = pulling;
+            _remoteBobber.Value = bobberPosition;
+            _remoteFight.Value = fight;
         }
 
         private void UpdateLine()
@@ -354,7 +308,7 @@ namespace CatQuarium.Aquatics.Fishing
             if (state != FishingState.Waiting && state != FishingState.Bite && state != FishingState.Reeling) return;
 
             float maxLength = config.MaxLineLength;
-            if ((_bobberPosition.Value - transform.position).sqrMagnitude > maxLength * maxLength)
+            if ((_bobberPosition - transform.position).sqrMagnitude > maxLength * maxLength)
             {
                 _session.Fail(LossReason.TooFar);
                 return;
@@ -376,7 +330,7 @@ namespace CatQuarium.Aquatics.Fishing
                 _swimSideways = 0f;
             }
 
-            _bobberPosition.Value = position;
+            _bobberPosition = position;
         }
 
         // The hooked fish drags the bobber across the line the way it pulls, slower as it tires, and coasts on between
@@ -393,9 +347,19 @@ namespace CatQuarium.Aquatics.Fishing
             }
 
             float fade = Mathf.Clamp01((_session.Distance - config.CatchDistance) / SwimFadeDistance);
-            float next = Mathf.Clamp(_swimSideways + Vector3.Dot(pull, across) * speed * Time.deltaTime,
-                -config.SwimRadius, config.SwimRadius);
-            if (IsOverWater(position + across * (next * fade)))
+            float step = Vector3.Dot(pull, across) * speed * Time.deltaTime;
+            float next = Mathf.Clamp(_swimSideways + step, -config.SwimRadius, config.SwimRadius);
+            bool blocked = Mathf.Abs(_swimSideways + step) > config.SwimRadius
+                           || !IsOverWater(position + across * (next * fade));
+            if (blocked)
+            {
+                // At the edge of its range, or of the water, the fish turns and pulls the other way.
+                if (fade > MinSwimFade && _session.IsFishPulling)
+                {
+                    _session.TurnAround();
+                }
+            }
+            else
             {
                 _swimSideways = next;
             }
@@ -425,7 +389,7 @@ namespace CatQuarium.Aquatics.Fishing
 
             if (Physics.Linecast(from, to, out RaycastHit hit, castMask))
             {
-                _bobberPosition.Value = hit.point;
+                _bobberPosition = hit.point;
                 if (hit.collider.TryGetComponent(out WaterBody water))
                 {
                     _landingPoint = hit.point;
@@ -440,65 +404,48 @@ namespace CatQuarium.Aquatics.Fishing
             }
 
             _flightPosition = to;
-            _bobberPosition.Value = to;
+            _bobberPosition = to;
             if (to.y < LowestBobberHeight)
             {
                 _session.Fail(LossReason.HitGround);
             }
         }
 
-        private void OnSessionCaught(FishCatch fishCatch)
+        private void OnStateChanged(FishingState state)
         {
-            if (bucket.TryAdd(fishCatch))
-            {
-                ReportCatch(Owner, FishRecord.From(fishCatch, config));
-            }
+            // The sticks aim the rod while a fish fights, so they must not also walk or turn the cat.
+            bool fighting = state == FishingState.Reeling;
+            player.MoveLocked = fighting;
+            player.LookLocked = fighting;
+            StateChanged?.Invoke(state);
         }
 
-        private void OnSessionLost(LossReason reason)
+        private void OnPullChanged(bool pulling)
         {
-            ReportLoss(Owner, reason);
+            PullChanged?.Invoke(pulling);
         }
 
-        [TargetRpc]
-        private void ReportCatch(NetworkConnection owner, FishRecord record)
+        private void OnCaught(FishCatch fishCatch)
         {
-            Caught?.Invoke(record.ToCatch(config));
+            StoreCatch(FishRecord.From(fishCatch, config));
+            Caught?.Invoke(fishCatch);
         }
 
-        [TargetRpc]
-        private void ReportLoss(NetworkConnection owner, LossReason reason)
+        private void OnLost(LossReason reason)
         {
             Lost?.Invoke(reason);
         }
 
-        // The host is told of each change twice, the second time possibly with an outdated value, so these read the
-        // current value rather than the one passed in.
-        private void OnStateSynced(FishingState previous, FishingState next, bool asServer)
+        // The host owns the bucket, as it keeps the fish for a player who reconnects.
+        [ServerRpc]
+        private void StoreCatch(FishRecord record)
         {
-            FishingState current = _state.Value;
-            if (current == _shownState) return;
-
-            _shownState = current;
-            if (IsOwner)
-            {
-                // The sticks aim the rod while a fish fights, so they must not also walk or turn the cat.
-                bool fighting = current == FishingState.Reeling;
-                player.MoveLocked = fighting;
-                player.LookLocked = fighting;
-            }
-
-            ShowLine(current != FishingState.Idle && current != FishingState.Charging);
-            StateChanged?.Invoke(current);
+            bucket.TryAdd(record.ToCatch(config));
         }
 
-        private void OnPullingSynced(bool previous, bool next, bool asServer)
+        private static SyncTypeSettings ViewSettings()
         {
-            bool current = _pulling.Value;
-            if (current == _shownPulling) return;
-
-            _shownPulling = current;
-            PullChanged?.Invoke(current);
+            return new SyncTypeSettings(WritePermission.ServerOnly, ReadPermission.ExcludeOwner, 0f, Channel.Reliable);
         }
 
         private void ShowLine(bool show)

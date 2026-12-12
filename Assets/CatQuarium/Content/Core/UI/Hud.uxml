@@ -31,6 +31,13 @@
         <ui:Label name="fishingPrompt" class="line fishing-prompt" picking-mode="Ignore" />
         <ui:Label name="message" class="line message" picking-mode="Ignore" />
         <ui:Label name="bucketCount" class="bucket-count" picking-mode="Ignore" />
+        <ui:VisualElement name="catchBanner" class="catch-banner hidden" picking-mode="Ignore">
+            <ui:VisualElement class="catch-banner__text" picking-mode="Ignore">
+                <ui:Label name="catchTitle" class="catch-banner__title" picking-mode="Ignore" />
+                <ui:Label name="catchDetail" class="catch-banner__detail" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="catchModel" class="catch-banner__model" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement name="powerBar" class="bar power-bar hidden">
             <ui:VisualElement name="powerFill" class="bar__fill power-fill" />
         </ui:VisualElement>
@@ -38,10 +45,6 @@
             <ui:Label text="Tension" class="bar__label tension-label" />
             <ui:VisualElement class="bar tension-bar">
                 <ui:VisualElement name="tensionFill" class="bar__fill" />
-            </ui:VisualElement>
-            <ui:VisualElement name="pullArrow" class="pull-arrow" picking-mode="Ignore">
-                <ui:VisualElement class="pull-arrow__shaft" picking-mode="Ignore" />
-                <ui:VisualElement class="pull-arrow__head" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:Label name="buildHint" class="line build-hint" picking-mode="Ignore" />

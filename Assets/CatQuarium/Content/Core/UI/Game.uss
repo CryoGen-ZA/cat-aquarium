@@ -52,6 +52,52 @@ Label {
     font-size: 40px;
 }
 
+/* Catch announcement: centred, text above the fish, fades in and out. The sides fade away through the gradient
+   texture CatchBanner sets as the background. */
+.catch-banner {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 900px;
+    height: 400px;
+    margin-left: -450px;
+    margin-top: -220px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+}
+
+.catch-banner--shown {
+    opacity: 1;
+}
+
+.catch-banner__text {
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.catch-banner__model {
+    width: 240px;
+    height: 240px;
+    flex-shrink: 0;
+}
+
+.catch-banner__title {
+    font-size: 48px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.catch-banner__detail {
+    margin-top: 6px;
+    font-size: 30px;
+    color: rgb(255, 220, 120);
+}
+
 .fishing-prompt {
     bottom: 140px;
     height: 60px;
@@ -167,31 +213,6 @@ Label {
 
 .tension-label {
     bottom: 226px;
-}
-
-/* Points the way the hooked fish pulls; the player leans the other way. */
-.pull-arrow {
-    position: absolute;
-    left: 50%;
-    top: 42%;
-    width: 110px;
-    height: 20px;
-    margin-top: -10px;
-    flex-direction: row;
-    align-items: center;
-    transform-origin: left center;
-}
-
-.pull-arrow__shaft {
-    width: 86px;
-    height: 8px;
-    background-color: rgb(230, 70, 55);
-}
-
-.pull-arrow__head {
-    width: 24px;
-    height: 20px;
-    background-color: rgb(230, 70, 55);
 }
 
 /* Hotbar */
