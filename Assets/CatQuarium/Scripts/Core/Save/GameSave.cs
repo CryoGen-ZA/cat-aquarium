@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using CatQuarium.Aquatics.Breeding;
+using CatQuarium.Environment.Npc;
 using CatQuarium.Shop.Building;
 using CatQuarium.Shop.Cleaning;
 using CatQuarium.Shop.Customers;
@@ -235,16 +236,39 @@ namespace CatQuarium.Core.Save
 
             foreach (StockCrate crate in FindObjectsByType<StockCrate>())
             {
-                if (!crate.IsSpawned || crate.Contents.IsEmpty) continue;
+                // A delivery parcel belongs to a job, and jobs are not saved.
+                if (!crate.IsSpawned || crate.IsParcel) continue;
 
                 data.crates.Add(new SavedCrate
                 {
-                    product = crate.Product.name,
+                    // An empty crate has no product: it is saved with an empty name.
+                    product = crate.IsEmpty ? string.Empty : crate.Product.name,
                     count = crate.Contents.Count,
                     position = crate.transform.position,
                     yaw = crate.transform.eulerAngles.y,
                     held = crate.IsHeld
                 });
+            }
+
+            StockDelivery delivery = FindAnyObjectByType<StockDelivery>();
+            if (delivery != null && delivery.IsSpawned)
+            {
+                (List<int> pending, bool parked) = delivery.Snapshot();
+                data.delivery.truckParked = parked;
+                foreach (int product in pending)
+                {
+                    data.delivery.pending.Add(products.Products[product].name);
+                }
+            }
+
+            FishRequestLedger requester = FindAnyObjectByType<FishRequestLedger>();
+            if (requester != null && requester.IsSpawned)
+            {
+                (string species, int dueDay, int nextOffer) = requester.Snapshot();
+                data.fishRequest = new SavedFishRequest
+                {
+                    recorded = true, fish = species, dueDay = dueDay, nextOffer = nextOffer
+                };
             }
 
             foreach ((string player, IReadOnlyList<FishCatch> fish, int[] levels) in _buckets.All())
@@ -317,7 +341,10 @@ namespace CatQuarium.Core.Save
                 if (breeding == null) continue;
 
                 FishTank tank = breeding.Tank;
-                data.breeding.Add(new SavedBreedingTank { spot = i, dirt = tank.Dirt, fish = ToSaved(tank.Contents) });
+                data.breeding.Add(new SavedBreedingTank
+                {
+                    spot = i, dirt = tank.Dirt, fish = ToSaved(tank.Contents), feeding = ToSaved(tank)
+                });
             }
         }
 
@@ -337,7 +364,7 @@ namespace CatQuarium.Core.Save
                     continue;
                 }
 
-                Restore(breeding.Tank, saved.dirt, saved.fish);
+                Restore(breeding.Tank, saved.dirt, saved.fish, saved.feeding);
             }
         }
 
@@ -378,7 +405,8 @@ namespace CatQuarium.Core.Save
 
                     saved.tanks.Add(new SavedTank
                     {
-                        slot = i, item = tank.Tank.name, dirt = tank.Dirt, fish = ToSaved(tank.Contents)
+                        slot = i, item = tank.Tank.name, dirt = tank.Dirt, fish = ToSaved(tank.Contents),
+                        feeding = ToSaved(tank)
                     });
                 }
             }
@@ -397,7 +425,8 @@ namespace CatQuarium.Core.Save
                 heights = aquascape.Field.ToArray(),
                 paint = aquascape.Cover.ToArray(),
                 dirt = tank.Dirt,
-                fish = ToSaved(tank.Contents)
+                fish = ToSaved(tank.Contents),
+                feeding = ToSaved(tank)
             };
 
             for (int i = 0; i < aquascape.PieceCount; i++)
@@ -430,12 +459,23 @@ namespace CatQuarium.Core.Save
                 }
             }
 
-            Restore(aquascape.GetComponent<FishTank>(), saved.dirt, saved.fish);
+            Restore(aquascape.GetComponent<FishTank>(), saved.dirt, saved.fish, saved.feeding);
         }
 
-        private void Restore(FishTank tank, float dirt, List<SavedFish> fish)
+        private static SavedFeeding ToSaved(FishTank tank)
+        {
+            return new SavedFeeding { fedKey = tank.FedKey, settled = tank.Settled };
+        }
+
+        private void Restore(FishTank tank, float dirt, List<SavedFish> fish, SavedFeeding feeding)
         {
             tank.RestoreDirt(dirt);
+            // A save from before feeding has none, and a tank in it counts from the moment it loads.
+            if (feeding != null)
+            {
+                tank.RestoreFeeding(feeding.fedKey, feeding.settled);
+            }
+
             foreach (FishCatch fishCatch in ToCatches(fish))
             {
                 if (!tank.TryAdd(fishCatch))
@@ -498,6 +538,28 @@ namespace CatQuarium.Core.Save
                         Restore(crate, delivery);
                     }
                 }
+            }
+
+            // The truck last: if it was parked, it should find the crates on its bed.
+            StockDelivery stock = FindAnyObjectByType<StockDelivery>();
+            if (stock != null && data.delivery != null)
+            {
+                List<int> pending = new List<int>();
+                foreach (string name in data.delivery.pending)
+                {
+                    if (TryFind(products.Products, name, out int product))
+                    {
+                        pending.Add(product);
+                    }
+                }
+
+                stock.Restore(pending, data.delivery.truckParked);
+            }
+
+            FishRequestLedger requester = FindAnyObjectByType<FishRequestLedger>();
+            if (requester != null && data.fishRequest != null && data.fishRequest.recorded)
+            {
+                requester.Restore(data.fishRequest.fish, data.fishRequest.dueDay, data.fishRequest.nextOffer);
             }
         }
 
@@ -573,13 +635,15 @@ namespace CatQuarium.Core.Save
                 Transform slot = tankShelf.GetSlot(tank.slot);
                 NetworkObject spawned = Spawn(catalog.Items[item].Prefab, slot.position, slot.rotation);
                 tankShelf.Occupy(tank.slot, spawned.GetComponent<ShelfItem>());
-                Restore(spawned.GetComponent<FishTank>(), tank.dirt, tank.fish);
+                Restore(spawned.GetComponent<FishTank>(), tank.dirt, tank.fish, tank.feeding);
             }
         }
 
         private void Restore(SavedCrate saved, DeliveryArea delivery)
         {
-            if (!TryFind(products.Products, saved.product, out int product)) return;
+            int product = 0;
+            bool empty = string.IsNullOrEmpty(saved.product) || saved.count <= 0;
+            if (!empty && !TryFind(products.Products, saved.product, out product)) return;
 
             Vector3 position = saved.position;
             Quaternion rotation = Quaternion.Euler(0f, saved.yaw, 0f);
@@ -590,7 +654,7 @@ namespace CatQuarium.Core.Save
             }
 
             Spawn(products.CratePrefab, position, rotation).GetComponent<StockCrate>()
-                .SetContents(new SpotStock(product, saved.count));
+                .SetContents(empty ? default : new SpotStock(product, saved.count));
         }
 
         private NetworkObject Spawn(NetworkObject prefab, Vector3 position, Quaternion rotation)

@@ -11,7 +11,7 @@ namespace CatQuarium.Editor
 {
 /// Rebuilds the town's buildings and street furniture as ProBuilder meshes, keeping footprints, names and colliders.
 /// Run from Cat-Quarium > Rebuild Town; safe to repeat (it skips what already has a Kit mesh), except the Fish Shop facade.
-public static class TownBuilder
+public static partial class TownBuilder
 {
     [MenuItem("Cat-Quarium/Rebuild Town")]
     static void RebuildAll() { Debug.Log(Houses() + "\n" + Furniture()); }

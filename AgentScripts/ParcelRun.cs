@@ -1,0 +1,21 @@
+using UnityEngine;
+using System.Reflection;
+using FishNet;
+using CatQuarium.Shop.Deliveries;
+using CatQuarium.Shop.Stock;
+using CatQuarium.Environment.Vehicles;
+var menu = Object.FindAnyObjectByType<CatQuarium.Core.Net.ConnectionMenu>();
+menu.Host(3, true);
+var d = await WaitFor(() => Object.FindAnyObjectByType<PlayerDeliveries>());
+var item = UnityEditor.AssetDatabase.LoadAssetAtPath<CatQuarium.Shop.Building.WallItemSO>("Assets/CatQuarium/Content/Shop/Building/Config/DeliveryBoard.asset");
+var inst = Object.Instantiate(item.Prefab, d.transform.position + d.transform.forward * 1.5f + Vector3.up, Quaternion.identity);
+InstanceFinder.ServerManager.Spawn(inst.gameObject);
+var board = inst.GetComponent<DeliveryBoard>();
+await Wait.Until(() => board.Count > 0);
+var job = board.Jobs[0];
+board.RequestAccept(job.Id);
+await Wait.Until(() => d.HasJob);
+var carrier = d.GetComponent<PlayerCarrier>();
+string r = "job to " + DeliveryStop.Get(d.StopIndex).StopName + " held=" + (carrier.Held != null) + " parcel=" + (carrier.Held != null && carrier.Held.IsParcel) + " dest=" + carrier.Held?.Destination;
+return r;
+async System.Threading.Tasks.Task<T> WaitFor<T>(System.Func<T> f) where T : Object { T v = null; await Wait.Until(() => (v = f()) != null && ((v as FishNet.Object.NetworkBehaviour)?.IsSpawned ?? true)); return v; }

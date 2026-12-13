@@ -1,0 +1,15 @@
+using UnityEngine;
+using UnityEngine.UIElements;
+using CatQuarium.Shop.Deliveries;
+using CatQuarium.Environment.Vehicles;
+var d = Object.FindAnyObjectByType<PlayerDeliveries>();
+var bike = d.GetComponent<PlayerRider>().Mounted;
+var door = DeliveryStop.Get(d.StopIndex).transform.position;
+var body = bike.GetComponent<CharacterController>(); if (body) body.enabled = false;
+var rb = bike.GetComponent<Rigidbody>(); if (rb) rb.position = door;
+bike.transform.position = door; if (body) body.enabled = true; Physics.SyncTransforms();
+await Wait.Until(() => !d.HasJob, 8000);
+await System.Threading.Tasks.Task.Delay(300);
+var root = Object.FindAnyObjectByType<DeliveryMarker>().GetComponent<UIDocument>();
+var beacon = GameObject.Find("DeliveryBeacon(Clone)");
+return "delivered; marker hidden " + root.rootVisualElement.Q("deliveryMarker").ClassListContains("hidden") + ", beacon visible " + (beacon != null);

@@ -4,13 +4,14 @@ using UnityEngine;
 
 namespace CatQuarium.Shop.Cleaning
 {
-    /// One machine's picture of a patch of dirt, which can be aimed at and mopped.
+    /// One machine's picture of a patch of dirt, which can be aimed at and swept.
     public class DirtSpot : MonoBehaviour, IInteractable
     {
-        private const string MopPrompt = "Hold E: mop";
-        private const string NoMopPrompt = "Needs a mop";
+        private const string SweepPrompt = "Hold E: sweep";
+        private const string NoBroomPrompt = "Needs a broom";
+        private const string FullPrompt = "Dustpan full: empty it in the dustbin";
         // What is left of it just before it goes.
-        private const float SmallestWhenMopped = 0.25f;
+        private const float SmallestWhenSwept = 0.25f;
 
         [Tooltip("The picture of the dirt, a child, so that it can shrink without the aiming box.")]
         [SerializeField] private Renderer picture;
@@ -20,6 +21,7 @@ namespace CatQuarium.Shop.Cleaning
         private ShopDirt _dirt;
         private PlayerInteractor _lookedAtBy;
         private PlayerHotbar _hotbar;
+        private PlayerDustpan _dustpan;
 
         public int Id { get; private set; }
 
@@ -34,12 +36,12 @@ namespace CatQuarium.Shop.Cleaning
         }
 
         /// <summary>
-        /// Shrinks the patch as it is mopped, from 0 (untouched) to 1. What can be aimed at stays the same size, or it
-        /// would shrink out from under the crosshair and stop the mopping.
+        /// Shrinks the patch as it is swept, from 0 (untouched) to 1. What can be aimed at stays the same size, or it
+        /// would shrink out from under the crosshair and stop the sweeping.
         /// </summary>
         public void SetProgress(float progress)
         {
-            picture.transform.localScale = Vector3.one * Mathf.Lerp(1f, SmallestWhenMopped, progress);
+            picture.transform.localScale = Vector3.one * Mathf.Lerp(1f, SmallestWhenSwept, progress);
         }
 
         public string GetPrompt(PlayerInteractor who)
@@ -50,14 +52,17 @@ namespace CatQuarium.Shop.Cleaning
             {
                 _lookedAtBy = who;
                 _hotbar = who.Player.GetComponent<PlayerHotbar>();
+                _dustpan = who.Player.GetComponent<PlayerDustpan>();
             }
 
-            return _hotbar.Equipped == _dirt.Config.Mop ? MopPrompt : NoMopPrompt;
+            if (_hotbar.Equipped != _dirt.Config.Broom) return NoBroomPrompt;
+
+            return _dustpan.HasRoomFor(Id) ? SweepPrompt : FullPrompt;
         }
 
         public void Interact(PlayerInteractor who)
         {
-            who.Player.GetComponent<PlayerMop>().Begin(this);
+            who.Player.GetComponent<PlayerBroom>().Begin(this);
         }
     }
 }

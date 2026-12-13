@@ -1,0 +1,21 @@
+using UnityEngine;
+using CatQuarium.Shop.Deliveries;
+using CatQuarium.Environment.Vehicles;
+var d = Object.FindAnyObjectByType<PlayerDeliveries>();
+var rider = d.GetComponent<PlayerRider>();
+var bike = Object.FindAnyObjectByType<Bicycle>();
+var cc = d.GetComponent<CharacterController>();
+if (cc) cc.enabled = false;
+d.transform.position = bike.transform.position + Vector3.right * 1f;
+if (cc) cc.enabled = true;
+Physics.SyncTransforms();
+rider.RequestMount(bike);
+await Wait.Until(() => rider.Mounted != null);
+var stop = DeliveryStop.Get(d.StopIndex);
+var acct = Object.FindAnyObjectByType<CatQuarium.Shop.Economy.BusinessAccount>();
+int before = acct.Balance;
+bike.transform.position = stop.transform.position + Vector3.up * 0.2f;
+var rb = bike.GetComponent<Rigidbody>(); if (rb) { rb.position = bike.transform.position; rb.linearVelocity = Vector3.zero; }
+Physics.SyncTransforms();
+await Wait.Until(() => !d.HasJob);
+return "mounted, delivered; balance " + before + " -> " + acct.Balance;

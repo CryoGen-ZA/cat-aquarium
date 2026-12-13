@@ -48,6 +48,7 @@ namespace CatQuarium.Tests.EditMode
                 }
             });
             data.crates.Add(new SavedCrate { product = "Food", count = 4, held = true });
+            data.crates.Add(new SavedCrate { product = string.Empty, count = 0 });
 
             data.prices.Add(new SavedPrice { item = "Guppy", price = 17 });
 
@@ -58,6 +59,9 @@ namespace CatQuarium.Tests.EditMode
             Assert.That(read.placed[0].tanks[0].fish[0].condition, Is.EqualTo(-0.25f));
             Assert.That(read.placed[0].tanks[0].fish[0].mutated, Is.True);
             Assert.That(read.prices[0].price, Is.EqualTo(17));
+            Assert.That(read.crates, Has.Count.EqualTo(2));
+            Assert.That(read.crates[1].product, Is.Empty);
+            Assert.That(read.crates[1].count, Is.Zero);
             Assert.That(read.day, Is.EqualTo(3));
             Assert.That(read.elapsed, Is.EqualTo(12.5f));
             Assert.That(read.placed[0].position, Is.EqualTo(new Vector3(1f, 2f, 3f)));

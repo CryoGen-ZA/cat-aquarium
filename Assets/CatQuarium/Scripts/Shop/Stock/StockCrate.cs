@@ -2,6 +2,7 @@ using CatQuarium.Player.Interaction;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using CatQuarium.Core.UI;
+using CatQuarium.Environment.Vehicles;
 using UnityEngine;
 
 namespace CatQuarium.Shop.Stock
@@ -12,6 +13,8 @@ namespace CatQuarium.Shop.Stock
     public class StockCrate : NetworkBehaviour, IInteractable
     {
         private static readonly int BaseColour = Shader.PropertyToID("_BaseColor");
+        private static readonly Color EmptyColour = new Color(0.55f, 0.55f, 0.55f);
+        private static readonly Color ParcelColour = new Color(0.72f, 0.5f, 0.25f);
 
         [SerializeField] private ProductCatalogSO catalog;
         [SerializeField] private Collider body;
@@ -23,22 +26,48 @@ namespace CatQuarium.Shop.Stock
         private readonly SyncVar<Vector3> _restPosition = new SyncVar<Vector3>();
         private readonly SyncVar<float> _restYaw = new SyncVar<float>();
 
+        private readonly SyncVar<bool> _parcel = new SyncVar<bool>();
+        private readonly SyncVar<string> _destination = new SyncVar<string>();
+        private readonly SyncVar<NetworkObject> _bike = new SyncVar<NetworkObject>();
+
         private PlayerCarrier _carrier;
+        private Bicycle _loadedOn;
         private string _prompt;
 
         public SpotStock Contents => _contents.Value;
-        public ProductSO Product => catalog.Products[Contents.Product];
+        public bool IsEmpty => Contents.IsEmpty;
+
+        /// The product held, or null while the crate is empty.
+        public ProductSO Product => Contents.IsEmpty ? null : catalog.Products[Contents.Product];
         public bool IsHeld => _holder.Value != null;
+        /// A delivery parcel: it holds no stock, and is not shelved, binned or saved.
+        public bool IsParcel => _parcel.Value;
+        /// Where a parcel is going.
+        public string Destination => _destination.Value;
+        /// The player carrying it, or null.
+        public NetworkObject Holder => _holder.Value;
+        /// The bicycle a parcel is loaded on, or null.
+        public Bicycle LoadedOn => _loadedOn;
 
         private void Awake()
         {
             _contents.OnChange += (previous, next, asServer) => ShowContents();
             _holder.OnChange += (previous, next, asServer) => FollowHolder();
             _restPosition.OnChange += (previous, next, asServer) => Rest();
+            _parcel.OnChange += (previous, next, asServer) => ShowContents();
+            _destination.OnChange += (previous, next, asServer) => ShowContents();
+            _bike.OnChange += (previous, next, asServer) => FollowBike();
         }
 
         private void LateUpdate()
         {
+            if (_loadedOn != null)
+            {
+                Transform seat = _loadedOn.ParcelSeat;
+                transform.SetPositionAndRotation(seat.position, seat.rotation);
+                return;
+            }
+
             if (_carrier == null) return;
 
             Transform point = _carrier.HoldPoint;
@@ -56,7 +85,16 @@ namespace CatQuarium.Shop.Stock
         {
             ShowContents();
             FollowHolder();
+            FollowBike();
             DeliveryArea.NotifyChanged();
+        }
+
+        public override void OnStopServer()
+        {
+            if (_loadedOn != null)
+            {
+                _loadedOn.ClearLoad();
+            }
         }
 
         public override void OnStopNetwork()
@@ -83,10 +121,33 @@ namespace CatQuarium.Shop.Stock
             ShowContents();
         }
 
+        /// Makes this crate a parcel for a door. Host only.
+        [Server]
+        public void MakeParcel(string destination)
+        {
+            _destination.Value = destination;
+            _parcel.Value = true;
+            ShowContents();
+        }
+
+        /// Puts a held parcel on a bicycle's seat, if there is room. Host only.
+        [Server]
+        public bool LoadOn(Bicycle bicycle)
+        {
+            if (!IsParcel || !bicycle.TryLoad()) return false;
+
+            _holder.Value = null;
+            FollowHolder();
+            _bike.Value = bicycle.NetworkObject;
+            FollowBike();
+            return true;
+        }
+
         /// Gives the crate to a player. Host only.
         [Server]
         public void PickUp(NetworkObject holder)
         {
+            ClearBike();
             _holder.Value = holder;
             FollowHolder();
         }
@@ -95,10 +156,29 @@ namespace CatQuarium.Shop.Stock
         [Server]
         public void PutDown(Vector3 position, float yaw)
         {
+            ClearBike();
             _restYaw.Value = yaw;
             _restPosition.Value = position;
             _holder.Value = null;
             FollowHolder();
+        }
+
+        [Server]
+        private void ClearBike()
+        {
+            if (_loadedOn == null) return;
+
+            _loadedOn.ClearLoad();
+            _bike.Value = null;
+            FollowBike();
+        }
+
+        // Reads the current value, like FollowHolder. A parcel on a bicycle can be aimed at but not bumped into.
+        private void FollowBike()
+        {
+            NetworkObject bike = _bike.Value;
+            _loadedOn = bike != null ? bike.GetComponent<Bicycle>() : null;
+            body.isTrigger = _loadedOn != null;
         }
 
         // Reads the current value: a host is told of a change twice, the second time with stale arguments.
@@ -141,18 +221,20 @@ namespace CatQuarium.Shop.Stock
         private void ShowContents()
         {
             DeliveryArea.NotifyChanged();
-            if (Contents.IsEmpty) return;
 
             ProductSO product = Product;
-            string text = $"{product.DisplayName}\n{Contents.Count}";
+            string text = IsParcel ? $"Parcel\n{Destination}"
+                : product == null ? "Empty" : $"{product.DisplayName}\n{Contents.Count}";
             foreach (DocumentLabel label in labels)
             {
                 label.Text = text;
             }
 
-            _prompt = $"E: pick up {product.DisplayName} crate ({Contents.Count})";
+            _prompt = IsParcel ? $"E: pick up the parcel for {Destination}"
+                : product == null ? "E: pick up empty crate"
+                : $"E: pick up {product.DisplayName} crate ({Contents.Count})";
             MaterialPropertyBlock properties = new MaterialPropertyBlock();
-            properties.SetColor(BaseColour, product.Colour);
+            properties.SetColor(BaseColour, IsParcel ? ParcelColour : product == null ? EmptyColour : product.Colour);
             band.SetPropertyBlock(properties);
         }
     }

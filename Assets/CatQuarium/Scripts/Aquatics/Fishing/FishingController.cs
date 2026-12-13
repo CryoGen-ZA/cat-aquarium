@@ -254,6 +254,7 @@ namespace CatQuarium.Aquatics.Fishing
         {
             float speed = _session.ReleaseCast();
             _session.BestRarity = (FishRarity)upgrades.Level(UpgradeKind.FishingRod);
+            _session.RodLevel = upgrades.Level(UpgradeKind.FishingRod);
             _session.RodSpeed = upgrades.Value(UpgradeKind.FishingRod, 1f);
             _flightPosition = rodBender.Tip.position;
             _bobberVelocity = aim.forward * speed + Vector3.up * config.CastLift;

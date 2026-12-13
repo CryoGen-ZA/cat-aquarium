@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CatQuarium.Player.Equipment;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace CatQuarium.Shop.Cleaning
 {
@@ -24,9 +25,14 @@ namespace CatQuarium.Shop.Cleaning
         [SerializeField, Range(0.1f, 1f)] private float dirtyPatience = 0.6f;
 
         [Header("Cleaning")]
-        [SerializeField, Min(0.1f)] private float mopSeconds = 1.5f;
+        [FormerlySerializedAs("mopSeconds")]
+        [SerializeField, Min(0.1f)] private float sweepSeconds = 1.5f;
         [Tooltip("The tool that cleans.")]
-        [SerializeField] private EquipmentSO mop;
+        [FormerlySerializedAs("mop")]
+        [SerializeField] private EquipmentSO broom;
+        [Tooltip("How much dirt a player's dustpan holds before it has to be emptied in the dustbin. A patch of one "
+            + "layer counts as 1, and of three layers as 3.")]
+        [SerializeField, Min(1)] private int dustpanCapacity = 6;
 
         public float StepMetres => stepMetres;
         public float SpotChance => spotChance;
@@ -34,8 +40,9 @@ namespace CatQuarium.Shop.Cleaning
         public int MostPerSpot => mostPerSpot;
         public int MostSpots => mostSpots;
         public float DirtyPatience => dirtyPatience;
-        public float MopSeconds => mopSeconds;
-        public EquipmentSO Mop => mop;
+        public float SweepSeconds => sweepSeconds;
+        public EquipmentSO Broom => broom;
+        public int DustpanCapacity => dustpanCapacity;
 
         /// How dirty a floor with this much on it is.
         public DirtLevel LevelOf(int total)
@@ -74,6 +81,11 @@ namespace CatQuarium.Shop.Cleaning
             if (filthyAt <= dirtyAt)
             {
                 Debug.LogError($"{name}: filthy must take more dirt than dirty.", this);
+            }
+
+            if (dustpanCapacity < mostPerSpot)
+            {
+                Debug.LogError($"{name}: the dustpan must hold at least one full patch ({mostPerSpot}).", this);
             }
         }
     }

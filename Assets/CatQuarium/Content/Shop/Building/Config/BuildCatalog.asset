@@ -26,5 +26,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4ae155903f4b4e4dbb6e29685e3b99e1, type: 2}
   - {fileID: 11400000, guid: 309196db7dd7eabb5a37473b593e8457, type: 2}
   - {fileID: 11400000, guid: 4d3aebd972a3cb1f081d7d7ba4923d46, type: 2}
+  - {fileID: 11400000, guid: dd2e2a9ed0e7e34b58376f07bd8268bc, type: 2}
   reach: 5
   fishing: {fileID: 11400000, guid: a01837c387befcff89b412b64bce1e59, type: 2}

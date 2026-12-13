@@ -12,5 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f25fedf2423de13a98ef6ad3342029d, type: 3}
   m_Name: Mop
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Equipment.EquipmentSO
-  displayName: Mop
+  displayName: Broom
+  icon: {fileID: 0}
   worldPrefab: {fileID: 5673079552664792906, guid: c6bf87736b621ce0399a85427ec33fa1, type: 3}

@@ -77,3 +77,8 @@ Cat-quarium is a cozy co-op game about cats running an aquarium. Players take on
 At midday, the shop opens. Players manage the store by maintaining the tanks—cleaning the glass, fixing filters, and feeding the fish. During this frantic phase, players must also serve customers by netting and bagging specific fish, then ringing them up at the cash register.
 In the evening, players complete any leftover maintenance, buy fresh stock, and upgrade the shop. However, players must be strategic with their expansions; upgrading equipment and adding building space increases daily overhead costs like rent, electricity, and water. After the books are balanced, the players go to sleep, and the charming gameplay loop begins anew.
 If players run out of money or fall into debt, they can sell items at the pawn shop to recuperate their costs and keep functioning.
+
+### Documentation
+Documentation lives in `docs/`: game design in `docs/design/`, code and tooling notes in `docs/development.md`. Update
+the matching page in the same change as the system. `docs/api/` is generated: never edit it by hand; rerun
+`dotnet run --project Tools/ApiDocs` after changing public types, members, their `///` comments or RPCs.

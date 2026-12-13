@@ -1,0 +1,18 @@
+using UnityEngine;
+using CatQuarium.Shop.Deliveries;
+using CatQuarium.Player;
+var d = Object.FindAnyObjectByType<PlayerDeliveries>();
+var stop = DeliveryStop.Get(d.StopIndex);
+var door = stop.transform.position;
+var mode = System.IO.File.ReadAllText("AgentScripts/lookmode.txt").Trim();
+var cc = d.GetComponent<CharacterController>();
+var controller = d.GetComponent<FirstPersonController>();
+if (controller) controller.enabled = false;
+var outDir = stop.transform.parent.forward;
+if (cc) cc.enabled = false;
+d.transform.position = door + outDir * (mode == "near" ? 6f : 25f) + Vector3.up * 0.1f;
+var look = Quaternion.LookRotation(-outDir);
+if (mode == "away") look *= Quaternion.Euler(0, 130, 0);
+d.transform.rotation = look;
+if (cc) cc.enabled = true;
+return stop.StopName + " at " + door;

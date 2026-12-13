@@ -55,5 +55,19 @@ namespace CatQuarium.Tests.EditMode
             Assert.IsFalse(SpotStock.TryMove(ref spot, ref crate, 8));
             Assert.AreEqual(2, spot.Count);
         }
+
+        [Test]
+        public void AnEmptiedCrateTakesItemsBackOffAShelf()
+        {
+            SpotStock crate = new SpotStock(3, 1);
+            SpotStock spot = default;
+            SpotStock shelved = new SpotStock(2, 2);
+
+            Assert.IsTrue(SpotStock.TryMove(ref crate, ref spot, 4));
+            Assert.IsTrue(crate.IsEmpty);
+            Assert.IsTrue(SpotStock.TryMove(ref shelved, ref crate, 8));
+            Assert.AreEqual(2, crate.Product);
+            Assert.AreEqual(1, crate.Count);
+        }
     }
 }

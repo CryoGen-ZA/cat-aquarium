@@ -1,0 +1,196 @@
+# CatQuarium.Editor
+
+[API index](README.md)
+
+## ContentAssets
+
+```csharp
+public static class ContentAssets
+```
+
+Source: [ContentAssets.cs](../../Assets/CatQuarium/Scripts/Editor/ContentAssets.cs)
+
+Finds assets of the game by name, so that tools and tests need not know which folder each is kept in.
+
+**Methods**
+
+```csharp
+public static T Find<T>(string name) where T : Object
+```
+
+- Returns: The asset of this type with exactly this file name, or null.
+
+## RoadLine
+
+```csharp
+public class RoadLine
+```
+
+Source: [RoadLine.cs](../../Assets/CatQuarium/Scripts/Editor/RoadLine.cs)
+
+The middle of a road as a run of points, measured along from its start.
+
+**Constructors**
+
+```csharp
+public RoadLine(IReadOnlyList<Vector3> points, float width)
+```
+
+**Properties**
+
+```csharp
+public float Width { get; }
+```
+
+```csharp
+public float Length { get; }
+```
+
+**Methods**
+
+```csharp
+public Vector3 At(float distance, float across = 0f)
+```
+
+The point a distance along, moved sideways. Positive is to the right.
+
+```csharp
+public Vector3 DirectionAt(float distance)
+```
+
+Level, and of length one.
+
+```csharp
+public float Clearance(Vector3 position)
+```
+
+How far a point is outside the road's edges and ends, seen from above. Negative on the road. Points well away from it all give the same large value.
+
+## RoadMesh
+
+```csharp
+public class RoadMesh
+```
+
+Source: [RoadMesh.cs](../../Assets/CatQuarium/Scripts/Editor/RoadMesh.cs)
+
+The shapes making up one road: flat strips along its line, cut away where other roads cross it.
+
+**Fields**
+
+```csharp
+public const float CrossingLength = 3f
+```
+
+**Constructors**
+
+```csharp
+public RoadMesh(RoadLine line, IReadOnlyList<RoadLine> others, Func<Vector3, float> ground)
+```
+
+- `others`: The other roads, whose carriageways cut this one's pavements and centre line.
+- `ground`: The height to lie on at a point of the line or beside it.
+
+**Properties**
+
+```csharp
+public Strips Surface { get; }
+```
+
+```csharp
+public Strips Pavements { get; }
+```
+
+```csharp
+public Strips Markings { get; }
+```
+
+```csharp
+public List<(Vector3 From, Vector3 To)> RoadAreas { get; }
+```
+
+The stretches people should keep off: where each starts and ends.
+
+**Methods**
+
+```csharp
+public void AddSurface(bool path = false)
+```
+
+- `path`: Paths lie just under roads, so that a road runs over a path that meets it.
+
+```csharp
+public void AddPavements(float width)
+```
+
+```csharp
+public void AddMarkings(bool centreLine, IReadOnlyList<float> crossings)
+```
+
+Crossings and the line between them.
+
+- `crossings`: How far along each crossing's middle is.
+
+```csharp
+public void AddRoadAreas(IReadOnlyList<float> crossings)
+```
+
+The whole carriageway apart from the crossings.
+
+## RoadMesh.Strips
+
+```csharp
+public class Strips
+```
+
+Source: [RoadMesh.cs](../../Assets/CatQuarium/Scripts/Editor/RoadMesh.cs)
+
+**Properties**
+
+```csharp
+public List<Vector3> Vertices { get; }
+```
+
+```csharp
+public List<int> Triangles { get; }
+```
+
+## TownBuilder
+
+```csharp
+public static class TownBuilder
+```
+
+Source: [TownBuilder.cs](../../Assets/CatQuarium/Scripts/Editor/TownBuilder.cs)
+
+Rebuilds the town's buildings and street furniture as ProBuilder meshes, keeping footprints, names and colliders. Run from Cat-Quarium &gt; Rebuild Town; safe to repeat (it skips what already has a Kit mesh), except the Fish Shop facade.
+
+**Methods**
+
+```csharp
+public static string Shop(string path)
+```
+
+```csharp
+public static string Building(string path)
+```
+
+```csharp
+public static string Houses()
+```
+
+```csharp
+public static string Building(Transform b)
+```
+
+```csharp
+public static string Furniture()
+```
+
+```csharp
+public static string FishShopFacade()
+```
+
+```csharp
+public static string FishShopInterior()
+```

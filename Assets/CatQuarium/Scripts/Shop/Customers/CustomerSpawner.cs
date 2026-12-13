@@ -60,6 +60,9 @@ namespace CatQuarium.Shop.Customers
             }
         }
 
+        /// Whether the shop is open for customers.
+        public bool IsOpen => sign.IsOpen;
+
         /// One of the places customers come from and go to.
         public Vector3 RandomPoint()
         {

@@ -1,0 +1,194 @@
+# Development
+
+[Documentation index](README.md)
+
+## Code
+`Scripts/` holds the code and `Content/` everything else, grouped the same way: a feature's prefabs, materials and
+settings are under the same path in `Content/` as its code is in `Scripts/`. Namespaces follow the path below
+`Scripts/` (`Scripts/Aquatics/Tanks` is `CatQuarium.Aquatics.Tanks`).
+
+| Folder | Contents |
+| --- | --- |
+| `Player/` | `FirstPersonController` and the bases for screens, with and without tabs |
+| `Player/Equipment/` | Hotbar, equipment pick-ups and the rod rack |
+| `Player/Interaction/` | The interact button and the screens it opens |
+| `Player/Menu/` | The player's own screen: inventory and store status |
+| `Shop/` | The open/closed sign |
+| `Shop/Building/` | Build mode, free placing on the shop floor and tank shelves |
+| `Shop/Checkout/` | The register, the till and money |
+| `Shop/Cleaning/` | Dirt on the floor and mopping it |
+| `Shop/Computer/` | The backroom computer, its desktop and apps |
+| `Shop/Staff/` | The job listing and the hired worker |
+| `Shop/Customers/` | Customers, their behaviour graph and its steps |
+| `Shop/Economy/` | The business's Fins, their counter, prices, and what a thing costs to run |
+| `Shop/Expenses/` | Metering and paying the running costs |
+| `Shop/Reputation/` | The shop's reputation and decoration bonus, and the stars that show it |
+| `Shop/Stock/` | Products, crates, carrying, product shelves and ordering |
+| `Shop/Upgrades/` | The upgrade catalog, who owns what, and the shop's removable walls |
+| `Aquatics/Breeding/` | Breeding rules, the breeding room and its tanks |
+| `Aquatics/Fishing/` | `FishingSession` (rules), `FishingController` (input and scene), `RodBender` and `RodMeshBuilder` (bending rod), HUD and fish inventory |
+| `Aquatics/Tanks/` | Tank rules, networked tanks, their screen and fish visuals, and display tank aquascaping |
+| `Environment/Audio/` | The music |
+| `Environment/Day/` | The shared clock, its events, lighting, HUD timeline and End of Day button |
+| `Environment/Npc/` | The wandering townsfolk and their settings |
+| `Environment/Vehicles/` | Bicycles: motor, wheels, lean, chase camera, the networked bike, the stand, the rider and no-riding zones |
+| `Environment/World/` | `Road`, street lamps, `WaterBody`, water depth probe |
+| `Core/DevCommands/` | This game's console commands and input blocking |
+| `Core/DevConsole/` | The developer console, with no game code, and its tests |
+| `Core/Events/` | `EventBus<T>` |
+| `Core/Items/` | `Inventory<T>`, a generic size-limited list |
+| `Core/Net/` | Co-op settings and the host/join menu |
+| `Core/Save/` | Saving and loading |
+| `Core/UI/` | The shared scrolling list and other UI pieces |
+| `Editor/` | The road tool, the NavMesh and lighting bakes, and finding content by name |
+| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, free placing, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, running cost, aquascaping, reputation, computer pointing, shop expansion and breeding rules |
+
+Layouts are the `.uxml` files in each feature's `UI/` folder under `Content/` (the HUD's is in `Content/Core/UI/`);
+change colours and sizes in `Game.uss` (screens) and `WorldText.uss` (signs and crate labels). Scripts find elements by
+name, so keep the names when editing a layout. The developer console keeps its own styles in `Content/Core/DevConsole/`.
+
+## Tuning
+Each feature keeps its settings in a `Config/` folder under `Content/`: `TownNpc` (how the townsfolk wander),
+`PlayerMovement`, `Fishing` (cast, bite and reel values, bucket size, mutation chance and the fish list) and one asset per
+species in `Content/Aquatics/Fishing/Config/Fish/`.
+
+To add a fish, use **Create > Cat-Quarium > Fish**, give it one water type, and add it to the list in `Fishing`.
+
+## Editing items
+
+**Cat-Quarium > Item Editor** lists everything in the game's catalogs on six tabs: buildables, products, fish,
+equipment, upgrades and display tank decor.
+
+- **Prices** can be typed straight into the list. They are whole Fins.
+- Selecting an item shows all its settings, and for anything with a model, the **mesh** and **material** of each part.
+  Changing one saves it into the prefab.
+- **Icon** is optional. Buildables show it in the build menu, products in the computer's Stock app, and equipment in
+  the hotbar. To use an image as an icon, set its Texture Type to *Sprite (2D and UI)*.
+- **Duplicate** makes a new item from the selected one, with its own prefab, and adds it to the end of its catalog.
+  Don't reorder or remove catalog entries: saves and co-op refer to items by their place in the list.
+  Equipment and upgrades can't be duplicated, as a new one needs code to do anything.
+
+### Fish models
+
+A fish species can have its own 3D model, made from one picture of it.
+
+1. Put a picture of the fish **seen from the side**, with a **transparent background** (PNG), anywhere in the project.
+2. In the Item Editor's **Fish** tab, select the species and drag the picture into **Side image**.
+3. Tick **Faces left** if its nose is on the left, set the **Thickness**, and press **Generate model**.
+
+Pressing it again after a change updates the same model, saved in `Content/Aquatics/Fishing/Models/`. Tanks and the
+bags customers carry use it, and species without one stay simple coloured shapes. Mutated fish are the model tinted
+with the species' mutant colour. Side fins stay flat on the picture; they don't stick out.
+
+Once it has a model, the same place sets how it catches the light: **Roughness** (0 glossy, 1 matte) and **Specular
+colour** (the shine), each with an optional texture. Import a roughness map with sRGB turned off.
+
+Each species also has a **Size** slider, with or without a model: 1 is normal and 0.5 half as long. It only changes
+how the fish looks; **Tank Space** sets how much room it takes.
+
+Tank fish cruise slowly and sprint now and then, each on its own timing. The pace, and how often and how hard they
+sprint, are under **Swimming** in `Content/Aquatics/Fishing/Config/Fishing.asset`.
+
+## Editing the world
+`Content/Scenes/FishingReserve.unity` is the only record of the world's layout: move, add and delete things in the Editor as
+usual. Nothing regenerates it. The prefabs, materials and terrain in `Content/` are ordinary assets, edited by hand
+too.
+
+The shops and houses (not the Fish Shop) are prefabs in `Content/Environment/World/Buildings`, made by **Cat-Quarium >
+Convert Buildings To Prefabs**; edit a building by editing its prefab (houses of one shape share a prefab, with their own
+wall colours per instance). Each carries a `DoorStop` delivery stop. Rebuild Town and Build Shop Interiors act on scene
+objects, so they no longer reach converted buildings.
+
+After changing the layout:
+- **Cat-Quarium > Bake NavMesh** after moving anything people walk on or around. It bakes the whole shop as open and
+  saves the scene. The area covered is set on the `TownNavMesh` object, which is also the middle of where townsfolk
+  wander.
+- **Cat-Quarium > Bake Lighting** (see Lighting).
+
+Things that are linked by list, not found by themselves:
+- A new street lamp's light and bulb go in the lists on the `StreetLamps` component.
+- Player start points are in the `PlayerSpawner` on `NetworkManager`; the player limit is on its `Tugboat`.
+
+## Roads and paths
+**GameObject > Cat-Quarium > Road** (or **Path**) adds a short one where the Scene view is looking. Select it, press
+**Edit spline** and drag or add knots with Unity's spline tools; the meshes follow.
+
+| Setting (`Road` component) | Effect |
+| --- | --- |
+| Width, Pavement Width | Of the carriageway and of each pavement (0 for none) |
+| Centre Line | The dashed line |
+| Crossings | Metres along the first spline to each crossing's middle |
+| Follow Terrain | Lie on the ground; off, use the knots' heights |
+
+Where roads cross, their pavements and centre lines are cut away. Townsfolk keep off roads except at crossings, once
+the NavMesh is baked. Paths are plain strips. Press **Rebuild all roads** after reshaping the terrain under one, or
+deleting a road that crossed another.
+
+The streets the town started with, and the dirt path through the reserve (painted on the terrain), are not splines:
+they are not cut where new roads cross them. On slopes seen from far away, the terrain's simplified shape can show
+through a road; lowering the terrain's **Pixel Error** reduces it.
+
+## Lighting
+
+Sun, moon and lamps light and shadow the scene live. The light bouncing off surfaces is baked into Adaptive Probe
+Volumes, once each for morning, midday, evening and night (`Day/LightingScenarios`), and the game blends between them
+as the clock runs. Sky occlusion lets ambient light follow the clock too.
+
+**Surface Cache GI is currently on** for PC and works the bounce light out live, so the baked probes are not used. To go
+back to them, untick **Surface Cache Global Illumination** on `Assets/Settings/PC_Renderer`.
+
+**Bake after changing the layout**, and after changing sun, moon or lamp settings: **Cat-Quarium > Bake Lighting** (about
+7 minutes). Without a fresh bake the bounce light belongs to the previous layout. The bake uses the compute GPU baker,
+which needs no OpenCL. The first bake of a new baking set logs "Scenario has not been baked" once for each time of day.
+
+Cloudy patches on indoor walls mean too few bake samples (`lightProbeSampleCountMultiplier` in
+`Editor/LightingSetup`); finer probes only make the patches smaller. A pale strip where walls meet the ceiling is
+light from above the roof, held back by the **View Bias** of the Adaptive Probe Volumes Options in
+`Assets/Settings/DefaultVolumeProfile`. Its sampling noise is off, as it showed as speckle.
+
+Walls, ground and street furniture bounce light (`Editor/LightingSetup`). Furniture you place, characters and
+bicycles are lit by the probes but do not change them. Only the PC quality level uses probes.
+
+Walls that an upgrade removes (`UpgradeGate`) do not bounce or block light in the bake, which treats the whole shop as
+open. A wall still closing off a room may therefore show a little of that room's light.
+
+Keep **Light Layers** off in the pipeline assets: with it on, point and spot lights gave no direct light in this
+project. Materials are matte (smoothness 0, with specular highlights and environment reflections off); only the water is shiny.
+
+## Events and music from code
+
+### Event bus
+`EventBus<T>` (in `Events/`) is a global channel per payload struct. It is local to each machine: the clock publishes
+on all of them, so a reaction only the host may carry out must check for the server.
+
+```csharp
+private void OnEnable() => EventBus<DayEventReached>.Subscribe(OnDayEvent);
+private void OnDisable() => EventBus<DayEventReached>.Unsubscribe(OnDayEvent);
+EventBus<MyEvent>.Publish(new MyEvent());
+```
+
+The clock publishes `DayPhaseChanged` and `DayEventReached`. Someone joining mid-day hears the current part only.
+
+### Music
+
+To play music from code, pass a `MusicSO` (Create > Cat-Quarium > Music) to `CatQuarium.Audio.Music`:
+
+```csharp
+Music.Play(track); // crossfades from any other; does nothing if this one is already playing
+Music.Stop();      // fades out
+```
+
+The asset holds the clip, volume, pitch, looping and fade length. Volume and pitch edits are heard at once. The game
+loop's is `Content/Environment/Audio/Config/GameLoop`.
+
+## Developer console
+Press `` ` `` in the Editor or a development build; release builds have none. `Help` lists the commands, Tab completes
+them and Esc closes. While it is open the cat ignores input.
+
+`Time Scale [scale]` (host only) speeds up or slows down the game, from 0 to 20; `Time Scale 1` is normal. It drives
+the day clock for everyone, but other players' movement stays at normal speed. It resets when the host stops.
+
+Adding commands is described in `Content/Core/DevConsole/README.md`; this game's own are in `Scripts/Core/DevCommands/`.
+
+## Tests
+Test Runner window (EditMode), or with the Editor open: `unity command test run --mode editor`.

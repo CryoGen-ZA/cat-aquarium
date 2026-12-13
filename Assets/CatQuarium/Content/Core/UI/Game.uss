@@ -117,6 +117,43 @@ Label {
     font-size: 24px;
 }
 
+/* Under the top of the view, where the job and its clock stay in sight while riding. */
+.delivery-hint {
+    top: 70px;
+    height: 40px;
+    font-size: 26px;
+}
+
+.delivery-marker {
+    position: absolute;
+    align-items: center;
+    translate: -50% -50%;
+}
+
+.delivery-marker__label {
+    font-size: 22px;
+    color: white;
+    background-color: rgba(0, 0, 0, 0.55);
+    border-radius: 6px;
+    padding: 2px 8px;
+    margin-bottom: 8px;
+    white-space: nowrap;
+}
+
+.delivery-marker__pin {
+    width: 18px;
+    height: 18px;
+    background-color: rgb(255, 210, 60);
+    border-width: 2px;
+    border-color: black;
+}
+
+.delivery-marker__arrow {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 6px 6px 0 0;
+    border-color: rgb(255, 210, 60);
+}
+
 .bucket-count {
     position: absolute;
     left: 30px;
@@ -360,6 +397,13 @@ Label {
 .panel__details {
     height: 40px;
     font-size: 26px;
+}
+
+.request-text {
+    white-space: normal;
+    font-size: 26px;
+    margin-top: 6px;
+    margin-bottom: 10px;
 }
 
 .panel__header {
@@ -907,4 +951,46 @@ Label {
 
 .scraper--pressed .scraper__head {
     background-color: rgba(225, 235, 240, 0.45);
+}
+
+/* Shaking a bottle of flakes over a tank. The bottle is moved and tilted from code. */
+.bottle {
+    position: absolute;
+    top: 130px;
+    align-items: center;
+    transform-origin: 50% 100%;
+}
+
+.bottle__cap {
+    width: 40px;
+    height: 22px;
+    background-color: rgb(235, 140, 40);
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+}
+
+.bottle__body {
+    width: 64px;
+    height: 120px;
+    background-color: rgba(225, 235, 240, 0.55);
+    border-width: 3px;
+    border-color: rgb(235, 140, 40);
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
+}
+
+.feeding-meter {
+    position: absolute;
+    bottom: 110px;
+    width: 420px;
+    height: 22px;
+    background-color: rgba(0, 0, 0, 0.45);
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+.feeding-meter__fill {
+    height: 100%;
+    width: 0;
+    background-color: rgb(236, 168, 52);
 }

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0768893eb800cf7abb26dff6205e0fcc, type: 3}
+  m_Name: DeliveryBoard
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Shop.Building.WallItemSO
+  displayName: Delivery board
+  icon: {fileID: 0}
+  category: 3
+  size: {x: 0.9, y: 1.1, z: 0.05}
+  price: 30
+  runningCosts:
+    rentPerDay: 0
+    electricityPerHour: 0
+    waterPerHour: 0
+  decorationPercent: 1
+  prefab: {fileID: 2366594994812234308, guid: 743654ba6b2def031ac098df1a2f8782, type: 3}

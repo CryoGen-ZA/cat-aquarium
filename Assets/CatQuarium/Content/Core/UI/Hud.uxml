@@ -47,7 +47,12 @@
                 <ui:VisualElement name="tensionFill" class="bar__fill" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="deliveryMarker" class="delivery-marker hidden" picking-mode="Ignore">
+            <ui:Label name="deliveryDistance" class="delivery-marker__label" picking-mode="Ignore" />
+            <ui:VisualElement name="deliveryPin" class="delivery-marker__pin" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:Label name="buildHint" class="line build-hint" picking-mode="Ignore" />
+        <ui:Label name="deliveryHint" class="line delivery-hint" picking-mode="Ignore" />
         <ui:Label name="carryHint" class="line carry-hint" picking-mode="Ignore" />
         <ui:Label name="interactHint" class="line interact-hint" picking-mode="Ignore" />
         <ui:VisualElement name="dayBar" class="day-bar">
@@ -129,6 +134,32 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
+        <ui:VisualElement name="requestPanel" class="overlay hidden">
+            <ui:VisualElement class="panel panel--narrow">
+                <ui:Label name="requestTitle" class="panel__title" />
+                <ui:Label name="requestText" class="request-text" />
+                <ui:VisualElement name="requestList" class="panel__body" />
+                <ui:Label text="E to close" class="panel__close" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="deliveryPanel" class="overlay hidden">
+            <ui:VisualElement class="panel panel--narrow">
+                <ui:Label text="Delivery jobs" class="panel__title" />
+                <ui:Label name="deliveryStatus" class="request-text" />
+                <ui:VisualElement name="deliveryList" class="panel__body" />
+                <ui:Label text="E to close" class="panel__close" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="npcPanel" class="overlay hidden">
+            <ui:VisualElement class="panel panel--narrow">
+                <ui:Label name="npcName" class="panel__title" />
+                <ui:Label name="npcText" class="request-text" />
+                <ui:Label text="E to close" class="panel__close" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
         <ui:VisualElement name="tillPanel" class="till-view hidden" picking-mode="Ignore">
             <ui:Label text="Click money to pick it up, a drawer slot to give change. E or Esc to leave" class="line till-hint" picking-mode="Ignore" />
             <ui:VisualElement name="tillPointer" class="till-pointer hidden" picking-mode="Ignore" />
@@ -154,6 +185,18 @@
             </ui:VisualElement>
             <ui:Label name="cleaningStatus" class="line cleaning-status" picking-mode="Ignore" />
             <ui:Label text="Hold left click or A and drag to scrape      E or Esc to stop" class="line cleaning-hint" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="feedingPanel" class="aqua hidden" picking-mode="Ignore">
+            <ui:VisualElement name="feedingBottle" class="bottle" picking-mode="Ignore">
+                <ui:VisualElement class="bottle__cap" picking-mode="Ignore" />
+                <ui:VisualElement class="bottle__body" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="feedingStatus" class="line cleaning-status" picking-mode="Ignore" />
+            <ui:VisualElement class="feeding-meter" picking-mode="Ignore">
+                <ui:VisualElement name="feedingFill" class="feeding-meter__fill" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label text="Shake the mouse or left stick side to side      E or Esc to stop" class="line cleaning-hint" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <ui:VisualElement name="computerPanel" class="computer-panel hidden" picking-mode="Ignore">

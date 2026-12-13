@@ -17,9 +17,9 @@ MonoBehaviour:
   mergeDistance: 0.5
   mostPerSpot: 3
   mostSpots: 40
-  colour: {r: 0.24, g: 0.18, b: 0.1, a: 0.9}
   dirtyAt: 10
   filthyAt: 20
   dirtyPatience: 0.6
-  mopSeconds: 1.5
-  mop: {fileID: 11400000, guid: ef7c038b5ab10270896b495138442896, type: 2}
+  sweepSeconds: 1.5
+  broom: {fileID: 11400000, guid: ef7c038b5ab10270896b495138442896, type: 2}
+  dustpanCapacity: 6

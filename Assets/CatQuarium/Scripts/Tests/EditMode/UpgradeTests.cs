@@ -65,6 +65,8 @@ namespace CatQuarium.Tests.EditMode
                     foreach (FishSO species in config.Fish)
                     {
                         FishSO picked = config.PickFish(species.Water, roll, best);
+                        if (picked.HasRodLimit) continue;
+
                         Assert.LessOrEqual(picked.Rarity, best);
                         reachable.Add(picked.Rarity);
                     }

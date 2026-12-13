@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CatQuarium.Shop.Cleaning;
 using CatQuarium.Shop.Economy;
 using CatQuarium.Player;
@@ -10,8 +11,8 @@ using UnityEngine.InputSystem;
 namespace CatQuarium.Shop.Building
 {
     /// <summary>
-    /// A player's building: placing what was chosen in the build menu, and picking things up again. The owner aims a
-    /// preview; the host checks and carries out every change.
+    /// A player's building: placing what was chosen in the build menu, moving what is already built and selling it.
+    /// The owner aims; the host checks and carries out every change.
     /// </summary>
     public class PlayerBuilder : NetworkBehaviour
     {
@@ -19,6 +20,14 @@ namespace CatQuarium.Shop.Building
         private const float PlayerRadius = 0.3f;
         private const float Turn = 15f;
         private const float FineTurn = 5f;
+
+        private enum Mode
+        {
+            None,
+            Placing,
+            Moving,
+            Selling
+        }
 
         [SerializeField] private BuildCatalogSO catalog;
         [SerializeField] private FirstPersonController player;
@@ -38,11 +47,24 @@ namespace CatQuarium.Shop.Building
         private bool _onDirt;
         // Whether the item being placed could be paid for when the hint was last written.
         private bool _affordable;
+        private Mode _mode;
         private int _selected;
         private float _yaw;
         private bool _inside;
+        // The built item being carried. It stays where it is until put down.
+        private NetworkObject _moved;
+        // What sell mode is aimed at, and whether it could be sold when the hint was last written.
+        private PlacedItem _sellTarget;
+        private bool _sellable;
 
-        public bool IsPlacing { get; private set; }
+        // Colliders switched off so that a moved item does not get in its own way. Aiming and the host's check keep
+        // separate lists, as the host player does both.
+        private readonly List<Collider> _aimHidden = new List<Collider>();
+        private readonly List<Collider> _checkHidden = new List<Collider>();
+        private readonly List<Collider> _found = new List<Collider>();
+
+        /// Whether the paws are busy building: placing, moving or selling.
+        public bool IsPlacing => _mode != Mode.None;
 
         /// True where building is possible: inside the shop with paws not busy with anything else.
         public bool CanOpenMenu => IsOwner && _inside && (IsPlacing || hands.IsFree);
@@ -72,17 +94,30 @@ namespace CatQuarium.Shop.Building
             if (inside != _inside)
             {
                 _inside = inside;
-                SetPlacing(IsPlacing && inside);
+                if (!inside)
+                {
+                    SetMode(Mode.None);
+                }
+                else
+                {
+                    ShowHint();
+                }
+            }
+
+            // Someone else may sell what is being carried.
+            if (_mode == Mode.Moving && (_moved == null || !_moved.IsSpawned))
+            {
+                StopPlacing();
             }
 
             if (!player.AcceptsInput) return;
 
-            if (pickUp.action.WasPressedThisFrame() && CanOpenMenu && TryAim(out RaycastHit hit))
+            if (pickUp.action.WasPressedThisFrame() && CanOpenMenu && (_mode == Mode.None || _mode == Mode.Placing))
             {
-                RequestPickUpAt(hit.collider);
+                TryStartMoving();
             }
 
-            if (!IsPlacing) return;
+            if (_mode == Mode.None) return;
 
             if (cancel.action.WasPressedThisFrame())
             {
@@ -90,7 +125,14 @@ namespace CatQuarium.Shop.Building
                 return;
             }
 
-            UpdatePlacing();
+            if (_mode == Mode.Selling)
+            {
+                UpdateSelling();
+            }
+            else
+            {
+                UpdatePlacing();
+            }
         }
 
         private void OnEnable()
@@ -130,22 +172,54 @@ namespace CatQuarium.Shop.Building
             if (!CanOpenMenu) return;
 
             _selected = item;
-            SetPlacing(true);
+            SetMode(Mode.Placing);
         }
 
+        /// Starts sell mode, if building is possible here.
+        public void StartSelling()
+        {
+            if (!CanOpenMenu) return;
+
+            SetMode(Mode.Selling);
+        }
+
+        /// Ends placing, moving or selling. An item being moved stays where it was.
         public void StopPlacing()
         {
             if (IsPlacing)
             {
-                SetPlacing(false);
+                SetMode(Mode.None);
             }
         }
 
-        private void SetPlacing(bool placing)
+        private void TryStartMoving()
         {
-            IsPlacing = placing;
+            if (!TryAim(out RaycastHit hit)) return;
+
+            NetworkObject placed = hit.collider.GetComponentInParent<NetworkObject>();
+            if (!TryGetBuilt(placed, out int index) || !placed.TryGetComponent(out IPickUpRule rule) || !rule.CanMove)
+            {
+                return;
+            }
+
+            _moved = placed;
+            _selected = index;
+            _yaw = Mathf.Repeat(placed.transform.eulerAngles.y - _area.transform.eulerAngles.y, 360f);
+            SetMode(Mode.Moving);
+        }
+
+        private void SetMode(Mode mode)
+        {
+            _mode = mode;
             _onDirt = false;
-            if (placing)
+            _sellTarget = null;
+            _sellable = false;
+            if (mode != Mode.Moving)
+            {
+                _moved = null;
+            }
+
+            if (mode != Mode.None)
             {
                 hands.TryTake(HandUse.Building);
             }
@@ -162,29 +236,146 @@ namespace CatQuarium.Shop.Building
         {
             if (!IsOwner) return;
 
-            if (IsPlacing)
+            switch (_mode)
             {
-                PlaceableSO item = catalog.Items[_selected];
-                _affordable = CanAfford(item);
-                string cost = _affordable ? Money.Format(item.Price) : $"{Money.Format(item.Price)}, not enough Fins";
-                string running = item.RunningCosts.Describe(BilledHoursPerDay);
-                if (running.Length > 0)
-                {
-                    cost = $"{cost}; runs at {running}";
-                }
+                case Mode.Placing:
+                    ShowPlacingHint();
+                    break;
+                case Mode.Moving:
+                    PlaceableSO moving = catalog.Items[_selected];
+                    hint.Text = $"Moving: {moving.DisplayName}\n"
+                        + $"Click put down   {TurnHint(moving)}Right click leave it";
+                    AddDirtWarning();
+                    break;
+                case Mode.Selling:
+                    hint.Text = $"{DescribeSale()}\nClick sell   Right click stop   B menu";
+                    break;
+                default:
+                    hint.Text = CanOpenMenu ? "B: build menu   X: move" : string.Empty;
+                    break;
+            }
+        }
 
-                string turning = item.GoesOnWall ? string.Empty : "R rotate (Shift: fine)   ";
-                hint.Text = $"Placing: {item.DisplayName} ({cost})\n"
-                    + $"Click place   {turning}Right click cancel   B menu   X pick up";
-                if (_onDirt)
+        private void ShowPlacingHint()
+        {
+            PlaceableSO item = catalog.Items[_selected];
+            _affordable = CanAfford(item);
+            string cost = _affordable ? Money.Format(item.Price) : $"{Money.Format(item.Price)}, not enough Fins";
+            string running = item.RunningCosts.Describe(BilledHoursPerDay);
+            if (running.Length > 0)
+            {
+                cost = $"{cost}; runs at {running}";
+            }
+
+            hint.Text = $"Placing: {item.DisplayName} ({cost})\n"
+                + $"Click place   {TurnHint(item)}Right click cancel   B menu   X move";
+            AddDirtWarning();
+        }
+
+        private static string TurnHint(PlaceableSO item)
+        {
+            return item.GoesOnWall ? string.Empty : "R rotate (Shift: fine)   ";
+        }
+
+        private void AddDirtWarning()
+        {
+            if (_onDirt)
+            {
+                hint.Text = $"Mop the floor first\n{hint.Text}";
+            }
+        }
+
+        private string DescribeSale()
+        {
+            if (_sellTarget == null) return "Sell mode: aim at an item";
+
+            PlaceableSO item = _sellTarget.Item;
+            return _sellable
+                ? $"Sell {item.DisplayName} for {Money.Format(item.Price)}"
+                : $"{item.DisplayName}: empty it before selling";
+        }
+
+        private void UpdateSelling()
+        {
+            PlacedItem target = null;
+            bool sellable = false;
+            if (TryAim(out RaycastHit hit))
+            {
+                NetworkObject placed = hit.collider.GetComponentInParent<NetworkObject>();
+                if (TryGetBuilt(placed, out _))
                 {
-                    hint.Text = $"Mop the floor first\n{hint.Text}";
+                    target = placed.GetComponent<PlacedItem>();
+                    sellable = placed.TryGetComponent(out IPickUpRule rule) && rule.CanPickUp;
                 }
             }
-            else
+
+            if (target != _sellTarget || sellable != _sellable)
             {
-                hint.Text = CanOpenMenu ? "B: build menu   X: pick up" : string.Empty;
+                _sellTarget = target;
+                _sellable = sellable;
+                ShowHint();
             }
+
+            if (sellable && place.action.WasPressedThisFrame())
+            {
+                RequestSell(target.GetComponent<NetworkObject>());
+            }
+        }
+
+        // Only what the build menu offers can be moved or sold, so fixtures of the shop stay put.
+        private bool TryGetBuilt(NetworkObject placed, out int index)
+        {
+            index = -1;
+            if (placed == null || !placed.IsSpawned || !placed.TryGetComponent(out PlacedItem built)) return false;
+
+            for (int i = 0; i < catalog.Items.Count && index < 0; i++)
+            {
+                if (catalog.Items[i] == built.Item)
+                {
+                    index = i;
+                }
+            }
+
+            return index >= 0;
+        }
+
+        // Switches off an item's colliders, and those of whatever stands on it if it is a shelf.
+        private void HideColliders(NetworkObject target, List<Collider> hidden)
+        {
+            HideOwnColliders(target, hidden);
+            if (!target.TryGetComponent(out TankShelf shelf)) return;
+
+            for (int i = 0; i < shelf.SlotCount; i++)
+            {
+                NetworkObject item = shelf.GetItem(i);
+                if (item != null)
+                {
+                    HideOwnColliders(item, hidden);
+                }
+            }
+        }
+
+        private void HideOwnColliders(NetworkObject target, List<Collider> hidden)
+        {
+            target.GetComponentsInChildren(_found);
+            foreach (Collider part in _found)
+            {
+                if (part.enabled)
+                {
+                    part.enabled = false;
+                    hidden.Add(part);
+                }
+            }
+        }
+
+        private static void RestoreColliders(List<Collider> hidden)
+        {
+            foreach (Collider part in hidden)
+            {
+                part.enabled = true;
+            }
+
+            hidden.Clear();
         }
 
         private bool TryAim(out RaycastHit hit)
@@ -196,7 +387,7 @@ namespace CatQuarium.Shop.Building
         private void UpdatePlacing()
         {
             // The money is shared, so it can change under a player who is still aiming.
-            if (CanAfford(catalog.Items[_selected]) != _affordable)
+            if (_mode == Mode.Placing && CanAfford(catalog.Items[_selected]) != _affordable)
             {
                 ShowHint();
             }
@@ -208,6 +399,20 @@ namespace CatQuarium.Shop.Building
                 _yaw = Mathf.Repeat(_yaw + (fine ? FineTurn : Turn), 360f);
             }
 
+            if (_mode == Mode.Moving)
+            {
+                HideColliders(_moved, _aimHidden);
+                AimPreview();
+                RestoreColliders(_aimHidden);
+            }
+            else
+            {
+                AimPreview();
+            }
+        }
+
+        private void AimPreview()
+        {
             if (!TryAim(out RaycastHit hit))
             {
                 preview.Hide();
@@ -229,6 +434,9 @@ namespace CatQuarium.Shop.Building
             }
         }
 
+        // Moving costs nothing.
+        private bool CanPay => _mode == Mode.Moving || _affordable;
+
         private void AimAtSlot(PlaceableSO item, RaycastHit hit)
         {
             if (!hit.collider.TryGetComponent(out ShelfSlot slot) || !(slot.Shelf is TankShelf shelf))
@@ -238,9 +446,17 @@ namespace CatQuarium.Shop.Building
             }
 
             Transform spot = shelf.GetSlot(slot.Index);
-            bool free = shelf.IsFree(slot.Index) && _affordable;
+            bool own = _mode == Mode.Moving && shelf.GetItem(slot.Index) == _moved;
+            bool free = (shelf.IsFree(slot.Index) || own) && CanPay;
             preview.Show(item, spot.position, spot.rotation, free, false);
-            if (free && place.action.WasPressedThisFrame())
+            if (!free || !place.action.WasPressedThisFrame()) return;
+
+            if (_mode == Mode.Moving)
+            {
+                RequestMoveToSlot(_moved, shelf, slot.Index);
+                StopPlacing();
+            }
+            else
             {
                 RequestPlaceInSlot(_selected, shelf, slot.Index);
             }
@@ -249,9 +465,16 @@ namespace CatQuarium.Shop.Building
         private void AimAtWall(PlaceableSO item, RaycastHit hit)
         {
             bool allowed = WallPlace.TryPlace(_area, item.Size, hit.point, hit.normal, out Vector3 position,
-                out Quaternion rotation) && _affordable;
+                out Quaternion rotation) && CanPay;
             preview.Show(item, position, rotation, allowed, false);
-            if (allowed && place.action.WasPressedThisFrame())
+            if (!allowed || !place.action.WasPressedThisFrame()) return;
+
+            if (_mode == Mode.Moving)
+            {
+                RequestMoveOnWall(_moved, hit.point, hit.normal);
+                StopPlacing();
+            }
+            else
             {
                 RequestPlaceOnWall(_selected, hit.point, hit.normal);
             }
@@ -268,20 +491,18 @@ namespace CatQuarium.Shop.Building
                 ShowHint();
             }
 
-            bool allowed = fits && !onDirt && _affordable;
+            bool allowed = fits && !onDirt && CanPay;
             preview.Show(item, position, rotation, allowed, true);
-            if (allowed && place.action.WasPressedThisFrame())
+            if (!allowed || !place.action.WasPressedThisFrame()) return;
+
+            if (_mode == Mode.Moving)
+            {
+                RequestMoveOnFloor(_moved, point, _yaw);
+                StopPlacing();
+            }
+            else
             {
                 RequestPlaceOnFloor(_selected, point, _yaw);
-            }
-        }
-
-        private void RequestPickUpAt(Collider target)
-        {
-            NetworkObject placed = target.GetComponentInParent<NetworkObject>();
-            if (placed != null && placed.TryGetComponent(out IPickUpRule rule) && rule.CanPickUp)
-            {
-                RequestPickUp(placed);
             }
         }
 
@@ -304,20 +525,32 @@ namespace CatQuarium.Shop.Building
             return false;
         }
 
+        // The host's rules for something standing on the floor.
+        private bool CanStand(PlaceableSO item, Vector3 point, float yaw, out Vector3 position,
+            out Quaternion rotation)
+        {
+            position = point;
+            rotation = Quaternion.identity;
+            if (item.GoesInShelfSlot || item.GoesOnWall) return false;
+            if (!catalog.IsWithinReach(transform.position, point)) return false;
+            if (float.IsNaN(yaw) || float.IsInfinity(yaw)) return false;
+            if (!_area.TryPlace(point, item.Size, Mathf.Repeat(yaw, 360f), out position, out rotation)) return false;
+            if (!ClearSpace.IsClear(item.Size, position, rotation) || IsStoodOn(item.Size, position, rotation))
+            {
+                return false;
+            }
+
+            // Or furniture could be used to hide dirt.
+            return !_dirt.AnyUnder(item.Size, position, rotation);
+        }
+
         [ServerRpc]
         private void RequestPlaceOnFloor(int index, Vector3 point, float yaw)
         {
             if (index < 0 || index >= catalog.Items.Count) return;
 
             PlaceableSO item = catalog.Items[index];
-            if (item.GoesInShelfSlot || item.GoesOnWall) return;
-            if (!catalog.IsWithinReach(transform.position, point)) return;
-            if (float.IsNaN(yaw) || float.IsInfinity(yaw)) return;
-            if (!_area.TryPlace(point, item.Size, Mathf.Repeat(yaw, 360f), out Vector3 position,
-                out Quaternion rotation)) return;
-            if (!ClearSpace.IsClear(item.Size, position, rotation) || IsStoodOn(item.Size, position, rotation)) return;
-            // Or furniture could be used to hide dirt.
-            if (_dirt.AnyUnder(item.Size, position, rotation)) return;
+            if (!CanStand(item, point, yaw, out Vector3 position, out Quaternion rotation)) return;
             // Paid last, so that nothing is charged for a request refused for another reason.
             if (!_account.TrySpend(item.Price)) return;
 
@@ -354,11 +587,105 @@ namespace CatQuarium.Shop.Building
             shelf.Occupy(slot, placed.GetComponent<ShelfItem>());
         }
 
-        [ServerRpc]
-        private void RequestPickUp(NetworkObject placed)
+        // Reach is checked where the item is going, not where it was: it can be carried across the shop.
+        private bool TryGetMovable(NetworkObject placed, out PlaceableSO item)
         {
-            // Spawned is checked so that two players picking up at once are not both refunded.
-            if (placed == null || !placed.IsSpawned) return;
+            item = null;
+            if (!TryGetBuilt(placed, out int index)) return false;
+            if (!placed.TryGetComponent(out IPickUpRule rule) || !rule.CanMove) return false;
+
+            item = catalog.Items[index];
+            return true;
+        }
+
+        [ServerRpc]
+        private void RequestMoveOnFloor(NetworkObject placed, Vector3 point, float yaw)
+        {
+            if (!TryGetMovable(placed, out PlaceableSO item)) return;
+
+            HideColliders(placed, _checkHidden);
+            bool allowed = CanStand(item, point, yaw, out Vector3 position, out Quaternion rotation);
+            RestoreColliders(_checkHidden);
+            if (allowed)
+            {
+                Move(placed, position, rotation);
+            }
+        }
+
+        [ServerRpc]
+        private void RequestMoveOnWall(NetworkObject placed, Vector3 point, Vector3 normal)
+        {
+            if (!TryGetMovable(placed, out PlaceableSO item)) return;
+            if (!item.GoesOnWall || !catalog.IsWithinReach(transform.position, point)) return;
+
+            HideColliders(placed, _checkHidden);
+            bool allowed = WallPlace.TryPlace(_area, item.Size, point, normal, out Vector3 position,
+                out Quaternion rotation);
+            RestoreColliders(_checkHidden);
+            if (allowed)
+            {
+                Move(placed, position, rotation);
+            }
+        }
+
+        [ServerRpc]
+        private void RequestMoveToSlot(NetworkObject placed, TankShelf shelf, int slot)
+        {
+            if (!TryGetMovable(placed, out PlaceableSO item) || shelf == null) return;
+            if (!item.GoesInShelfSlot || slot < 0 || slot >= shelf.SlotCount) return;
+            if (!shelf.IsFree(slot) || !catalog.IsWithinReach(transform.position, shelf.transform.position)) return;
+            if (!placed.TryGetComponent(out ShelfItem shelfItem)) return;
+
+            if (shelfItem.Shelf != null)
+            {
+                shelfItem.Shelf.Release(shelfItem);
+            }
+
+            shelf.Occupy(slot, shelfItem);
+            Transform spot = shelf.GetSlot(slot);
+            Move(placed, spot.position, spot.rotation);
+        }
+
+        // The item stays the same networked object, so whatever it holds comes with it. Players who join later are
+        // sent where it is now when it spawns for them.
+        private void Move(NetworkObject placed, Vector3 position, Quaternion rotation)
+        {
+            SetPose(placed, position, rotation);
+            if (!placed.TryGetComponent(out TankShelf shelf)) return;
+
+            for (int i = 0; i < shelf.SlotCount; i++)
+            {
+                NetworkObject item = shelf.GetItem(i);
+                if (item != null)
+                {
+                    Transform spot = shelf.GetSlot(i);
+                    SetPose(item, spot.position, spot.rotation);
+                }
+            }
+        }
+
+        private void SetPose(NetworkObject placed, Vector3 position, Quaternion rotation)
+        {
+            placed.transform.SetPositionAndRotation(position, rotation);
+            // So that the next check sees it where it now is.
+            Physics.SyncTransforms();
+            ShowPose(placed, position, rotation);
+        }
+
+        [ObserversRpc]
+        private void ShowPose(NetworkObject placed, Vector3 position, Quaternion rotation)
+        {
+            if (placed != null)
+            {
+                placed.transform.SetPositionAndRotation(position, rotation);
+            }
+        }
+
+        [ServerRpc]
+        private void RequestSell(NetworkObject placed)
+        {
+            // Spawned is checked so that two players selling at once are not both refunded.
+            if (!TryGetBuilt(placed, out int index)) return;
             if (!catalog.IsWithinReach(transform.position, placed.transform.position)) return;
             if (!placed.TryGetComponent(out IPickUpRule rule) || !rule.CanPickUp) return;
 
@@ -367,11 +694,7 @@ namespace CatQuarium.Shop.Building
                 item.Shelf.Release(item);
             }
 
-            if (placed.TryGetComponent(out PlacedItem built))
-            {
-                _account.Add(built.Item.Price);
-            }
-
+            _account.Add(catalog.Items[index].Price);
             ServerManager.Despawn(placed);
         }
     }

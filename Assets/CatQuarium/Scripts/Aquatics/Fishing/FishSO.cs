@@ -23,6 +23,9 @@ namespace CatQuarium.Aquatics.Fishing
         [SerializeField] private FishRarity rarity;
         [Tooltip("Relative chance of biting compared with other fish in the same water.")]
         [SerializeField] private float rarityWeight = 1f;
+        [Tooltip("The best rod upgrade level that can still catch it, or -1 for any rod. A fish with a limit bites for "
+            + "rods up to that level whatever its rarity, and no better rod can hook it.")]
+        [SerializeField, Min(-1)] private int maxRodLevel = -1;
         [Tooltip("Higher values pull harder and reel in slower.")]
         [SerializeField] private float strength = 1f;
         [Tooltip("Fins one sells for at 1x quality, until the players set their own price.")]
@@ -55,6 +58,9 @@ namespace CatQuarium.Aquatics.Fishing
         public WaterType Water => water;
         public FishRarity Rarity => rarity;
         public float RarityWeight => rarityWeight;
+        public int MaxRodLevel => maxRodLevel;
+        /// Whether only the weaker rods can catch it.
+        public bool HasRodLimit => maxRodLevel >= 0;
         public float Strength => strength;
         public int DefaultPrice => Money.FromFins(defaultPrice);
         public string PriceKey => name;

@@ -1,6 +1,7 @@
 using CatQuarium.Shop.Economy;
 using CatQuarium.Shop.Building;
 using CatQuarium.Player.Interaction;
+using CatQuarium.Environment.Vehicles;
 using CatQuarium.Player;
 using FishNet.Object;
 using CatQuarium.Core.UI;
@@ -27,9 +28,9 @@ namespace CatQuarium.Shop.Stock
         [SerializeField] private InputActionReference stock;
         [SerializeField] private InputActionReference takeBack;
 
-        private DeliveryArea _delivery;
+        private StockDelivery _delivery;
         private float _nextMove;
-        private (ProductShelf, int, int, int) _shown;
+        private (ProductShelf, int, int, int, bool, bool) _shown;
 
         public StockCrate Held { get; private set; }
         public Transform HoldPoint => holdPoint;
@@ -40,16 +41,25 @@ namespace CatQuarium.Shop.Stock
 
             ProductShelf shelf = null;
             int spot = 0;
+            bool bin = false;
+            bool bike = false;
             if (Physics.Raycast(aim.position, aim.forward, out RaycastHit hit, building.Reach, AimMask,
-                    QueryTriggerInteraction.Collide)
-                && hit.collider.TryGetComponent(out ShelfSlot slot) && slot.Shelf is ProductShelf aimed)
+                    QueryTriggerInteraction.Collide))
             {
-                shelf = aimed;
-                spot = slot.Index;
+                if (hit.collider.TryGetComponent(out ShelfSlot slot) && slot.Shelf is ProductShelf aimed)
+                {
+                    shelf = aimed;
+                    spot = slot.Index;
+                }
+                else
+                {
+                    bin = hit.collider.GetComponentInParent<CrateBin>() != null;
+                    bike = hit.collider.GetComponentInParent<Bicycle>() != null;
+                }
             }
 
-            ShowHint(shelf, spot);
-            if (shelf != null)
+            ShowHint(shelf, spot, bin, bike);
+            if (shelf != null && !Held.IsParcel)
             {
                 MoveWhileHeld(shelf, spot);
             }
@@ -57,7 +67,7 @@ namespace CatQuarium.Shop.Stock
 
         public override void OnStartServer()
         {
-            _delivery = FindAnyObjectByType<DeliveryArea>();
+            _delivery = FindAnyObjectByType<StockDelivery>();
         }
 
         public override void OnStartClient()
@@ -87,8 +97,25 @@ namespace CatQuarium.Shop.Stock
         {
             if (!player.AcceptsInput) return;
 
-            if (Physics.Raycast(aim.position, aim.forward, out RaycastHit hit, building.Reach, AimMask,
-                    QueryTriggerInteraction.Ignore) && ClearSpace.IsRestingSurface(hit, true))
+            if (!Physics.Raycast(aim.position, aim.forward, out RaycastHit hit, building.Reach, AimMask,
+                    QueryTriggerInteraction.Ignore)) return;
+
+            Bicycle bicycle = hit.collider.GetComponentInParent<Bicycle>();
+            if (bicycle != null)
+            {
+                if (Held.IsParcel)
+                {
+                    RequestLoad(bicycle);
+                }
+            }
+            else if (hit.collider.GetComponentInParent<CrateBin>() != null)
+            {
+                if (Held.IsEmpty && !Held.IsParcel)
+                {
+                    RequestTrash();
+                }
+            }
+            else if (ClearSpace.IsRestingSurface(hit, true))
             {
                 RequestPutDown(hit.point);
             }
@@ -103,7 +130,7 @@ namespace CatQuarium.Shop.Stock
             {
                 interactor.Override = this;
                 _shown = default;
-                ShowHint(null, 0);
+                ShowHint(null, 0, false, false);
             }
         }
 
@@ -124,7 +151,7 @@ namespace CatQuarium.Shop.Stock
         /// <summary>
         /// Why a crate cannot be ordered, or null if it can.
         /// </summary>
-        /// <param name="hasSpot">Whether a delivery spot is free.</param>
+        /// <param name="hasSpot">Whether the next truck has room for another crate.</param>
         /// <param name="price">Cents the crate costs.</param>
         /// <param name="balance">Cents held.</param>
         public static string OrderRefusal(bool hasSpot, int price, int balance)
@@ -133,20 +160,17 @@ namespace CatQuarium.Shop.Stock
             return BusinessAccount.CanAfford(balance, price) ? null : "Not enough Fins";
         }
 
-        /// Asks the host to deliver a crate of a product, paid for by the business.
+        /// Asks the host to order a crate of a product, paid for by the business. It comes on the next truck.
         [ServerRpc]
         public void RequestOrder(int product)
         {
             if (product < 0 || product >= products.Products.Count) return;
-            if (!_delivery.TryFindFreeSpot(products.CrateSize, out Transform spot)) return;
+            if (_delivery == null || !_delivery.CanOrder) return;
 
             BusinessAccount account = FindAnyObjectByType<BusinessAccount>();
             if (account == null || !account.TrySpend(products.Products[product].CratePrice)) return;
 
-            NetworkObject delivered = Instantiate(products.CratePrefab, spot.position, spot.rotation);
-            ServerManager.Spawn(delivered);
-            delivered.GetComponent<StockCrate>()
-                .SetContents(new SpotStock(product, products.Products[product].PerCrate));
+            _delivery.TryOrder(product);
         }
 
         /// Asks the host for a resting crate.
@@ -170,6 +194,35 @@ namespace CatQuarium.Shop.Stock
             Held.PutDown(resting, yaw);
         }
 
+        /// Puts the held parcel on a bicycle's passenger seat, if it is free and within reach.
+        [ServerRpc]
+        private void RequestLoad(Bicycle bicycle)
+        {
+            if (Held == null || !Held.IsParcel || bicycle == null || !bicycle.IsSpawned) return;
+            if (!building.IsWithinReach(transform.position, bicycle.transform.position)) return;
+
+            Held.LoadOn(bicycle);
+        }
+
+        /// Throws the held crate away, if it is empty and a bin is within reach.
+        [ServerRpc]
+        private void RequestTrash()
+        {
+            if (Held == null || !Held.IsEmpty || Held.IsParcel) return;
+
+            foreach (Collider found in Physics.OverlapSphere(transform.position, building.Reach, AimMask,
+                         QueryTriggerInteraction.Collide))
+            {
+                CrateBin bin = found.GetComponentInParent<CrateBin>();
+                if (bin == null || !building.IsWithinReach(transform.position, bin.transform.position)) continue;
+
+                StockCrate crate = Held;
+                crate.PutDown(crate.transform.position, 0f);
+                ServerManager.Despawn(crate.NetworkObject);
+                return;
+            }
+        }
+
         private void MoveWhileHeld(ProductShelf shelf, int spot)
         {
             bool filling = stock.action.IsPressed();
@@ -182,47 +235,66 @@ namespace CatQuarium.Shop.Stock
         [ServerRpc]
         private void RequestMove(ProductShelf shelf, int spot, bool toShelf)
         {
-            if (Held == null || shelf == null || spot < 0 || spot >= shelf.SpotCount) return;
+            if (Held == null || Held.IsParcel || shelf == null || spot < 0 || spot >= shelf.SpotCount) return;
             if (!building.IsWithinReach(transform.position, shelf.transform.position)) return;
 
             SpotStock crate = Held.Contents;
             SpotStock shelved = shelf.GetStock(spot);
+            SpotStock source = toShelf ? crate : shelved;
+            if (source.IsEmpty) return;
+
+            ProductSO moving = products.Products[source.Product];
             bool moved = toShelf
-                ? SpotStock.TryMove(ref crate, ref shelved, products.Products[crate.Product].PerSpot)
-                : SpotStock.TryMove(ref shelved, ref crate, Held.Product.PerCrate);
+                ? SpotStock.TryMove(ref crate, ref shelved, moving.PerSpot)
+                : SpotStock.TryMove(ref shelved, ref crate, moving.PerCrate);
             if (!moved) return;
 
+            // An emptied crate stays, ready to take items back off a shelf or to be thrown away.
             shelf.SetStock(spot, shelved);
-            StockCrate held = Held;
-            held.SetContents(crate);
-            if (crate.IsEmpty)
-            {
-                held.PutDown(held.transform.position, 0f);
-                ServerManager.Despawn(held.NetworkObject);
-            }
+            Held.SetContents(crate);
         }
 
-        private void ShowHint(ProductShelf shelf, int spot)
+        private void ShowHint(ProductShelf shelf, int spot, bool bin, bool bike)
         {
             SpotStock crate = Held.Contents;
             SpotStock shelved = shelf != null ? shelf.GetStock(spot) : default;
-            (ProductShelf, int, int, int) state = (shelf, spot, shelved.Count, crate.Count);
+            (ProductShelf, int, int, int, bool, bool) state = (shelf, spot, shelved.Count, crate.Count, bin, bike);
             if (state.Equals(_shown) && hint.Text.Length > 0) return;
-            if (crate.IsEmpty) return;
 
             _shown = state;
-            string carrying = $"Carrying {Held.Product.DisplayName} ({crate.Count})";
-            if (shelf == null)
+            if (Held.IsParcel)
             {
-                hint.Text = carrying + "   E: put down\nAim at a product shelf to unload";
+                hint.Text = $"Carrying a parcel for {Held.Destination}   E: put down\n"
+                    + (bike ? "E: load it on the bicycle" : "Aim at a bicycle to load it on the back seat");
+                return;
             }
-            else if (!shelved.IsEmpty && shelved.Product != crate.Product)
+
+            string carrying = crate.IsEmpty
+                ? "Carrying an empty crate"
+                : $"Carrying {Held.Product.DisplayName} ({crate.Count})";
+            if (bin)
+            {
+                hint.Text = crate.IsEmpty
+                    ? $"{carrying}   E: throw away"
+                    : $"{carrying}\nOnly empty crates go in the bin";
+            }
+            else if (shelf == null)
+            {
+                hint.Text = carrying + "   E: put down\nAim at a product shelf to "
+                    + (crate.IsEmpty ? "take items back" : "unload");
+            }
+            else if (!shelved.IsEmpty && !crate.IsEmpty && shelved.Product != crate.Product)
             {
                 hint.Text = $"{carrying}   E: put down\nThis spot holds {products.Products[shelved.Product].DisplayName}";
             }
+            else if (crate.IsEmpty && shelved.IsEmpty)
+            {
+                hint.Text = $"{carrying}   E: put down\nThis spot is empty";
+            }
             else
             {
-                hint.Text = $"{carrying}\nSpot {shelved.Count}/{Held.Product.PerSpot}"
+                ProductSO product = crate.IsEmpty ? products.Products[shelved.Product] : Held.Product;
+                hint.Text = $"{carrying}\nSpot {shelved.Count}/{product.PerSpot}"
                     + "   Hold click: stock   Hold right click: take back   E: put down";
             }
         }

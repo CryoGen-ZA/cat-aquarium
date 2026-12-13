@@ -29,6 +29,7 @@ namespace CatQuarium.Environment.Vehicles
 
         private readonly SyncVar<NetworkObject> _driver = new SyncVar<NetworkObject>();
         private readonly SyncVar<NetworkObject> _passenger = new SyncVar<NetworkObject>();
+        private readonly SyncVar<bool> _loaded = new SyncVar<bool>();
 
         private BicycleMotor _motor;
         private NoRidingZone[] _zones;
@@ -42,7 +43,11 @@ namespace CatQuarium.Environment.Vehicles
 
         public BicycleSO Config => _motor.Config;
         public bool HasDriver => _driver.Value != null;
-        public bool IsFull => HasDriver && _passenger.Value != null;
+        public bool IsFull => HasDriver && (_passenger.Value != null || _loaded.Value);
+        /// A parcel sits on the passenger seat.
+        public bool HasParcel => _loaded.Value;
+        /// Where a loaded parcel sits: on the passenger seat.
+        public Transform ParcelSeat => passengerFigure.transform;
         public bool IsEmpty => !HasDriver && _passenger.Value == null;
         private bool IsSimulator => IsOwner || (IsServerInitialized && !Owner.IsValid);
 
@@ -133,12 +138,29 @@ namespace CatQuarium.Environment.Vehicles
                 NetworkObject.GiveOwnership(rider.Owner);
                 TargetHandOver(rider.Owner, linear, angular);
             }
-            else if (_passenger.Value == null)
+            else if (_passenger.Value == null && !_loaded.Value)
             {
                 _passenger.Value = rider;
             }
 
             ShowSeats();
+        }
+
+        /// Takes the passenger seat for a parcel, if nobody is on it. Host only.
+        [Server]
+        public bool TryLoad()
+        {
+            if (_loaded.Value || _passenger.Value != null) return false;
+
+            _loaded.Value = true;
+            return true;
+        }
+
+        /// Frees the passenger seat of a parcel. Host only.
+        [Server]
+        public void ClearLoad()
+        {
+            _loaded.Value = false;
         }
 
         /// Frees a player's seat. The host takes over a bicycle its driver leaves. Host only.

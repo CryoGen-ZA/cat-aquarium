@@ -137,12 +137,7 @@ namespace CatQuarium.Aquatics.Tanks
 
         private Pose ViewPose()
         {
-            float halfHeight = Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            float halfWidth = halfHeight * view.aspect;
-            Vector2 size = _pane.Size;
-            float distance = Mathf.Max(size.x * 0.5f / halfWidth, size.y * 0.5f / halfHeight) / ViewFill;
-            Vector3 focus = _pane.Corner + (_pane.Right * size.x + _pane.Up * size.y) * 0.5f;
-            return new Pose(focus + _pane.Out * distance, Quaternion.LookRotation(-_pane.Out, _pane.Up));
+            return _pane.ViewFrom(view, ViewFill);
         }
 
         private void Point()

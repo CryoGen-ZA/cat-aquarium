@@ -1,0 +1,14 @@
+using UnityEngine;
+using CatQuarium.Environment.Npc;
+var menu = Object.FindAnyObjectByType<CatQuarium.Core.Net.ConnectionMenu>();
+menu.Host(3, true);
+var ledger = Object.FindAnyObjectByType<FishRequestLedger>();
+await Wait.Until(() => ledger != null && ledger.IsSpawned && ledger.Today >= 1);
+var sign = Object.FindAnyObjectByType<CatQuarium.Shop.ShopSign>();
+sign.RequestOpen(true);
+await Wait.Until(() => sign.IsOpen);
+var sp = Object.FindAnyObjectByType<CollectorSpawner>();
+bool ok = sp.Spawn();
+await Wait.Until(() => Object.FindAnyObjectByType<CollectorVisitor>() != null);
+var v = Object.FindAnyObjectByType<CollectorVisitor>();
+return "spawned " + ok + " at " + v.transform.position + " request " + ledger.HasRequest + " " + (ledger.Species ? ledger.Species.name : "-") + " due " + ledger.DueDay;

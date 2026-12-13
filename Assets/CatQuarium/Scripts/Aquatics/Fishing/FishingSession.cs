@@ -57,6 +57,8 @@ namespace CatQuarium.Aquatics.Fishing
 
         /// The rarest kind of fish the rod can take.
         public FishRarity BestRarity { get; set; }
+        /// The rod upgrade level, which limits some fish.
+        public int RodLevel { get; set; }
 
         /// Shortens the wait for a bite and speeds up reeling.
         public float RodSpeed { get; set; } = 1f;
@@ -178,7 +180,7 @@ namespace CatQuarium.Aquatics.Fishing
             _timer -= deltaTime;
             if (_timer > 0f) return;
 
-            _fish = _config.PickFish(_water, _random(), BestRarity);
+            _fish = _config.PickFish(_water, _random(), BestRarity, RodLevel);
             if (_fish == null)
             {
                 _timer = Roll(_config.BiteDelay) / RodSpeed;

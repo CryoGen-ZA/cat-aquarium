@@ -1,0 +1,13 @@
+using UnityEngine;
+using System.Linq;
+using FishNet;
+using FishNet.Object;
+using CatQuarium.Shop.Deliveries;
+var menu = Object.FindAnyObjectByType<CatQuarium.Core.Net.ConnectionMenu>();
+menu.Host(3, true);
+await Wait.Until(() => Object.FindAnyObjectByType<PlayerDeliveries>() != null && Object.FindAnyObjectByType<PlayerDeliveries>().IsSpawned);
+var catalog = Object.FindAnyObjectByType<CatQuarium.Shop.Building.PlacedItem>();
+var item = UnityEditor.AssetDatabase.LoadAssetAtPath<CatQuarium.Shop.Building.WallItemSO>("Assets/CatQuarium/Content/Shop/Building/Config/DeliveryBoard.asset");
+var inst = Object.Instantiate(item.Prefab, new Vector3(488, 24, 250), Quaternion.identity);
+InstanceFinder.ServerManager.Spawn(inst.gameObject);
+return "board spawned, stops " + DeliveryStop.All.Count;

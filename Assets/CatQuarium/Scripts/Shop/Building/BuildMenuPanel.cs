@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 
 namespace CatQuarium.Shop.Building
 {
-    /// Screen showing everything that can be built, a tab for each category. Choosing one starts placing it.
+    /// Screen showing everything that can be built, a tab for each category, and a tab to start selling.
     public class BuildMenuPanel : TabbedMenu
     {
         [SerializeField] private BuildCatalogSO catalog;
@@ -17,10 +17,11 @@ namespace CatQuarium.Shop.Building
         private readonly List<RowList> _lists = new List<RowList>();
         private readonly List<List<int>> _items = new List<List<int>>();
         private int _shownBalance;
+        private RowList _sell;
 
         protected override string PanelName => "buildMenu";
         protected override string TabViewName => "buildTabs";
-        protected override int TabCount => _lists.Count;
+        protected override int TabCount => _lists.Count + 1;
         protected override bool CanOpen => builder.CanOpenMenu;
 
         private void Update()
@@ -46,6 +47,11 @@ namespace CatQuarium.Shop.Building
                 _lists.Add(list);
                 _items.Add(new List<int>());
             }
+
+            Tab sellTab = new Tab("Sell");
+            tabs.Add(sellTab);
+            _sell = new RowList(sellTab, "Sell", "Nothing to sell.");
+            _sell.Clicked += row => StartSelling();
         }
 
         protected override void OnOpened()
@@ -56,7 +62,7 @@ namespace CatQuarium.Shop.Building
 
         protected override void OnTabShown(int tab)
         {
-            _lists[tab].Select(0);
+            (tab < _lists.Count ? _lists[tab] : _sell).Select(0);
         }
 
         private void Refresh()
@@ -80,12 +86,22 @@ namespace CatQuarium.Shop.Building
 
                 list.End();
             }
+
+            _sell.Begin();
+            _sell.Add("Start selling   items give back their full price", null, null);
+            _sell.End();
         }
 
         private void Choose(int item)
         {
             Close();
             builder.StartPlacing(item);
+        }
+
+        private void StartSelling()
+        {
+            Close();
+            builder.StartSelling();
         }
     }
 }

@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using CatQuarium.Shop.Building;
 using CatQuarium.Aquatics.Fishing;
+using CatQuarium.Core.Events;
 using CatQuarium.Environment.Day;
+using CatQuarium.Player.Equipment;
 using CatQuarium.Player.Interaction;
 using FishNet.Connection;
 using FishNet.Object;
@@ -23,10 +25,15 @@ namespace CatQuarium.Aquatics.Tanks
         private readonly List<FishCatch> _contents = new List<FishCatch>();
 
         private readonly SyncVar<float> _dirt = new SyncVar<float>();
+        // The key of the last feeding window it was fed in, and of the first window not yet counted as missed.
+        private readonly SyncVar<int> _fedKey = new SyncVar<int>(-1);
+        private readonly SyncVar<int> _settled = new SyncVar<int>(-1);
 
         private TankInventory _store;
         private Aquascape _aquascape;
         private DayCycle _clock;
+
+        private DayCycle Clock => _clock != null ? _clock : _clock = FindAnyObjectByType<DayCycle>();
 
         /// Raised after the fish in the tank, or its dirt, change.
         public event Action Changed;
@@ -40,6 +47,13 @@ namespace CatQuarium.Aquatics.Tanks
         /// Whether it is dirty enough to harm its fish and put people off.
         public FishingSO Fishing => fishing;
         public bool IsDirty => care.IsDirty(Dirt);
+        public TankCareSO Care => care;
+        /// The key of the feeding window it was last fed in.
+        public int FedKey => _fedKey.Value;
+        /// The first feeding window not yet counted as missed.
+        public int Settled => _settled.Value;
+        /// Whether it holds fish, a feeding window is open and it has not been fed in it.
+        public bool IsHungry => Clock != null && FeedingRules.IsHungry(FishCount, Clock.Day, Clock.Phase, _fedKey.Value);
         /// How many fish it holds, on any machine.
         public int FishCount => _records.Count;
         /// Not while it holds fish, or anything a player has arranged in it.
@@ -53,6 +67,7 @@ namespace CatQuarium.Aquatics.Tanks
             _aquascape = GetComponent<Aquascape>();
             _records.OnChange += OnRecordsChanged;
             _dirt.OnChange += OnDirtChanged;
+            _fedKey.OnChange += OnFedChanged;
         }
 
         public override void OnStartServer()
@@ -61,10 +76,18 @@ namespace CatQuarium.Aquatics.Tanks
             _store.Changed += Mirror;
             _dirt.Value = 0f;
             InvokeRepeating(nameof(Tick), care.TickSeconds, care.TickSeconds);
+            // A new tank starts counting from now; a restored one is told where it stood.
+            if (Clock != null)
+            {
+                _settled.Value = FeedingRules.ClosedBefore(Clock.Day, Clock.Phase);
+            }
+
+            EventBus<DayPhaseChanged>.Subscribe(OnPhaseChanged);
         }
 
         public override void OnStopServer()
         {
+            EventBus<DayPhaseChanged>.Unsubscribe(OnPhaseChanged);
             _store.Changed -= Mirror;
             CancelInvoke(nameof(Tick));
         }
@@ -102,6 +125,29 @@ namespace CatQuarium.Aquatics.Tanks
         public void RestoreDirt(float dirt)
         {
             _dirt.Value = Mathf.Clamp01(dirt);
+        }
+
+        /// Sets which window it was last fed in and which it has settled up to. Host only.
+        [Server]
+        public void RestoreFeeding(int fedKey, int settled)
+        {
+            _fedKey.Value = fedKey;
+            if (settled >= 0)
+            {
+                _settled.Value = settled;
+            }
+        }
+
+        /// Asks the host to feed the tank, with the flakes the sender is holding.
+        [ServerRpc(RequireOwnership = false)]
+        public void RequestFeed(NetworkConnection sender = null)
+        {
+            NetworkObject player = sender?.FirstObject;
+            if (player == null || Clock == null || !IsHungry) return;
+            if (!catalog.IsWithinReach(player.transform.position, transform.position)) return;
+            if (!player.TryGetComponent(out PlayerHotbar hotbar) || hotbar.Equipped != care.Flakes) return;
+
+            _fedKey.Value = FeedingRules.OpenKey(Clock.Day, Clock.Phase);
         }
 
         /// Asks the host to clean the tank.
@@ -175,6 +221,34 @@ namespace CatQuarium.Aquatics.Tanks
             }
 
             return _clock != null && _clock.Clock.elapsed >= _clock.Length;
+        }
+
+        // Windows that closed unfed cost the fish condition.
+        [Server]
+        private void OnPhaseChanged(DayPhaseChanged phase)
+        {
+            int closed = FeedingRules.ClosedBefore(phase.Day, phase.Phase);
+            if (_settled.Value < 0)
+            {
+                _settled.Value = closed;
+                return;
+            }
+
+            int missed = _store.Count > 0 ? FeedingRules.Missed(_settled.Value, closed, _fedKey.Value) : 0;
+            if (closed > _settled.Value)
+            {
+                _settled.Value = closed;
+            }
+
+            if (missed > 0)
+            {
+                _store.ChangeCondition(-care.MissedFeedLoss * missed);
+            }
+        }
+
+        private void OnFedChanged(int previous, int next, bool asServer)
+        {
+            Changed?.Invoke();
         }
 
         private void OnDirtChanged(float previous, float next, bool asServer)

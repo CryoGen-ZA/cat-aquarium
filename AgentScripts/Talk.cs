@@ -1,0 +1,11 @@
+using UnityEngine;
+using UnityEngine.UIElements;
+using CatQuarium.Environment.Npc;
+using CatQuarium.Player.Interaction;
+var npc = GameObject.Find("Town/Hardware/Interior").GetComponentInChildren<ShopNpc>();
+var who = Object.FindAnyObjectByType<PlayerInteractor>();
+string prompt = npc.GetPrompt(who);
+npc.Interact(who);
+UIDocument doc = null; foreach (var d in Object.FindObjectsByType<UIDocument>()) if (d.rootVisualElement?.Q("npcPanel") != null) doc = d;
+var panel = doc.rootVisualElement.Q("npcPanel");
+return prompt + " | hidden=" + panel.ClassListContains("hidden") + " | " + doc.rootVisualElement.Q<Label>("npcName").text + " | " + doc.rootVisualElement.Q<Label>("npcText").text;

@@ -141,13 +141,14 @@ namespace CatQuarium.Aquatics.Fishing
         /// <param name="water">The water the line is in.</param>
         /// <param name="roll">Random value from 0 to 1.</param>
         /// <param name="best">The rarest kind the angler's rod can take.</param>
+        /// <param name="rodLevel">The angler's rod upgrade level.</param>
         /// <returns>The fish, or null if nothing the rod can take lives in that water.</returns>
-        public FishSO PickFish(WaterType water, float roll, FishRarity best = FishRarity.Common)
+        public FishSO PickFish(WaterType water, float roll, FishRarity best = FishRarity.Common, int rodLevel = 0)
         {
             float total = 0f;
             foreach (FishSO candidate in fish)
             {
-                if (CanBite(candidate, water, best))
+                if (CanBite(candidate, water, best, rodLevel))
                 {
                     total += candidate.RarityWeight;
                 }
@@ -157,7 +158,7 @@ namespace CatQuarium.Aquatics.Fishing
             FishSO picked = null;
             foreach (FishSO candidate in fish)
             {
-                if (!CanBite(candidate, water, best)) continue;
+                if (!CanBite(candidate, water, best, rodLevel)) continue;
 
                 picked = candidate;
                 remaining -= candidate.RarityWeight;
@@ -167,9 +168,12 @@ namespace CatQuarium.Aquatics.Fishing
             return picked;
         }
 
-        private static bool CanBite(FishSO candidate, WaterType water, FishRarity best)
+        private static bool CanBite(FishSO candidate, WaterType water, FishRarity best, int rodLevel)
         {
-            return candidate != null && candidate.Water == water && candidate.Rarity <= best;
+            if (candidate == null || candidate.Water != water) return false;
+
+            // A fish with a rod limit goes by the rod level alone; any other goes by the rod's rarity.
+            return candidate.HasRodLimit ? rodLevel <= candidate.MaxRodLevel : candidate.Rarity <= best;
         }
 
         private void OnValidate()

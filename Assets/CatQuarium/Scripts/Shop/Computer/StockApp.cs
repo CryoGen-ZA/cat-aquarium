@@ -27,7 +27,7 @@ namespace CatQuarium.Shop.Computer
 
         private PlayerCarrier _carrier;
         private BusinessAccount _account;
-        private DeliveryArea _delivery;
+        private StockDelivery _delivery;
 
         internal StockApp(VisualElement root, ProductCatalogSO catalog)
         {
@@ -103,7 +103,7 @@ namespace CatQuarium.Shop.Computer
         {
             _carrier = carrier;
             _account = account;
-            _delivery = Object.FindAnyObjectByType<DeliveryArea>();
+            _delivery = Object.FindAnyObjectByType<StockDelivery>();
         }
 
         internal void Refresh()
@@ -111,7 +111,7 @@ namespace CatQuarium.Shop.Computer
             if (_root.ClassListContains("hidden") || _carrier == null || _account == null) return;
 
             Count();
-            bool room = _delivery != null && _delivery.TryFindFreeSpot(_catalog.CrateSize, out _);
+            bool room = _delivery != null && _delivery.CanOrder;
             for (int i = 0; i < _rows.Length; i++)
             {
                 Row row = _rows[i];
@@ -122,7 +122,9 @@ namespace CatQuarium.Shop.Computer
                     PlayerCarrier.OrderRefusal(room, _catalog.Products[i].CratePrice, _account.Balance) == null);
             }
 
-            _status.text = room ? "Crates arrive in the backroom." : "No room for a delivery. Clear a spot first.";
+            _status.text = _delivery == null
+                ? string.Empty
+                : StockDelivery.Describe(_delivery.Status, _delivery.PendingCount, _delivery.Capacity);
         }
 
         private void Count()

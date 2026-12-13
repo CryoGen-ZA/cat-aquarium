@@ -35,6 +35,8 @@ namespace CatQuarium.Core.Save
         public List<int> upgrades = new List<int>();
         public List<SavedPlaceable> placed = new List<SavedPlaceable>();
         public List<SavedCrate> crates = new List<SavedCrate>();
+        public SavedDelivery delivery = new SavedDelivery();
+        public SavedFishRequest fishRequest = new SavedFishRequest();
         public List<SavedBucket> buckets = new List<SavedBucket>();
         public List<SavedPrice> prices = new List<SavedPrice>();
         public List<SavedDirt> dirt = new List<SavedDirt>();
@@ -100,6 +102,7 @@ namespace CatQuarium.Core.Save
         public List<SavedPiece> pieces = new List<SavedPiece>();
         public float dirt;
         public List<SavedFish> fish = new List<SavedFish>();
+        public SavedFeeding feeding = new SavedFeeding();
     }
 
     /// A rock or plant in a display tank.
@@ -138,6 +141,17 @@ namespace CatQuarium.Core.Save
         public string item;
         public float dirt;
         public List<SavedFish> fish = new List<SavedFish>();
+        public SavedFeeding feeding = new SavedFeeding();
+    }
+
+    /// When a tank was last fed. Missing from older saves, which leave it unfed and unsettled.
+    [Serializable]
+    public class SavedFeeding
+    {
+        /// The feeding window it was last fed in.
+        public int fedKey = -1;
+        /// The first feeding window not yet counted as missed.
+        public int settled = -1;
     }
 
     /// A tank in one spot of the breeding room.
@@ -147,6 +161,7 @@ namespace CatQuarium.Core.Save
         public int spot;
         public float dirt;
         public List<SavedFish> fish = new List<SavedFish>();
+        public SavedFeeding feeding = new SavedFeeding();
     }
 
     /// The job listing, applicant or hired worker.
@@ -179,6 +194,29 @@ namespace CatQuarium.Core.Save
     {
         public string item;
         public int price;
+    }
+
+    /// Stock ordered and not yet unloaded. Missing from older saves, which have none.
+    [Serializable]
+    public class SavedDelivery
+    {
+        /// Products ordered whose crates have not reached the yard, by asset name.
+        public List<string> pending = new List<string>();
+        /// A truck was in the yard. The crates on it are saved with the others.
+        public bool truckParked;
+    }
+
+    /// The fish a collector in town is waiting for. Missing from older saves, which start with a new request.
+    [Serializable]
+    public class SavedFishRequest
+    {
+        /// Whether this save has a record of the request at all.
+        public bool recorded;
+        /// The species asked for, by asset name, or empty when nothing is being asked for.
+        public string fish;
+        public int dueDay;
+        /// The first day a new request may be asked.
+        public int nextOffer;
     }
 
     [Serializable]

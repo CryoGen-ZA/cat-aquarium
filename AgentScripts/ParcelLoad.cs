@@ -1,0 +1,27 @@
+using UnityEngine;
+using System.Reflection;
+using CatQuarium.Shop.Deliveries;
+using CatQuarium.Shop.Stock;
+using CatQuarium.Environment.Vehicles;
+var d = Object.FindAnyObjectByType<PlayerDeliveries>();
+var carrier = d.GetComponent<PlayerCarrier>();
+var rider = d.GetComponent<PlayerRider>();
+var bike = Object.FindAnyObjectByType<Bicycle>();
+var cc = d.GetComponent<CharacterController>(); if (cc) cc.enabled = false;
+d.transform.position = bike.transform.position + Vector3.right * 1f;
+if (cc) cc.enabled = true; Physics.SyncTransforms();
+var parcel = carrier.Held;
+typeof(PlayerCarrier).GetMethod("RequestLoad", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(carrier, new object[] { bike });
+await Wait.Until(() => parcel.LoadedOn == bike);
+string r = "loaded=" + bike.HasParcel + " held=" + (carrier.Held != null) + " parcelPos " + parcel.transform.position + " bikePos " + bike.transform.position;
+rider.RequestMount(bike);
+await Wait.Until(() => rider.Mounted != null);
+r += " | mounted; parcel still on bike " + (parcel.LoadedOn == bike) + " dist " + Vector3.Distance(parcel.transform.position, bike.transform.position).ToString("0.00");
+var acct = Object.FindAnyObjectByType<CatQuarium.Shop.Economy.BusinessAccount>();
+int before = acct.Balance;
+var stop = DeliveryStop.Get(d.StopIndex);
+bike.transform.position = stop.transform.position + Vector3.up * 0.2f;
+var rb = bike.GetComponent<Rigidbody>(); if (rb) { rb.position = bike.transform.position; rb.linearVelocity = Vector3.zero; }
+Physics.SyncTransforms();
+await Wait.Until(() => !d.HasJob);
+return r + " | delivered balance " + before + " -> " + acct.Balance + " parcelsLeft " + Object.FindObjectsByType<StockCrate>().Length;

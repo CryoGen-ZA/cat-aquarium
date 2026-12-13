@@ -55,6 +55,8 @@ namespace CatQuarium.Shop.Checkout
         /// How many customers are waiting or being served.
         public int QueueLength => _queued.Value;
         public bool CanPickUp => _queued.Value == 0;
+        /// Not while anyone is queuing or serving at it.
+        public bool CanMove => _queued.Value == 0 && _cashier.Value == null;
 
         public bool HasCashier => _cashier.Value != null;
         /// Whether the last change offered was too little.

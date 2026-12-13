@@ -62,6 +62,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7f47c478400cf8435843aa49e6ace79d, type: 2}
   - {fileID: 11400000, guid: 45df66e51050f96f88d21fdc97087f80, type: 2}
   - {fileID: 11400000, guid: d80537dc61f58cf5ea010542fd485cf5, type: 2}
+  - {fileID: 11400000, guid: 0bc74340318ed52deac8da671eae417f, type: 2}
   swimming:
     cruiseSpeed: 0.22
     sprintStrength: 4.5

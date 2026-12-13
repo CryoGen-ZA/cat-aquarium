@@ -1,3 +1,4 @@
+using CatQuarium.Player.Equipment;
 using UnityEngine;
 
 namespace CatQuarium.Aquatics.Tanks
@@ -18,7 +19,21 @@ namespace CatQuarium.Aquatics.Tanks
         [Tooltip("Seconds between updates.")]
         [SerializeField] private float tickSeconds = 5f;
 
+        [Header("Feeding")]
+        [Tooltip("Held to feed a tank: the bottle of fish flakes.")]
+        [SerializeField] private EquipmentSO flakes;
+        [Tooltip("Condition every fish loses for each feeding window that closes with the tank unfed.")]
+        [SerializeField, Range(0f, 1f)] private float missedFeedLoss = 0.25f;
+        [Tooltip("How many times the bottle is shaken to feed a tank.")]
+        [SerializeField] private int shakesToFeed = 8;
+        [Tooltip("How far, in screen pixels, a stroke has to go to count as a shake.")]
+        [SerializeField] private float shakeDistance = 60f;
+
         public float TickSeconds => tickSeconds;
+        public EquipmentSO Flakes => flakes;
+        public float MissedFeedLoss => missedFeedLoss;
+        public int ShakesToFeed => shakesToFeed;
+        public float ShakeDistance => shakeDistance;
 
         /// Whether a tank this dirty needs cleaning.
         public bool IsDirty(float dirt)
@@ -42,6 +57,11 @@ namespace CatQuarium.Aquatics.Tanks
             if (secondsToDirty <= 0f || secondsToGain <= 0f || secondsToLose <= 0f || tickSeconds <= 0f)
             {
                 Debug.LogError($"{name}: all times must be positive.", this);
+            }
+
+            if (flakes == null || shakesToFeed <= 0 || shakeDistance <= 0f)
+            {
+                Debug.LogError($"{name}: feeding needs the flakes, a number of shakes and a shake distance.", this);
             }
         }
     }

@@ -8,15 +8,17 @@ using UnityEngine.InputSystem;
 namespace CatQuarium.Shop.Cleaning
 {
     /// <summary>
-    /// A player mopping: the owner holds the button on a patch, then the host checks and removes it.
+    /// A player sweeping: the owner holds the button on a patch, then the host checks it, takes it off the floor and
+    /// puts it in the player's dustpan, which has to be emptied in the dustbin.
     /// </summary>
-    public class PlayerMop : NetworkBehaviour
+    public class PlayerBroom : NetworkBehaviour
     {
         private const int AimMask = 1 << 0;
 
         [SerializeField] private BuildCatalogSO building;
         [SerializeField] private FirstPersonController player;
         [SerializeField] private PlayerHotbar hotbar;
+        [SerializeField] private PlayerDustpan dustpan;
         [SerializeField] private Transform aim;
         [SerializeField] private InputActionReference interact;
 
@@ -29,10 +31,11 @@ namespace CatQuarium.Shop.Cleaning
             _dirt = FindAnyObjectByType<ShopDirt>();
         }
 
-        /// Starts on a patch, if a mop is in the paws. Carries on while the button is held and aimed there.
+        /// Starts on a patch, if a broom is in the paws and the dustpan has room. Carries on while the button is held
+        /// and aimed there.
         public void Begin(DirtSpot spot)
         {
-            if (!IsOwner || hotbar.Equipped != _dirt.Config.Mop) return;
+            if (!IsOwner || hotbar.Equipped != _dirt.Config.Broom || !dustpan.HasRoomFor(spot.Id)) return;
 
             _target = spot;
             _progress = 0f;
@@ -42,7 +45,7 @@ namespace CatQuarium.Shop.Cleaning
         {
             if (_target == null) return;
 
-            if (!interact.action.IsPressed() || !player.AcceptsInput || hotbar.Equipped != _dirt.Config.Mop
+            if (!interact.action.IsPressed() || !player.AcceptsInput || hotbar.Equipped != _dirt.Config.Broom
                 || !IsAimedAt(_target))
             {
                 _target.SetProgress(0f);
@@ -50,11 +53,11 @@ namespace CatQuarium.Shop.Cleaning
                 return;
             }
 
-            _progress += Time.deltaTime / _dirt.Config.MopSeconds;
+            _progress += Time.deltaTime / _dirt.Config.SweepSeconds;
             _target.SetProgress(Mathf.Clamp01(_progress));
             if (_progress >= 1f)
             {
-                RequestMop(_target.Id);
+                RequestSweep(_target.Id);
                 _target = null;
             }
         }
@@ -66,10 +69,11 @@ namespace CatQuarium.Shop.Cleaning
         }
 
         [ServerRpc]
-        private void RequestMop(int id)
+        private void RequestSweep(int id)
         {
-            if (hotbar.GetItem(hotbar.Selected) != _dirt.Config.Mop || !_dirt.TryFind(id, out DirtSpotData spot)) return;
+            if (hotbar.GetItem(hotbar.Selected) != _dirt.Config.Broom || !_dirt.TryFind(id, out DirtSpotData spot)) return;
             if (!building.IsWithinReach(transform.position, spot.Position)) return;
+            if (!dustpan.TryAdd(spot.Amount)) return;
 
             _dirt.Remove(id);
         }

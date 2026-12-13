@@ -29,6 +29,7 @@ namespace CatQuarium.Aquatics.Tanks
         [SerializeField] private UIDocument document;
         [SerializeField] private TankPanel panel;
         [SerializeField] private GlassCleaningPanel cleaning;
+        [SerializeField] private FeedingPanel feeding;
         [SerializeField] private InputActionReference interact;
         [SerializeField] private InputActionReference look;
 
@@ -46,6 +47,7 @@ namespace CatQuarium.Aquatics.Tanks
         private Vector2 _pointer;
         private bool _usingStick;
         private int _choice;
+        private bool _hungry;
 
         private bool SlicesShown => _holding && _held >= HoldSeconds;
 
@@ -77,6 +79,12 @@ namespace CatQuarium.Aquatics.Tanks
         {
             FishTank aimed = interactor.Target as FishTank;
             Show(aimed);
+            // Hunger comes with the time of day, which no tank event announces.
+            if (_shown != null && _shown.IsHungry != _hungry)
+            {
+                Refresh();
+            }
+
             if (!_holding) return;
 
             // Looked or walked away, freed the cursor, opened a screen, or the tank went.
@@ -129,7 +137,8 @@ namespace CatQuarium.Aquatics.Tanks
             _name.text = _shown.Tank.DisplayName;
             _water.text = _shown.WaterName;
             _space.text = $"Space {TankRules.UsedSpace(_shown.Contents)}/{_shown.Tank.Space}";
-            _dirt.text = $"Dirt {_shown.Dirt * 100f:0}%";
+            _hungry = _shown.IsHungry;
+            _dirt.text = $"Dirt {_shown.Dirt * 100f:0}%" + (_hungry ? "   Hungry" : string.Empty);
         }
 
         private void Point()
@@ -166,6 +175,9 @@ namespace CatQuarium.Aquatics.Tanks
             FishTank tank = _pressed;
             int choice = _choice;
             Release();
+
+            // With the flakes in hand, tapping a hungry tank feeds it.
+            if (tapped && feeding.TryUse(tank)) return;
 
             if (tapped || choice == Information)
             {

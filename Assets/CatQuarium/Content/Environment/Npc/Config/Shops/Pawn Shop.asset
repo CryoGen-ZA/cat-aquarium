@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 116aeeb1509054fa78701b0750992071, type: 3}
+  m_Name: Pawn Shop
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Environment.Npc.ShopNpcSO
+  npcName: Slick Nick
+  role: Pawnbroker
+  lines:
+  - Everything here has a story. Most of them are lies.
+  - I buy, I sell. I do not buy fish. Too smelly.
+  - Ever lose a rod? Somebody always sells it back to me.

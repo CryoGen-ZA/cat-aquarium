@@ -30,6 +30,16 @@ namespace CatQuarium.Aquatics.Tanks
             public readonly Vector2 Size;
             internal readonly int Side;
 
+            /// Where a camera must be to see the whole pane, filling this share of the screen, face on.
+            public Pose ViewFrom(Camera view, float fill)
+            {
+                float halfHeight = Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad);
+                float halfWidth = halfHeight * view.aspect;
+                float distance = Mathf.Max(Size.x * 0.5f / halfWidth, Size.y * 0.5f / halfHeight) / fill;
+                Vector3 focus = Corner + (Right * Size.x + Up * Size.y) * 0.5f;
+                return new Pose(focus + Out * distance, Quaternion.LookRotation(-Out, Up));
+            }
+
             internal Pane(Vector3 corner, Vector3 right, Vector3 up, Vector3 outwards, int side)
             {
                 Corner = corner;
