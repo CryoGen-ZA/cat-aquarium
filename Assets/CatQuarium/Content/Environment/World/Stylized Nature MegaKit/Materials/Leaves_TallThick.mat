@@ -43,10 +43,10 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Base_Emissive: 0.3
+    - _Base_Emissive: 0.03
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _SSS_Power: 0.32
+    - _SSS_Power: 0.2
     - _SSS_Radius: 3.43
     - _ScreenSpaceReflections: 1
     - _ScreenSpaceReflectionsContributeTransparent: 1
