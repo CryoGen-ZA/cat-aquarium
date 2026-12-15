@@ -17,17 +17,14 @@ namespace CatQuarium.Environment.Npc
         [SerializeField, Min(0)] private int cooldownDays = 1;
 
         [Header("Visits")]
-        [Tooltip("Chance, each check while the shop is open, that the collector turns up, when there is no request open.")]
+        [Tooltip("Chance, each check while the shop is open and no request is open, that the collector turns up.")]
         [SerializeField, Range(0f, 1f)] private float visitChance = 0.04f;
-        [Tooltip("How many times likelier a visit is while a request is open, so that it can be handed in.")]
-        [SerializeField, Min(1f)] private float requestVisitBoost = 3f;
         [Tooltip("Seconds between checks for a visit.")]
         [SerializeField, Min(1f)] private float checkSeconds = 10f;
         [Tooltip("How long they wait in the shop to be talked to before leaving.")]
         [SerializeField, Min(10f)] private float visitSeconds = 120f;
 
         public float VisitChance => visitChance;
-        public float RequestVisitBoost => requestVisitBoost;
         public float CheckSeconds => checkSeconds;
         public float VisitSeconds => visitSeconds;
         public string NpcName => npcName;

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: YellowLabCichlid
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
   displayName: Yellow Lab Cichlid
+  description: A sunny yellow cichlid that carries its young in its mouth.
   water: 4
   rarity: 2
   rarityWeight: 1

@@ -7,11 +7,12 @@ using static CatQuarium.Shop.Computer.ComputerTable;
 
 namespace CatQuarium.Shop.Computer
 {
-    /// The app listing each product's stock on shelves and in crates, with a button to order a crate.
+    /// The app listing each unlocked product's stock on shelves and in crates, with a button to order a crate.
     internal class StockApp
     {
         private class Row
         {
+            public VisualElement Line;
             public Label Shelved;
             public Label Crated;
             public Label Total;
@@ -73,6 +74,7 @@ namespace CatQuarium.Shop.Computer
                 AddCell(line, product.DisplayName, "stock-name");
                 Row row = new Row
                 {
+                    Line = line,
                     Shelved = AddCell(line, "0", "stock-count"),
                     Crated = AddCell(line, "0", "stock-count"),
                     Total = AddCell(line, "0", "stock-count"),
@@ -118,8 +120,9 @@ namespace CatQuarium.Shop.Computer
                 row.Shelved.text = _shelved[i].ToString();
                 row.Crated.text = _crated[i].ToString();
                 row.Total.text = (_shelved[i] + _crated[i]).ToString();
-                row.Order.SetEnabled(
-                    PlayerCarrier.OrderRefusal(room, _catalog.Products[i].CratePrice, _account.Balance) == null);
+                ProductSO product = _catalog.Products[i];
+                row.Line.style.display = PlayerCarrier.IsUnlocked(product) ? DisplayStyle.Flex : DisplayStyle.None;
+                row.Order.SetEnabled(PlayerCarrier.OrderRefusal(room, product.CratePrice, _account.Balance) == null);
             }
 
             _status.text = _delivery == null

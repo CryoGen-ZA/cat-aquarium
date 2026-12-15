@@ -24,8 +24,8 @@ Their speed, pauses and range are in `Content/Environment/Npc/Config/TownNpc`; e
 use a NavMesh (AI Navigation package): run **Cat-Quarium > Bake NavMesh** after moving anything.
 The walker's size is the agent type in **Window > AI > Navigation**.
 
-A **Fish Collector** (a cat in a tall hat) visits the shop now and then like a customer and asks for a fish that only the starter rod can catch, with a
-deadline of a few days and a large reward; see [fishing](fishing.md#rod-limited-fish-and-the-collector).
+A **Fish Collector** (a cat in a tall hat) visits the shop now and then like a customer and asks for a fish that only the starter rod can catch; accept
+and they come back on the deadline day to pay a large reward; see [fishing](fishing.md#rod-limited-fish-and-the-collector).
 
 ## Shop interiors
 

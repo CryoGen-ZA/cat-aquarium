@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Guppy
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
   displayName: Guppy
+  description: Small, lively and fond of showing off a fan of a tail.
   water: 4
   rarityWeight: 3
   strength: 0.6

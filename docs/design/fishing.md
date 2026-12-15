@@ -38,11 +38,24 @@ one, select its slot, and fish. **G** drops the selected item where you look, or
 While carrying a crate or building, the hotbar is locked and the item is put away. A player who disconnects leaves
 their equipment where they stood.
 
-Each rod belongs to one rack position. Look at an empty position and press **E** to call its rod back from wherever it
-lies. A rod in someone's hotbar cannot be recalled.
+With an item in your paws, look at any empty rack position for that kind of item and press **E** to put it back.
+
+Each rod belongs to one rack position: the one it was last put back on, so putting one on another's position swaps the two
+over. With empty paws, look at an empty position and press **E** to call its rod back from wherever it lies. A rod in
+someone's hotbar cannot be recalled. Brooms work the same way.
 
 The slot count (2 to 9) is on `Content/Player/Equipment/Config/EquipmentCatalog`. New equipment needs an `EquipmentSO` in that
 catalog, a world prefab with an `EquipmentPickup`, and an entry in the player's `PlayerHotbar` held visuals.
+
+## Fishdex
+The third tab of the [player menu](shop.md#player-menu) lists every species (`FishdexView`). One you have not caught is a
+silhouette named "???", with only the water it lives in and the rod it takes. Catching one reveals its name, description,
+rarity, price, tank space, how many you have caught, your best quality and whether you have had its rare colour. Each
+player has their own, kept by the host and saved with their bucket. Only fish landed on the line count, not ones taken
+from a tank. The descriptions are on each species' `FishSO`.
+
+In the [developer console](../development.md#developer-console), `Set Fishdex <fish|all> [on|off]` (host only) unlocks or
+locks entries without fishing, using the species' asset name, e.g. `Set Fishdex NeonTetra`.
 
 ## Fish quality
 All fish are the same size. Each sells for its species' price times its quality, from 0x to 4x:
@@ -62,14 +75,15 @@ Rarity limits what a rod can catch: each rod upgrade lets the next rarity bite. 
 (`FishSO.maxRodLevel`, -1 for none). Such a fish ignores rarity and bites only for rods up to that upgrade level, so a
 better rod can no longer hook it. **Moonlit Loach** (Lake, Rare, limit 0) is the starter-rod-only fish.
 
-The **Fish Collector** is a rare visitor: `CollectorSpawner` rolls every `checkSeconds` while the shop is open (`visitChance`,
-times `requestVisitBoost` while a request is open; never when nothing is due), and they walk in like a customer to wait up to
-`visitSeconds`, then leave. They ask for one such fish at a time (state in `FishRequestLedger`; dev console: Call Collector) and
-gives `FishRequestSO.deadlineDays` days (2) to bring it, paying `rewardMultiplier` (4x) its worth, quality included. Talk to
-them to see the request and hand over a fish from your bucket. A request is open through the end of its due day; after
-that it lapses, and a new one is offered after `cooldownDays`. Only fish the weakest rod among the players can still catch are
+The **Fish Collector** asks for one such fish at a time (state in `FishRequestLedger`; dev console: Call Collector). When a
+request is due to be made, `CollectorSpawner` rolls `visitChance` every `checkSeconds` while the shop is open, and they walk
+in like a customer. Talk to them and **Accept**: they leave, and come back on the due day, `deadlineDays` (2) later, whether
+or not the shop is open, waiting until that day ends. Hand the fish over from your bucket (then, or at once if you already
+have one) and they pay `rewardMultiplier` (4x) its worth, quality included. An offer nobody accepts within `visitSeconds`,
+or before the shop closes, is dropped. A request with no fish by the end of its due day lapses. Either way a new one is
+offered after `cooldownDays`. Only fish the weakest rod among the players can still catch are
 asked for, so nothing unfillable is requested (if every player has upgraded past the limit, no request is made).
-The request is saved (`SavedFishRequest`); an older save starts with a fresh one.
+An accepted request is saved (`SavedFishRequest`); an older save starts with a fresh one.
 
 ## Breeding
 The Breeding Room upgrade puts tanks in the room off the backroom: two at level I and three more at level II. Use them

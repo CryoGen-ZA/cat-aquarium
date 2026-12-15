@@ -5,8 +5,13 @@
         <ui:VisualElement name="hotbar" class="hotbar" picking-mode="Ignore" />
         <ui:VisualElement name="tankWheel" class="wheel hidden" picking-mode="Ignore">
             <ui:VisualElement name="wheelSlices" class="wheel__slices hidden" picking-mode="Ignore">
-                <cq:PieSlice name="wheelInfo" start-angle="93" sweep="174" class="wheel__slice" picking-mode="Ignore" />
-                <cq:PieSlice name="wheelClean" start-angle="-87" sweep="174" class="wheel__slice" picking-mode="Ignore" />
+                <cq:PieSlice name="wheelFeed" start-angle="213" sweep="114" class="wheel__slice" picking-mode="Ignore" />
+                <cq:PieSlice name="wheelClean" start-angle="-27" sweep="114" class="wheel__slice" picking-mode="Ignore" />
+                <cq:PieSlice name="wheelInfo" start-angle="93" sweep="114" class="wheel__slice" picking-mode="Ignore" />
+                <ui:VisualElement name="wheelFeedIcon" class="wheel__icon wheel__icon--top" picking-mode="Ignore">
+                    <ui:VisualElement class="bottle__cap" picking-mode="Ignore" />
+                    <ui:VisualElement class="bottle__body" picking-mode="Ignore" />
+                </ui:VisualElement>
                 <ui:VisualElement class="wheel__icon wheel__icon--left" picking-mode="Ignore">
                     <ui:Label text="i" class="info-icon" picking-mode="Ignore" />
                 </ui:VisualElement>
@@ -87,6 +92,20 @@
                         <ui:VisualElement name="storeBills" class="panel__body" />
                         <ui:Label name="storeMissing" text="No shop figures here." class="row-list__empty hidden" />
                     </ui:Tab>
+                    <ui:Tab label="Fishdex">
+                        <ui:VisualElement name="fishdex" class="panel__body panel__columns">
+                            <ui:VisualElement class="dex__index">
+                                <ui:Label name="dexTitle" class="panel__header" />
+                                <ui:VisualElement name="dexList" class="panel__body" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="dex__page">
+                                <ui:VisualElement name="dexPicture" class="dex__picture" />
+                                <ui:Label name="dexName" class="dex__name" />
+                                <ui:Label name="dexDescription" class="dex__description" />
+                                <ui:Label name="dexDetails" class="dex__details" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:Tab>
                 </ui:TabView>
                 <ui:Label text="Tab to close" class="panel__close" />
             </ui:VisualElement>
@@ -138,6 +157,7 @@
             <ui:VisualElement class="panel panel--narrow">
                 <ui:Label name="requestTitle" class="panel__title" />
                 <ui:Label name="requestText" class="request-text" />
+                <ui:Button name="requestAccept" text="Accept" class="button request-accept" />
                 <ui:VisualElement name="requestList" class="panel__body" />
                 <ui:Label text="E to close" class="panel__close" />
             </ui:VisualElement>
@@ -188,15 +208,11 @@
         </ui:VisualElement>
 
         <ui:VisualElement name="feedingPanel" class="aqua hidden" picking-mode="Ignore">
-            <ui:VisualElement name="feedingBottle" class="bottle" picking-mode="Ignore">
-                <ui:VisualElement class="bottle__cap" picking-mode="Ignore" />
-                <ui:VisualElement class="bottle__body" picking-mode="Ignore" />
-            </ui:VisualElement>
             <ui:Label name="feedingStatus" class="line cleaning-status" picking-mode="Ignore" />
             <ui:VisualElement class="feeding-meter" picking-mode="Ignore">
                 <ui:VisualElement name="feedingFill" class="feeding-meter__fill" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:Label text="Shake the mouse or left stick side to side      E or Esc to stop" class="line cleaning-hint" picking-mode="Ignore" />
+            <ui:Label text="Jerk the mouse or left stick up and down to shake out flakes      E or Esc to stop" class="line cleaning-hint" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <ui:VisualElement name="computerPanel" class="computer-panel hidden" picking-mode="Ignore">

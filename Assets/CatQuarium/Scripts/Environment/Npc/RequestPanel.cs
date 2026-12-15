@@ -8,7 +8,8 @@ using UnityEngine.UIElements;
 
 namespace CatQuarium.Environment.Npc
 {
-    /// The screen for talking to a fish-collecting townsperson: what they want, by when, and which fish to hand over.
+    /// The screen for talking to a fish-collecting townsperson: what they want, by when, taking it on, and which fish
+    /// to hand over.
     public class RequestPanel : InteractionPanel
     {
         [SerializeField] private PlayerFishBucket bucket;
@@ -19,6 +20,8 @@ namespace CatQuarium.Environment.Npc
         private Label _title;
         private Label _text;
         private VisualElement _listHost;
+        private Button _accept;
+        private bool _shownAccepted;
         private CollectorVisitor _npc;
 
         protected override string PanelName => "requestPanel";
@@ -31,19 +34,22 @@ namespace CatQuarium.Environment.Npc
             _text = Panel.Q<Label>("requestText");
             _list = new RowList(_listHost, "Hand over", "No fish of that kind in your bucket");
             _list.Clicked += HandOver;
+            _accept = Panel.Q<Button>("requestAccept");
+            _accept.clicked += Accept;
             Hide();
         }
 
         private void OnDisable()
         {
             _list.Clicked -= HandOver;
+            _accept.clicked -= Accept;
             Forget();
         }
 
         private void Update()
         {
-            // The deadline may pass, or someone else may fill the request.
-            if (_npc != null && (!_npc.IsSpawned || !_npc.CanBeFilled))
+            // The deadline may pass, or someone else may accept or fill the request.
+            if (_npc != null && (!_npc.IsSpawned || !_npc.CanBeFilled || _npc.Accepted != _shownAccepted))
             {
                 Refresh();
             }
@@ -83,6 +89,8 @@ namespace CatQuarium.Environment.Npc
             _list.Begin();
             bool open = _npc.CanBeFilled;
             _listHost.EnableInClassList("hidden", !open);
+            _shownAccepted = _npc.Accepted;
+            _accept.EnableInClassList("hidden", !open || _shownAccepted);
             if (!open)
             {
                 _text.text = "I have everything I need for now. Come back another day.";
@@ -91,10 +99,22 @@ namespace CatQuarium.Environment.Npc
             }
 
             FishSO species = _npc.Species;
-            int left = FishRequestRules.DaysLeft(_npc.Today, _npc.DueDay);
-            string when = left == 0 ? "by the end of today" : $"within {left} more day{(left == 1 ? string.Empty : "s")}";
-            _text.text = $"I am after a {species.DisplayName}. Bring me one {when} (day {_npc.DueDay}) and I will pay "
-                + $"{_npc.Config.RewardMultiplier:0.#} times what it is worth. A fine one pays more.";
+            string pays = $"{_npc.Config.RewardMultiplier:0.#} times what it is worth. A fine one pays more.";
+            if (!_shownAccepted)
+            {
+                int days = _npc.Config.DeadlineDays;
+                _text.text = $"I am after a {species.DisplayName}. Accept, and I will come back for it in {days} "
+                    + $"day{(days == 1 ? string.Empty : "s")} (day {_npc.Today + days}) and pay {pays}";
+            }
+            else if (_npc.Today < _npc.DueDay)
+            {
+                _text.text = $"I will be back on day {_npc.DueDay} for my {species.DisplayName}.";
+            }
+            else
+            {
+                _text.text = $"I have come for my {species.DisplayName}. Bring it before the day ends and I will pay {pays}";
+            }
+
             for (int i = 0; i < bucket.Count; i++)
             {
                 FishCatch fishCatch = bucket.Get(i);
@@ -105,6 +125,12 @@ namespace CatQuarium.Environment.Npc
             }
 
             _list.End();
+        }
+
+        private void Accept()
+        {
+            _npc.RequestAccept();
+            Close();
         }
 
         private void HandOver(int row)

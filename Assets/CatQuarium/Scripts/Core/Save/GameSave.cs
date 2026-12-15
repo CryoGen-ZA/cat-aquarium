@@ -137,7 +137,7 @@ namespace CatQuarium.Core.Save
                 // Before anyone joins, so each player is handed their fish as they arrive.
                 foreach (SavedBucket bucket in data.buckets)
                 {
-                    _buckets.Keep(bucket.player, ToCatches(bucket.fish), bucket.upgrades);
+                    _buckets.Keep(bucket.player, ToCatches(bucket.fish), bucket.upgrades, ToDex(bucket.fishdex));
                 }
             }
 
@@ -271,11 +271,11 @@ namespace CatQuarium.Core.Save
                 };
             }
 
-            foreach ((string player, IReadOnlyList<FishCatch> fish, int[] levels) in _buckets.All())
+            foreach ((string player, IReadOnlyList<FishCatch> fish, int[] levels, Fishdex dex) in _buckets.All())
             {
                 data.buckets.Add(new SavedBucket
                 {
-                    player = player, fish = ToSaved(fish), upgrades = new List<int>(levels)
+                    player = player, fish = ToSaved(fish), upgrades = new List<int>(levels), fishdex = ToSaved(dex)
                 });
             }
 
@@ -697,6 +697,35 @@ namespace CatQuarium.Core.Save
             }
 
             return saved;
+        }
+
+        private static List<SavedDexEntry> ToSaved(Fishdex dex)
+        {
+            List<SavedDexEntry> saved = new List<SavedDexEntry>(dex.Entries.Count);
+            foreach (KeyValuePair<FishSO, FishdexEntry> entry in dex.Entries)
+            {
+                saved.Add(new SavedDexEntry
+                {
+                    species = entry.Key.name, caught = entry.Value.Caught, best = entry.Value.Best,
+                    rare = entry.Value.Rare
+                });
+            }
+
+            return saved;
+        }
+
+        private Fishdex ToDex(List<SavedDexEntry> saved)
+        {
+            Fishdex dex = new Fishdex();
+            foreach (SavedDexEntry each in saved)
+            {
+                if (TryFind(fishing.Fish, each.species, out int species))
+                {
+                    dex.Add(fishing.Fish[species], new FishdexEntry(each.caught, each.best, each.rare));
+                }
+            }
+
+            return dex;
         }
 
         private List<FishCatch> ToCatches(List<SavedFish> saved)

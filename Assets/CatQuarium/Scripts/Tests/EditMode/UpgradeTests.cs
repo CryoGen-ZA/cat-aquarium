@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using System.Linq;
 using CatQuarium.Aquatics.Fishing;
 using CatQuarium.Core.Items;
 using CatQuarium.Core.Save;
+using CatQuarium.Shop.Stock;
 using CatQuarium.Shop.Upgrades;
 using CatQuarium.Editor;
 using NUnit.Framework;
@@ -46,10 +48,24 @@ namespace CatQuarium.Tests.EditMode
         [Test]
         public void EveryKindHasTheTiersAskedFor()
         {
-            int[] expected = { 3, 2, 3, 1, 2, 3 };
+            int[] expected = { 3, 2, 3, 1, 2, 3, 3 };
             for (int i = 0; i < UpgradeCatalogSO.KindCount; i++)
             {
                 Assert.AreEqual(expected[i], _catalog.Find((UpgradeKind)i).Tiers.Count, ((UpgradeKind)i).ToString());
+            }
+        }
+
+        [Test]
+        public void ThreeProductsAreSoldFromTheStartAndUpgradesUnlockTheRest()
+        {
+            ProductCatalogSO products = ContentAssets.Find<ProductCatalogSO>("ProductCatalog");
+            int tiers = _catalog.Find(UpgradeKind.StockRange).Tiers.Count;
+
+            CollectionAssert.AreEquivalent(new[] { "FishFood", "GravelBag", "Net" },
+                products.Products.Where(product => product.UnlockLevel == 0).Select(product => product.name));
+            foreach (ProductSO product in products.Products)
+            {
+                Assert.LessOrEqual(product.UnlockLevel, tiers, product.name);
             }
         }
 

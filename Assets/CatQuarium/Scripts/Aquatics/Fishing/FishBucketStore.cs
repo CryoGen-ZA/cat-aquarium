@@ -9,7 +9,7 @@ using UnityEngine;
 namespace CatQuarium.Aquatics.Fishing
 {
     /// <summary>
-    /// The host's copy of every player's fish and personal upgrade levels. Lives on the NetworkManager, which outlasts
+    /// The host's copy of every player's fish, Fishdex and personal upgrade levels. Lives on the NetworkManager, which outlasts
     /// scene loads, so they do too. A player who disconnects has both kept for when they return, under the id they
     /// gave.
     /// </summary>
@@ -17,6 +17,8 @@ namespace CatQuarium.Aquatics.Fishing
     {
         private readonly Dictionary<int, Inventory<FishCatch>> _buckets = new Dictionary<int, Inventory<FishCatch>>();
 
+        private readonly Dictionary<int, Fishdex> _dexes = new Dictionary<int, Fishdex>();
+        private readonly Dictionary<string, Fishdex> _keptDexes = new Dictionary<string, Fishdex>();
         private readonly Dictionary<int, int[]> _levels = new Dictionary<int, int[]>();
         private readonly Dictionary<string, int[]> _keptLevels = new Dictionary<string, int[]>();
         private readonly Dictionary<int, string> _players = new Dictionary<int, string>();
@@ -53,6 +55,18 @@ namespace CatQuarium.Aquatics.Fishing
             return bucket;
         }
 
+        /// A player's Fishdex, empty the first time. The same one each call.
+        public Fishdex DexFor(int clientId)
+        {
+            if (!_dexes.TryGetValue(clientId, out Fishdex dex))
+            {
+                dex = new Fishdex();
+                _dexes.Add(clientId, dex);
+            }
+
+            return dex;
+        }
+
         /// A player's upgrade levels by kind, all zero the first time. The same array each call.
         public int[] LevelsFor(int clientId)
         {
@@ -83,6 +97,16 @@ namespace CatQuarium.Aquatics.Fishing
                 levels.CopyTo(LevelsFor(clientId), 0);
             }
 
+            if (_keptDexes.TryGetValue(player, out Fishdex dex))
+            {
+                _keptDexes.Remove(player);
+                Fishdex mine = DexFor(clientId);
+                foreach (KeyValuePair<FishSO, FishdexEntry> entry in dex.Entries)
+                {
+                    mine.Add(entry.Key, entry.Value);
+                }
+            }
+
             if (!_kept.TryGetValue(player, out List<FishCatch> fish)) return;
 
             _kept.Remove(player);
@@ -92,8 +116,9 @@ namespace CatQuarium.Aquatics.Fishing
             }
         }
 
-        /// Holds fish and upgrade levels for a player who is not here.
-        public void Keep(string player, List<FishCatch> fish, IReadOnlyList<int> levels = null)
+        /// Holds fish, upgrade levels and a Fishdex for a player who is not here.
+        public void Keep(string player, List<FishCatch> fish, IReadOnlyList<int> levels = null,
+            Fishdex dex = null)
         {
             _kept[player] = fish;
             int[] kept = new int[UpgradeCatalogSO.KindCount];
@@ -103,19 +128,20 @@ namespace CatQuarium.Aquatics.Fishing
             }
 
             _keptLevels[player] = kept;
+            _keptDexes[player] = dex ?? new Fishdex();
         }
 
-        /// Every named player's fish and upgrade levels, whether they are here or not.
-        public IEnumerable<(string player, IReadOnlyList<FishCatch> fish, int[] levels)> All()
+        /// Every named player's fish, upgrade levels and Fishdex, whether they are here or not.
+        public IEnumerable<(string player, IReadOnlyList<FishCatch> fish, int[] levels, Fishdex dex)> All()
         {
             foreach (KeyValuePair<string, List<FishCatch>> kept in _kept)
             {
-                yield return (kept.Key, kept.Value, _keptLevels[kept.Key]);
+                yield return (kept.Key, kept.Value, _keptLevels[kept.Key], _keptDexes[kept.Key]);
             }
 
             foreach (KeyValuePair<int, string> player in _players)
             {
-                yield return (player.Value, _buckets[player.Key].Items, LevelsFor(player.Key));
+                yield return (player.Value, _buckets[player.Key].Items, LevelsFor(player.Key), DexFor(player.Key));
             }
         }
 
@@ -124,12 +150,13 @@ namespace CatQuarium.Aquatics.Fishing
         {
             if (_players.TryGetValue(clientId, out string player))
             {
-                Keep(player, new List<FishCatch>(_buckets[clientId].Items), LevelsFor(clientId));
+                Keep(player, new List<FishCatch>(_buckets[clientId].Items), LevelsFor(clientId), DexFor(clientId));
                 _players.Remove(clientId);
             }
 
             _buckets.Remove(clientId);
             _levels.Remove(clientId);
+            _dexes.Remove(clientId);
         }
 
         /// Forgets everyone's fish and upgrades.
@@ -140,6 +167,8 @@ namespace CatQuarium.Aquatics.Fishing
             _kept.Clear();
             _levels.Clear();
             _keptLevels.Clear();
+            _dexes.Clear();
+            _keptDexes.Clear();
         }
 
         private void OnRemoteConnectionState(NetworkConnection connection, RemoteConnectionStateArgs args)

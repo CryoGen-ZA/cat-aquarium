@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: MoonlitLoach
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Aquatics.Fishing.FishSO
   displayName: Moonlit Loach
+  description: A rare loach with a pale glow, too light of touch for any rod that pulls hard.
   water: 4
   rarity: 1
   rarityWeight: 0.5

@@ -37,6 +37,7 @@ shop and the hours in a day are in `Content/Shop/Economy/Config/Economy`; everyt
 | Upgrade | For | Effect |
 | --- | --- | --- |
 | Store Expansion I-III | Business | Opens a wing: first the east one, then two on the west |
+| Stock Range I-III | Business | Unlocks more [stock](shop.md#stock) to order: rocks and plants, then water conditioner and driftwood, then filters |
 | Breeding Room I-II | Business | Opens a room off the backroom with two [breeding tanks](fishing.md#breeding), then doubles it and adds three |
 | Enhanced Fishing Rod I-III | Personal | Quicker bites and reeling; Rare, then Epic, then Legendary fish bite |
 | Enhanced Movement Speed | Personal | Faster walking and running |

@@ -158,6 +158,33 @@ namespace CatQuarium.Player.Equipment
             _rack.Recall(spot);
         }
 
+        /// Asks the host to put the chosen item back on a rack position.
+        public void RequestHang(int spot)
+        {
+            RequestHang(_chosen, spot);
+        }
+
+        /// Changes where an item in this hotbar belongs. Host only.
+        [Server]
+        public void ReplaceHome(int from, int to)
+        {
+            _slots.ReplaceHome(from, to);
+        }
+
+        [ServerRpc]
+        private void RequestHang(int slot, int spot)
+        {
+            if (_rack == null || spot < 0 || spot >= _rack.SpotCount) return;
+            if (!building.IsWithinReach(transform.position, _rack.GetSpot(spot))) return;
+
+            EquipmentSO item = GetItem(slot);
+            if (item == null || !_rack.CanHang(spot, item)) return;
+            if (!_slots.TryTake(slot, out _, out int home)) return;
+
+            Mirror();
+            _rack.Hang(spot, home);
+        }
+
         private int FirstFreeSlot()
         {
             for (int i = HotbarSlots.PawsSlot + 1; i < _items.Count; i++)

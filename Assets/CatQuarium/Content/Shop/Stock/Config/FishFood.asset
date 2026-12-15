@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: FishFood
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Stock.ProductSO
   displayName: Fish food
-  perCrate: 12
   perSpot: 8
   defaultPrice: 8
-  cratePrice: 48
+  cratePrice: 32
+  unlockLevel: 0
   colour: {r: 0.95, g: 0.45, b: 0.15, a: 1}
   visual: {fileID: 1701528767104998241, guid: d35f871ed73344923a5217220730e488, type: 3}

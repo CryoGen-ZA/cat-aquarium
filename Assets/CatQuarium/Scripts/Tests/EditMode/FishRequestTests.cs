@@ -122,20 +122,22 @@ namespace CatQuarium.Tests.EditMode
         }
 
         [Test]
-        public void TheCollectorVisitsOnlyWhenThereIsSomethingToDo()
+        public void TheCollectorVisitsOnlyWithANewRequestToMake()
         {
-            Assert.IsTrue(FishRequestRules.ShouldVisit(0.1f, 0.05f, false, true, false, true, 3f), "an offer is due");
-            Assert.IsFalse(FishRequestRules.ShouldVisit(0.1f, 0.05f, false, true, false, false, 3f), "cooling down");
-            Assert.IsFalse(FishRequestRules.ShouldVisit(0.1f, 0.05f, true, true, true, false, 3f), "already here");
-            Assert.IsFalse(FishRequestRules.ShouldVisit(0.1f, 0.05f, false, false, true, false, 3f), "shop shut");
-            Assert.IsFalse(FishRequestRules.ShouldVisit(0.1f, 0.5f, false, true, false, true, 3f), "unlucky roll");
+            Assert.IsTrue(FishRequestRules.ShouldVisit(0.1f, 0.05f, false, true, true), "an offer is due");
+            Assert.IsFalse(FishRequestRules.ShouldVisit(0.1f, 0.05f, false, true, false), "open request or cooling down");
+            Assert.IsFalse(FishRequestRules.ShouldVisit(0.1f, 0.05f, true, true, true), "already here");
+            Assert.IsFalse(FishRequestRules.ShouldVisit(0.1f, 0.05f, false, false, true), "shop shut");
+            Assert.IsFalse(FishRequestRules.ShouldVisit(0.1f, 0.5f, false, true, true), "unlucky roll");
         }
 
         [Test]
-        public void AnOpenRequestMakesAVisitLikelier()
+        public void TheCollectorReturnsOnTheDayAnAcceptedRequestIsDue()
         {
-            Assert.IsFalse(FishRequestRules.ShouldVisit(0.1f, 0.2f, false, true, false, true, 3f));
-            Assert.IsTrue(FishRequestRules.ShouldVisit(0.1f, 0.2f, false, true, true, false, 3f));
+            Assert.IsTrue(FishRequestRules.ShouldReturn(true, 3, 3, false));
+            Assert.IsFalse(FishRequestRules.ShouldReturn(true, 2, 3, false), "too early");
+            Assert.IsFalse(FishRequestRules.ShouldReturn(false, 3, 3, false), "nobody accepted");
+            Assert.IsFalse(FishRequestRules.ShouldReturn(true, 3, 3, true), "already here");
         }
 
         [Test]

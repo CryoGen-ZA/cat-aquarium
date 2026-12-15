@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Clownfish
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
   displayName: Clownfish
+  description: Bold and orange, it would much rather live in an anemone than anywhere else.
   water: 1
   rarityWeight: 3
   strength: 0.8

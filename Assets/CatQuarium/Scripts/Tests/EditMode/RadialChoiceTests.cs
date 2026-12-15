@@ -19,5 +19,14 @@ namespace CatQuarium.Tests.EditMode
         {
             Assert.That(RadialChoice.Pick(new Vector2(x, y), 2, 270f, 30f), Is.EqualTo(expected));
         }
+
+        // The tank wheel: three slices, the first at the top and the rest clockwise.
+        [TestCase(0f, 50f, 0)]
+        [TestCase(45f, -25f, 1)]
+        [TestCase(-45f, -25f, 2)]
+        public void ThreeSlicesFollowOnClockwise(float x, float y, int expected)
+        {
+            Assert.That(RadialChoice.Pick(new Vector2(x, y), 3, 0f, 30f), Is.EqualTo(expected));
+        }
     }
 }

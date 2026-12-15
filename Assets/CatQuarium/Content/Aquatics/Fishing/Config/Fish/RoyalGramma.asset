@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: RoyalGramma
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
   displayName: Royal Gramma
+  description: Purple at the front and gold at the back, as if it could not decide.
   water: 1
   rarity: 1
   rarityWeight: 2

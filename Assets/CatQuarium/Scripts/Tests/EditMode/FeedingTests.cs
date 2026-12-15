@@ -53,41 +53,52 @@ namespace CatQuarium.Tests.EditMode
             Assert.AreEqual(0, FeedingRules.Missed(-1, 8, -1), "a tank that never began counting misses nothing");
         }
 
+        private const float Frame = 1f / 60f;
+
         [Test]
-        public void ShakingNeedsLongStrokesBackAndForth()
+        public void AFastStrokeDownIsAJerkOnceTheHandStopsOrTurns()
         {
-            ShakeMeter meter = new ShakeMeter(50f, 3);
+            JerkMeter meter = new JerkMeter(60f, 700f, 2);
 
-            // Short wiggles do not count.
-            for (int i = 0; i < 20; i++)
+            Assert.IsFalse(meter.Add(-40f, Frame));
+            Assert.IsFalse(meter.Add(-40f, Frame), "the stroke is still going");
+            Assert.IsTrue(meter.Add(30f, Frame));
+
+            meter.Add(-90f, Frame);
+            bool ended = false;
+            for (int i = 0; i < 10; i++)
             {
-                meter.Add(i % 2 == 0 ? 10f : -10f);
+                ended |= meter.Add(0f, Frame);
             }
 
-            Assert.AreEqual(0, meter.Shakes);
-
-            // Each long stroke ended by a reversal counts once: 3 shakes need 4 strokes.
-            for (int i = 0; i < 4; i++)
-            {
-                meter.Add(i % 2 == 0 ? 60f : -60f);
-            }
-
-            Assert.AreEqual(3, meter.Shakes);
+            Assert.IsTrue(ended);
             Assert.IsTrue(meter.Done);
             Assert.AreEqual(1f, meter.Progress);
         }
 
         [Test]
-        public void ShakingOneWayIsNotShaking()
+        public void SlowShortOrUpwardStrokesShakeNothingOut()
         {
-            ShakeMeter meter = new ShakeMeter(50f, 2);
-            for (int i = 0; i < 100; i++)
+            JerkMeter meter = new JerkMeter(60f, 700f, 2);
+
+            // Far enough, but slow.
+            for (int i = 0; i < 60; i++)
             {
-                meter.Add(20f);
+                meter.Add(-5f, Frame);
             }
 
-            Assert.AreEqual(0, meter.Shakes);
-            Assert.Less(meter.Progress, 0.5f);
+            meter.Add(5f, Frame);
+            // Fast, but short.
+            meter.Add(-30f, Frame);
+            meter.Add(30f, Frame);
+            // Upwards, then still.
+            meter.Add(200f, Frame);
+            for (int i = 0; i < 10; i++)
+            {
+                meter.Add(0f, Frame);
+            }
+
+            Assert.AreEqual(0, meter.Jerks);
         }
 
         [Test]

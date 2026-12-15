@@ -1,4 +1,5 @@
 using CatQuarium.Aquatics.Fishing;
+using CatQuarium.Environment.Day;
 using CatQuarium.Player.Interaction;
 using CatQuarium.Shop.Building;
 using CatQuarium.Shop.Customers;
@@ -11,7 +12,8 @@ namespace CatQuarium.Environment.Npc
 {
     /// <summary>
     /// The fish collector, arriving like a customer: they walk into the shop, wait for someone to talk to them, then go.
-    /// The host moves them (the agent is off elsewhere); the request itself lives in <see cref="FishRequestLedger"/>.
+    /// Accepting their request sends them off; on the day it is due they come back and wait for the fish until the day
+    /// ends. The host moves them (the agent is off elsewhere); the request itself lives in <see cref="FishRequestLedger"/>.
     /// </summary>
     public class CollectorVisitor : NetworkBehaviour, IInteractable
     {
@@ -25,6 +27,8 @@ namespace CatQuarium.Environment.Npc
         private FishRequestLedger _ledger;
         private CustomerSpawner _spawner;
         private BuildArea _shop;
+        private DayCycle _clock;
+        private bool _returning;
         private float _waited;
         private bool _leaving;
         private string _prompt;
@@ -34,6 +38,7 @@ namespace CatQuarium.Environment.Npc
         public int DueDay => Ledger.DueDay;
         public int Today => Ledger.Today;
         public bool CanBeFilled => Ledger.CanBeFilled;
+        public bool Accepted => Ledger.Accepted;
         public int RewardFor(FishCatch fishCatch) => Ledger.RewardFor(fishCatch);
 
         private FishRequestLedger Ledger => _ledger != null ? _ledger : _ledger = FindAnyObjectByType<FishRequestLedger>();
@@ -47,7 +52,19 @@ namespace CatQuarium.Environment.Npc
             // The back room is for staff.
             agent.areaMask &= ~(1 << NavMesh.GetAreaFromName("Staff"));
             Ledger.OfferIfDue();
+            // Back for an accepted request on its day: they stay until the day ends.
+            _returning = Ledger.Accepted && Ledger.Today >= Ledger.DueDay;
+            _clock = FindAnyObjectByType<DayCycle>();
+            _clock.Ending += OnDayEnding;
             Go(_shop.PointAt(new Vector2(0.5f, WaitFrom)));
+        }
+
+        public override void OnStopServer()
+        {
+            if (_clock != null)
+            {
+                _clock.Ending -= OnDayEnding;
+            }
         }
 
         public string GetPrompt(PlayerInteractor who)
@@ -66,6 +83,20 @@ namespace CatQuarium.Environment.Npc
         {
             _prompt = null;
             who.GetComponent<RequestPanel>().Open(this);
+        }
+
+        /// Asks the host to take the request on for the sender; the collector then leaves until it is due.
+        [ServerRpc(RequireOwnership = false)]
+        public void RequestAccept(NetworkConnection sender = null)
+        {
+            NetworkObject player = sender?.FirstObject;
+            if (player == null || !catalog.IsWithinReach(player.transform.position, transform.position)) return;
+
+            if (!_leaving && Ledger.Accept())
+            {
+                _prompt = null;
+                Leave();
+            }
         }
 
         /// Asks the host to give the fish at a position in the sender's bucket to the collector.
@@ -97,13 +128,21 @@ namespace CatQuarium.Environment.Npc
                 return;
             }
 
-            if (!HasArrived()) return;
+            if (_returning || !HasArrived()) return;
 
             _waited += Time.deltaTime;
             if (_waited >= Config.VisitSeconds || !_spawner.IsOpen)
             {
+                Ledger.DropIfNotAccepted();
                 Leave();
             }
+        }
+
+        // The night is over: nobody waits into the next day.
+        private void OnDayEnding()
+        {
+            Ledger.DropIfNotAccepted();
+            ServerManager.Despawn(NetworkObject);
         }
 
         private void Leave()

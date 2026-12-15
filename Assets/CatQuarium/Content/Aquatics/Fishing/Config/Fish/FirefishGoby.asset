@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: FirefishGoby
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
   displayName: Firefish Goby
+  description: Hovers by its bolthole with its tall fin raised, and darts in at the first shadow.
   water: 1
   rarity: 3
   rarityWeight: 1

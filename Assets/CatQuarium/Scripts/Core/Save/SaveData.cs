@@ -230,13 +230,23 @@ namespace CatQuarium.Core.Save
         public bool held;
     }
 
-    /// One player's caught fish and personal upgrades.
+    /// One player's caught fish, personal upgrades and Fishdex.
     [Serializable]
     public class SavedBucket
     {
         public string player;
         public List<SavedFish> fish = new List<SavedFish>();
+        public List<SavedDexEntry> fishdex = new List<SavedDexEntry>();
         /// This player's upgrade levels, indexed by <see cref="Shop.Upgrades.UpgradeKind"/>.
         public List<int> upgrades = new List<int>();
+    }
+    /// A species a player has caught, for their Fishdex.
+    [Serializable]
+    public class SavedDexEntry
+    {
+        public string species;
+        public int caught;
+        public float best;
+        public bool rare;
     }
 }

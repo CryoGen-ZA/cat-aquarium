@@ -8,7 +8,8 @@ namespace CatQuarium.Shop.Upgrades
         FishingRod,
         MovementSpeed,
         BikeSpeed,
-        Bucket
+        Bucket,
+        StockRange
     }
 
     /// Who an upgrade belongs to.

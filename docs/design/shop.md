@@ -113,15 +113,18 @@ leaves. One player uses it at a time. The taskbar shows the Fins and the day, an
 The desktop is `Content/Shop/Computer/UI/Computer.uxml`, drawn to a texture on the monitor (`ComputerDesktop`).
 
 ## Player menu
-**Tab** opens a screen with two tabs (`PlayerMenuPanel`). It always opens on the first.
+**Tab** opens a screen with three tabs (`PlayerMenuPanel`). It always opens on the first.
 
 - **Inventory** lists the fish in your bucket, each of which you can release, and your key items: the equipment in your
   hotbar.
 - **Store status** shows the shop's [reputation and decoration bonus](#reputation-and-decoration), and breaks down the shop's [running costs](economy.md#running-costs), as the computer's **Bills** app does. Where
   there is no shop it says so.
+- **Fishdex** shows [every species and what you have caught](fishing.md#fishdex).
 
 ## Stock
-Order crates in the computer's **Stock** app. Each costs its product's crate price, paid when you order. Orders wait
+Order crates in the computer's **Stock** app. A crate holds exactly enough to fill one shelf spot. Only fish food, gravel
+bags and nets can be ordered at first; the shop's [Stock Range upgrades](economy.md#upgrades) unlock the rest, and a
+locked product is not listed. Each crate costs its product's crate price, paid when you order. Orders wait
 about 15 seconds (`TruckSO.dispatchSeconds`) so that you can add more, then a **delivery truck** sets off. It drives along
 the road, turns, and reverses into the yard behind the shop, rear to the back door, and puts the crates on its bed (up to
 12, `TruckSO.capacity`; a thirteenth order is refused until the next truck). The truck **does not leave until every
@@ -141,14 +144,15 @@ items back). A spot holds one product. **E** puts the crate down on a floor or t
 ### Feeding
 
 Each tank with fish needs feeding twice a day: once in the **morning** and once at **night**. A tank that is waiting shows
-"Hungry" on its wheel. Take a bottle of **Fish flakes** from the rod rack in the backroom, equip it, and tap **E** on a
-hungry tank. The camera moves to the glass; shake the mouse (or the left stick) from side to side above the water until
-the meter fills. **E** or **Esc** stops. Anyone can feed a tank, and the first to finish counts for everyone.
+"Hungry" on its wheel. Hold **E** on it and choose **Feed**, at the top of the wheel (dimmed while the tank is not
+hungry); no equipment is needed. The camera moves to the glass with a bottle of flakes above the water, which follows the
+mouse (or the left stick). A sharp jerk downwards shakes out flakes, which float in the water; slow or sideways movement
+gives nothing. Enough jerks fill the meter. **E** or **Esc** stops. Anyone can feed a tank, and the first to finish counts for everyone.
 
 A window that closes with the tank unfed (the afternoon begins, or the next morning) costs every fish in it condition
 (`TankCareSO.missedFeedLoss`, a quarter by default). No fish die. The tank remembers which window it was fed in and
 which it has counted, and both are saved (`SavedFeeding`); a save from before feeding counts from the day it loads.
-The rules, window numbering and the shake counter are in `FeedingRules.cs`. The shake distance and count are in the
+The rules, window numbering and the jerk counter are in `FeedingRules.cs`. A jerk's distance, speed and count are in the
 `TankCare` config.
 
 Fixed shelving in the backroom holds 18 crates. Aim at a free spot and press **E**; the crate squares itself on it. It
@@ -156,7 +160,7 @@ takes nothing but crates (dropped equipment lands at your feet) and cannot be mo
 `ReservedSpot`.
 While carrying you cannot fish or build. A player who disconnects drops their crate where they stood.
 
-Products, with their crate prices and counts per crate and per spot, are in `Content/Shop/Stock/Config/`. To add one, create a `ProductSO` and add
+Products, with their crate prices, counts per spot (which is also what a crate holds) and unlock tiers, are in `Content/Shop/Stock/Config/`. To add one, create a `ProductSO` and add
 it to `ProductCatalog`; give it a `visual` prefab (about 0.2 m wide, pivot at its base).
 
 ## Prices

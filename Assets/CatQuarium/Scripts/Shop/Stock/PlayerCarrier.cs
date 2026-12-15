@@ -1,5 +1,6 @@
 using CatQuarium.Shop.Economy;
 using CatQuarium.Shop.Building;
+using CatQuarium.Shop.Upgrades;
 using CatQuarium.Player.Interaction;
 using CatQuarium.Environment.Vehicles;
 using CatQuarium.Player;
@@ -160,12 +161,20 @@ namespace CatQuarium.Shop.Stock
             return BusinessAccount.CanAfford(balance, price) ? null : "Not enough Fins";
         }
 
+        /// Whether the shop's upgrades let it order a product.
+        public static bool IsUnlocked(ProductSO product)
+        {
+            BusinessUpgrades upgrades = BusinessUpgrades.Instance;
+            int level = upgrades != null ? upgrades.Level(UpgradeKind.StockRange) : 0;
+            return level >= product.UnlockLevel;
+        }
+
         /// Asks the host to order a crate of a product, paid for by the business. It comes on the next truck.
         [ServerRpc]
         public void RequestOrder(int product)
         {
             if (product < 0 || product >= products.Products.Count) return;
-            if (_delivery == null || !_delivery.CanOrder) return;
+            if (_delivery == null || !_delivery.CanOrder || !IsUnlocked(products.Products[product])) return;
 
             BusinessAccount account = FindAnyObjectByType<BusinessAccount>();
             if (account == null || !account.TrySpend(products.Products[product].CratePrice)) return;

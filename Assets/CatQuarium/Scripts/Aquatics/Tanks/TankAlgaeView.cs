@@ -30,13 +30,16 @@ namespace CatQuarium.Aquatics.Tanks
             public readonly Vector2 Size;
             internal readonly int Side;
 
+            /// <summary>
             /// Where a camera must be to see the whole pane, filling this share of the screen, face on.
-            public Pose ViewFrom(Camera view, float fill)
+            /// </summary>
+            /// <param name="headroom">Metres above the pane to keep in view with it.</param>
+            public Pose ViewFrom(Camera view, float fill, float headroom = 0f)
             {
                 float halfHeight = Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad);
                 float halfWidth = halfHeight * view.aspect;
-                float distance = Mathf.Max(Size.x * 0.5f / halfWidth, Size.y * 0.5f / halfHeight) / fill;
-                Vector3 focus = Corner + (Right * Size.x + Up * Size.y) * 0.5f;
+                float distance = Mathf.Max(Size.x * 0.5f / halfWidth, (Size.y + headroom) * 0.5f / halfHeight) / fill;
+                Vector3 focus = Corner + (Right * Size.x + Up * (Size.y + headroom)) * 0.5f;
                 return new Pose(focus + Out * distance, Quaternion.LookRotation(-Out, Up));
             }
 
@@ -84,6 +87,16 @@ namespace CatQuarium.Aquatics.Tanks
                 {
                     Destroy(film.GetComponent<MeshFilter>().sharedMesh);
                 }
+            }
+        }
+
+        /// The middle of the water's surface.
+        public Vector3 SurfaceMiddle
+        {
+            get
+            {
+                Bounds bounds = water.localBounds;
+                return water.transform.TransformPoint(new Vector3(bounds.center.x, bounds.max.y, bounds.center.z));
             }
         }
 

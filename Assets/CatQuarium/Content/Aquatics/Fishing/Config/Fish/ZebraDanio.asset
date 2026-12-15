@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ZebraDanio
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
   displayName: Zebra Danio
+  description: A striped dart that never seems to stop swimming.
   water: 2
   rarityWeight: 3
   strength: 0.7

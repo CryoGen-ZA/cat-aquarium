@@ -60,6 +60,24 @@ namespace CatQuarium.Tests.EditMode
         }
 
         [Test]
+        public void OnlyTheItemWithAHomeIsMovedToAnother()
+        {
+            HotbarSlots slots = new HotbarSlots(4);
+            slots.TryAdd(0, 1);
+            slots.TryAdd(0, 2);
+            slots.TryAdd(0, 3);
+            slots.TryTake(3, out _, out _);
+
+            slots.ReplaceHome(2, 5);
+            slots.ReplaceHome(3, 6);
+            slots.TryTake(1, out _, out int untouched);
+            slots.TryTake(2, out _, out int moved);
+
+            Assert.AreEqual(1, untouched);
+            Assert.AreEqual(5, moved);
+        }
+
+        [Test]
         public void SteppingPastEitherEndWrapsRound()
         {
             Assert.AreEqual(4, SelectionInput.Wrap(-1, 5));

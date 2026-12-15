@@ -462,6 +462,14 @@ Label {
     -unity-text-align: middle-left;
 }
 
+.button.request-accept {
+    align-self: center;
+    margin-top: 10px;
+    margin-bottom: 16px;
+    padding: 8px 48px;
+    font-size: 28px;
+}
+
 .button {
     margin: 0;
     padding: 0;
@@ -733,19 +741,53 @@ Label {
 
 .wheel__icon {
     position: absolute;
-    top: 136px;
+    top: 199px;
     width: 58px;
     height: 58px;
     align-items: center;
     justify-content: center;
 }
 
+.wheel__icon--top {
+    left: 136px;
+    top: 11px;
+}
+
 .wheel__icon--left {
-    left: 9px;
+    left: 28px;
 }
 
 .wheel__icon--right {
-    right: 9px;
+    right: 28px;
+}
+
+/* A choice there is no use in making. */
+.wheel__slice--off,
+.wheel__slice--off.wheel__slice--chosen {
+    color: rgba(20, 28, 38, 0.45);
+}
+
+.wheel__icon--off {
+    opacity: 0.3;
+}
+
+/* The bottle of fish flakes. */
+.bottle__cap {
+    width: 16px;
+    height: 9px;
+    background-color: rgb(217, 52, 52);
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+}
+
+.bottle__body {
+    width: 30px;
+    height: 38px;
+    background-color: rgb(236, 140, 40);
+    border-top-left-radius: 7px;
+    border-top-right-radius: 7px;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
 }
 
 .info-icon {
@@ -953,35 +995,11 @@ Label {
     background-color: rgba(225, 235, 240, 0.45);
 }
 
-/* Shaking a bottle of flakes over a tank. The bottle is moved and tilted from code. */
-.bottle {
-    position: absolute;
-    top: 130px;
-    align-items: center;
-    transform-origin: 50% 100%;
-}
-
-.bottle__cap {
-    width: 40px;
-    height: 22px;
-    background-color: rgb(235, 140, 40);
-    border-top-left-radius: 6px;
-    border-top-right-radius: 6px;
-}
-
-.bottle__body {
-    width: 64px;
-    height: 120px;
-    background-color: rgba(225, 235, 240, 0.55);
-    border-width: 3px;
-    border-color: rgb(235, 140, 40);
-    border-bottom-left-radius: 14px;
-    border-bottom-right-radius: 14px;
-}
-
 .feeding-meter {
     position: absolute;
     bottom: 110px;
+    left: 50%;
+    margin-left: -210px;
     width: 420px;
     height: 22px;
     background-color: rgba(0, 0, 0, 0.45);
@@ -993,4 +1011,44 @@ Label {
     height: 100%;
     width: 0;
     background-color: rgb(236, 168, 52);
+}
+
+/* The Fishdex: the index of species, and the page of the one chosen. */
+.dex__index {
+    width: 440px;
+}
+
+.dex__page {
+    flex-grow: 1;
+    align-items: center;
+    padding: 0 20px;
+}
+
+.dex__picture {
+    width: 280px;
+    height: 220px;
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+    background-color: rgba(90, 140, 175, 0.4);
+    border-radius: 14px;
+}
+
+.dex__name {
+    font-size: 30px;
+    -unity-font-style: bold;
+    margin-top: 6px;
+}
+
+.dex__description {
+    white-space: normal;
+    -unity-text-align: upper-center;
+    font-size: 19px;
+    color: rgb(170, 185, 200);
+}
+
+.dex__details {
+    white-space: normal;
+    -unity-text-align: upper-center;
+    font-size: 19px;
+    margin-top: 6px;
 }

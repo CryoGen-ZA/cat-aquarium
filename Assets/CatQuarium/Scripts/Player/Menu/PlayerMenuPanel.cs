@@ -12,16 +12,18 @@ using UnityEngine.UIElements;
 
 namespace CatQuarium.Player.Menu
 {
-    /// The player's own screen: what they are carrying, and how the shop is doing.
+    /// The player's own screen: what they are carrying, how the shop is doing, and their Fishdex.
     public class PlayerMenuPanel : TabbedMenu
     {
         private const int InventoryTab = 0;
         private const int StoreTab = 1;
+        private const int DexTab = 2;
 
         [SerializeField] private PlayerFishBucket bucket;
         [SerializeField] private PlayerHotbar hotbar;
 
         private Label _bucketTitle;
+        private FishdexView _dex;
         private RowList _fish;
         private RowList _keyItems;
         private VisualElement _billsRoot;
@@ -36,7 +38,7 @@ namespace CatQuarium.Player.Menu
 
         protected override string PanelName => "inventoryPanel";
         protected override string TabViewName => "menuTabs";
-        protected override int TabCount => 2;
+        protected override int TabCount => 3;
         // A full bucket sends the player here to release a fish.
         protected override int OpeningTab => InventoryTab;
 
@@ -50,6 +52,11 @@ namespace CatQuarium.Player.Menu
 
         private void Update()
         {
+            if (CurrentTab == DexTab && IsOpen)
+            {
+                _dex.Tick();
+            }
+
             if (_hasShop && CurrentTab == StoreTab && IsOpen)
             {
                 _bills.Tick();
@@ -63,6 +70,12 @@ namespace CatQuarium.Player.Menu
             bucket.Changed -= OnBucketChanged;
             hotbar.Changed -= OnHotbarChanged;
             _fish.Clicked -= Release;
+            _dex.Dispose();
+        }
+
+        protected override void OnClosed()
+        {
+            _dex.Hide();
         }
 
         protected override void SetUpTabs(TabView tabs)
@@ -79,6 +92,7 @@ namespace CatQuarium.Player.Menu
             _bills = new BillsApp(_billsRoot);
             _reputationRoot = tabs.Q("storeReputation");
             _reputationSummary = new ReputationSummary(_reputationRoot);
+            _dex = new FishdexView(tabs.Q("fishdex"), bucket);
         }
 
         protected override void OnOpened()
@@ -90,6 +104,13 @@ namespace CatQuarium.Player.Menu
 
         protected override void OnTabShown(int tab)
         {
+            if (tab == DexTab)
+            {
+                _dex.Show();
+                return;
+            }
+
+            _dex.Hide();
             if (tab == InventoryTab)
             {
                 _fish.Select(0);

@@ -113,3 +113,31 @@ MonoBehaviour:
       description: Your bucket holds 15 fish.
       price: 900
       value: 15
+  - kind: 6
+    scope: 0
+    title: Stock range
+    tiers:
+    - name: Stock Range I
+      description: Order rocks and plants.
+      price: 500
+      value: 0
+      runningCosts:
+        rentPerDay: 0
+        electricityPerHour: 0
+        waterPerHour: 0
+    - name: Stock Range II
+      description: Order water conditioner and driftwood.
+      price: 1200
+      value: 0
+      runningCosts:
+        rentPerDay: 0
+        electricityPerHour: 0
+        waterPerHour: 0
+    - name: Stock Range III
+      description: Order filters.
+      price: 2500
+      value: 0
+      runningCosts:
+        rentPerDay: 0
+        electricityPerHour: 0
+        waterPerHour: 0

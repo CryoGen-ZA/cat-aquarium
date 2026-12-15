@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DwarfGourami
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
   displayName: Dwarf Gourami
+  description: Shy and bright, with long feelers it uses to find its way.
   water: 4
   rarity: 1
   rarityWeight: 2

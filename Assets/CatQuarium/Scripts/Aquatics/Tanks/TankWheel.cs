@@ -16,13 +16,16 @@ namespace CatQuarium.Aquatics.Tanks
         // How far the mouse can pull from the middle, and how far counts as pointing at a slice.
         private const float PointerReach = 80f;
         private const float DeadZone = 30f;
-        // Information on the left, cleaning on the right.
-        private const int Information = 0;
+        // Feeding at the top, then clockwise cleaning and information.
+        private const int Feed = 0;
         private const int Clean = 1;
-        private const int Choices = 2;
-        private const float FirstChoiceAngle = 270f;
+        private const int Information = 2;
+        private const int Choices = 3;
+        private const float FirstChoiceAngle = 0f;
         private const string HiddenClass = "hidden";
         private const string ChosenClass = "wheel__slice--chosen";
+        private const string OffClass = "wheel__slice--off";
+        private const string IconOffClass = "wheel__icon--off";
 
         [SerializeField] private FirstPersonController player;
         [SerializeField] private PlayerInteractor interactor;
@@ -36,6 +39,7 @@ namespace CatQuarium.Aquatics.Tanks
         private VisualElement _wheel;
         private VisualElement _slices;
         private VisualElement[] _choiceSlices;
+        private VisualElement _feedIcon;
         private Label _name;
         private Label _water;
         private Label _space;
@@ -56,7 +60,8 @@ namespace CatQuarium.Aquatics.Tanks
             VisualElement root = document.rootVisualElement;
             _wheel = root.Q("tankWheel");
             _slices = root.Q("wheelSlices");
-            _choiceSlices = new[] { root.Q("wheelInfo"), root.Q("wheelClean") };
+            _choiceSlices = new[] { root.Q("wheelFeed"), root.Q("wheelClean"), root.Q("wheelInfo") };
+            _feedIcon = root.Q("wheelFeedIcon");
             _name = root.Q<Label>("wheelName");
             _water = root.Q<Label>("wheelWater");
             _space = root.Q<Label>("wheelSpace");
@@ -138,6 +143,8 @@ namespace CatQuarium.Aquatics.Tanks
             _water.text = _shown.WaterName;
             _space.text = $"Space {TankRules.UsedSpace(_shown.Contents)}/{_shown.Tank.Space}";
             _hungry = _shown.IsHungry;
+            _choiceSlices[Feed].EnableInClassList(OffClass, !_hungry);
+            _feedIcon.EnableInClassList(IconOffClass, !_hungry);
             _dirt.text = $"Dirt {_shown.Dirt * 100f:0}%" + (_hungry ? "   Hungry" : string.Empty);
         }
 
@@ -176,12 +183,13 @@ namespace CatQuarium.Aquatics.Tanks
             int choice = _choice;
             Release();
 
-            // With the flakes in hand, tapping a hungry tank feeds it.
-            if (tapped && feeding.TryUse(tank)) return;
-
             if (tapped || choice == Information)
             {
                 panel.Open(tank);
+            }
+            else if (choice == Feed)
+            {
+                feeding.TryUse(tank);
             }
             else if (choice == Clean)
             {

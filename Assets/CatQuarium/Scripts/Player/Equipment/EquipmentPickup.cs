@@ -47,6 +47,27 @@ namespace CatQuarium.Player.Equipment
             spawned.GetComponent<EquipmentPickup>()._home.Value = home;
         }
 
+        /// Moves this item to another rack position. Host only.
+        [Server]
+        public void SetHome(int home)
+        {
+            _home.Value = home;
+        }
+
+        /// Whether anything lies within <paramref name="tolerance"/> of a point.
+        public static bool IsAnyAt(Vector3 position, float tolerance)
+        {
+            foreach (EquipmentPickup pickup in InWorld)
+            {
+                if (pickup.IsSpawned && (pickup.transform.position - position).sqrMagnitude < tolerance * tolerance)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// Finds the item belonging to a rack position, unless it is in someone's hotbar.
         public static bool TryFind(int home, out EquipmentPickup found)
         {

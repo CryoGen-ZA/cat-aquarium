@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: YellowtailDamselfish
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
   displayName: Yellowtail Damselfish
+  description: A blue reef fish with a yellow tail and a short temper.
   water: 1
   rarityWeight: 3
   strength: 1

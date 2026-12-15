@@ -44,47 +44,69 @@ namespace CatQuarium.Aquatics.Tanks
     }
 
     /// <summary>
-    /// Counts shakes: how often the movement fed to it reverses direction after going far enough. Not network state.
+    /// Counts jerks of a shaker: downward strokes that go far enough, fast enough. A stroke ends when the hand stops or
+    /// turns back up. Not network state.
     /// </summary>
-    public class ShakeMeter
+    public class JerkMeter
     {
+        // Seconds without movement that end a stroke.
+        private const float Pause = 0.08f;
+
         private readonly float _distance;
+        private readonly float _speed;
         private readonly int _needed;
         private float _travel;
-        private int _direction;
+        private float _time;
+        private float _still;
 
-        public ShakeMeter(float distance, int needed)
+        public JerkMeter(float distance, float speed, int needed)
         {
             _distance = distance;
+            _speed = speed;
             _needed = needed;
         }
 
-        public int Shakes { get; private set; }
-        public bool Done => Shakes >= _needed;
-        /// From 0 to 1. A stroke under way shows as at most half a shake: it is only a shake once it reverses.
-        public float Progress => Done
-            ? 1f
-            : Mathf.Clamp01((Shakes + 0.5f * Mathf.Clamp01(Mathf.Abs(_travel) / _distance)) / _needed);
+        public int Jerks { get; private set; }
+        public bool Done => Jerks >= _needed;
+        /// From 0 to 1.
+        public float Progress => Mathf.Clamp01((float)Jerks / _needed);
 
-        /// Adds a movement along one axis, in any unit as long as it is the one the distance uses.
-        public void Add(float movement)
+        /// <summary>
+        /// Adds one frame's vertical movement, up positive, in any unit as long as it is the one the distance and the
+        /// speed use.
+        /// </summary>
+        /// <returns>Whether this ended a jerk.</returns>
+        public bool Add(float movement, float seconds)
         {
-            if (movement == 0f || Done) return;
+            if (Done) return false;
 
-            int direction = movement > 0f ? 1 : -1;
-            if (direction != _direction)
+            if (movement < 0f)
             {
-                // A reversal after a long enough stroke is one shake.
-                if (_direction != 0 && Mathf.Abs(_travel) >= _distance)
-                {
-                    Shakes++;
-                }
-
-                _direction = direction;
-                _travel = 0f;
+                // A short hesitation is part of the stroke, and slows it.
+                _time += _still + seconds;
+                _still = 0f;
+                _travel -= movement;
+                return false;
             }
 
-            _travel += movement;
+            if (_travel <= 0f) return false;
+
+            if (movement == 0f)
+            {
+                _still += seconds;
+                if (_still < Pause) return false;
+            }
+
+            bool jerk = _travel >= _distance && _travel >= _speed * _time;
+            _travel = 0f;
+            _time = 0f;
+            _still = 0f;
+            if (jerk)
+            {
+                Jerks++;
+            }
+
+            return jerk;
         }
     }
 }

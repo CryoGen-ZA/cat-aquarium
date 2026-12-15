@@ -19,6 +19,8 @@ namespace CatQuarium.Aquatics.Fishing
     public class FishSO : ScriptableObject, ISellable
     {
         [SerializeField] private string displayName;
+        [Tooltip("A line or two about it, shown in the Fishdex.")]
+        [SerializeField, TextArea] private string description;
         [SerializeField] private WaterType water = WaterType.Lake;
         [SerializeField] private FishRarity rarity;
         [Tooltip("Relative chance of biting compared with other fish in the same water.")]
@@ -46,6 +48,7 @@ namespace CatQuarium.Aquatics.Fishing
         [HideInInspector, SerializeField] private Material modelMaterial;
 
         public string DisplayName => displayName;
+        public string Description => description;
         /// A side view with a transparent background that the model is made from, or null.
         public Texture2D SideImage => sideImage;
         /// How wide the model is at its widest, as a share of its length.

@@ -46,16 +46,18 @@ namespace CatQuarium.Environment.Npc
         }
 
         /// <summary>
-        /// Whether the collector turns up at a check. Never while one is already about or the shop is shut, and never
-        /// when there is nothing to ask for or turn in; likelier while a request is open.
+        /// Whether the collector drops by with a new request at a check: only when one is due (none is open), the shop is
+        /// open and they are not already about.
         /// </summary>
-        public static bool ShouldVisit(float chance, float roll, bool alreadyHere, bool shopOpen, bool hasRequest,
-            bool offerDue, float requestBoost)
+        public static bool ShouldVisit(float chance, float roll, bool alreadyHere, bool shopOpen, bool offerDue)
         {
-            if (alreadyHere || !shopOpen) return false;
-            if (!hasRequest && !offerDue) return false;
+            return !alreadyHere && shopOpen && offerDue && roll < chance;
+        }
 
-            return roll < (hasRequest ? chance * requestBoost : chance);
+        /// Whether the collector comes back for an accepted request: on the day it is due, if not already about.
+        public static bool ShouldReturn(bool accepted, int today, int dueDay, bool alreadyHere)
+        {
+            return accepted && !alreadyHere && today == dueDay;
         }
 
         /// What a request pays, in cents, for a fish worth this much.

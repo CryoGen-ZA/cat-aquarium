@@ -441,7 +441,9 @@ namespace CatQuarium.Aquatics.Fishing
         [ServerRpc]
         private void StoreCatch(FishRecord record)
         {
-            bucket.TryAdd(record.ToCatch(config));
+            FishCatch fishCatch = record.ToCatch(config);
+            bucket.Record(fishCatch);
+            bucket.TryAdd(fishCatch);
         }
 
         private static SyncTypeSettings ViewSettings()

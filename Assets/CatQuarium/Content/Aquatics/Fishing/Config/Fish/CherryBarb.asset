@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: CherryBarb
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
   displayName: Cherry Barb
+  description: A small red barb that keeps to the shade of overhanging plants.
   water: 2
   rarity: 1
   rarityWeight: 2

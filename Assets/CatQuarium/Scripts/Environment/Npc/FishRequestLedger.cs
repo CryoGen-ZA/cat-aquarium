@@ -12,7 +12,8 @@ namespace CatQuarium.Environment.Npc
 {
     /// <summary>
     /// The fish the collector is asking for and by when. The collector visits the shop now and then; the host offers a
-    /// request when they first show up, and keeps its deadline in days. Nothing here moves: see
+    /// request when they show up. Once a player accepts it, the deadline is kept in days and the collector comes back on
+    /// that day; an offer nobody accepts is dropped. Nothing here moves: see
     /// <see cref="CollectorVisitor"/>.
     /// </summary>
     public class FishRequestLedger : NetworkBehaviour
@@ -22,6 +23,7 @@ namespace CatQuarium.Environment.Npc
 
         private readonly SyncVar<int> _species = new SyncVar<int>(-1);
         private readonly SyncVar<int> _dueDay = new SyncVar<int>();
+        private readonly SyncVar<bool> _accepted = new SyncVar<bool>();
 
         private DayCycle _clock;
         private int _nextOffer;
@@ -31,6 +33,8 @@ namespace CatQuarium.Environment.Npc
         /// The fish asked for, or null.
         public FishSO Species => HasRequest ? fishing.Fish[_species.Value] : null;
         public int DueDay => _dueDay.Value;
+        /// Whether a player has taken the request on.
+        public bool Accepted => HasRequest && _accepted.Value;
         /// The day on any machine.
         public int Today => Clock != null ? Clock.Day : 0;
         public bool CanBeFilled => HasRequest && FishRequestRules.IsOpen(Today, DueDay);
@@ -67,20 +71,23 @@ namespace CatQuarium.Environment.Npc
         {
             _nextOffer = nextOffer;
             _species.Value = -1;
+            _accepted.Value = false;
             for (int i = 0; i < fishing.Fish.Count; i++)
             {
                 if (fishing.Fish[i].name == speciesName)
                 {
                     _species.Value = i;
                     _dueDay.Value = dueDay;
+                    // Only accepted requests are saved.
+                    _accepted.Value = true;
                 }
             }
         }
 
-        /// What to save: the fish asked for by name, or empty, the due day and the first day of the next request.
+        /// What to save: the accepted request's fish by name, or empty, the due day and the first day of the next request.
         public (string species, int dueDay, int nextOffer) Snapshot()
         {
-            return (HasRequest ? Species.name : string.Empty, DueDay, _nextOffer);
+            return (Accepted ? Species.name : string.Empty, DueDay, _nextOffer);
         }
 
         /// Asks for a fish if nothing is being asked for and it is time. Host only.
@@ -90,6 +97,27 @@ namespace CatQuarium.Environment.Npc
             if (OfferDue)
             {
                 Offer(Today);
+            }
+        }
+
+        /// Takes on the request being offered; the days to fill it count from now. Host only.
+        [Server]
+        public bool Accept()
+        {
+            if (!HasRequest || _accepted.Value) return false;
+
+            _dueDay.Value = FishRequestRules.DueDay(Today, config.DeadlineDays);
+            _accepted.Value = true;
+            return true;
+        }
+
+        /// Forgets an offer nobody took on; another is made after the usual gap. Host only.
+        [Server]
+        public void DropIfNotAccepted()
+        {
+            if (HasRequest && !_accepted.Value)
+            {
+                End(Today);
             }
         }
 
@@ -103,8 +131,7 @@ namespace CatQuarium.Environment.Npc
             if (account == null || !bucket.TryRemove(bucketIndex, expected, out FishCatch fishCatch)) return false;
 
             account.Add(RewardFor(fishCatch));
-            _species.Value = -1;
-            _nextOffer = FishRequestRules.NextOffer(Today, config.CooldownDays);
+            End(Today);
             return true;
         }
 
@@ -114,9 +141,15 @@ namespace CatQuarium.Environment.Npc
             int today = Clock.Day;
             if (HasRequest && !FishRequestRules.IsOpen(today + 1, DueDay))
             {
-                _species.Value = -1;
-                _nextOffer = FishRequestRules.NextOffer(today, config.CooldownDays);
+                End(today);
             }
+        }
+
+        private void End(int day)
+        {
+            _species.Value = -1;
+            _accepted.Value = false;
+            _nextOffer = FishRequestRules.NextOffer(day, config.CooldownDays);
         }
 
         [Server]

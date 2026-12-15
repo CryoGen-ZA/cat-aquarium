@@ -1,0 +1,18 @@
+using UnityEngine;
+using System.Linq;
+using CatQuarium.Environment.Npc;
+using CatQuarium.Aquatics.Fishing;
+using CatQuarium.Player.Interaction;
+using UnityEngine.UIElements;
+var v = Object.FindAnyObjectByType<CollectorVisitor>();
+var ledger = Object.FindAnyObjectByType<FishRequestLedger>();
+var bucket = Object.FindAnyObjectByType<PlayerFishBucket>();
+var cc = bucket.GetComponent<CharacterController>(); if (cc) cc.enabled = false;
+bucket.transform.position = v.transform.position + Vector3.forward * 1.3f;
+bucket.transform.rotation = Quaternion.LookRotation(Vector3.back);
+if (cc) cc.enabled = true; Physics.SyncTransforms();
+v.Interact(bucket.GetComponentInChildren<PlayerInteractor>());
+await System.Threading.Tasks.Task.Delay(500);
+var panel = bucket.GetComponentInChildren<RequestPanel>().GetComponent<UIDocument>().rootVisualElement.Q("requestPanel");
+var button = panel.Q<Button>("requestAccept");
+return "panel: " + panel.Q<Label>("requestText").text + " | accept hidden " + button.ClassListContains("hidden") + " day " + ledger.Today;

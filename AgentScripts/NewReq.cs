@@ -1,0 +1,18 @@
+using UnityEngine;
+using CatQuarium.Environment.Npc;
+var sign = Object.FindAnyObjectByType<CatQuarium.Shop.ShopSign>();
+sign.RequestOpen(true);
+await Wait.Until(() => sign.IsOpen, 4000);
+Object.FindAnyObjectByType<CollectorSpawner>().Spawn();
+await Wait.Until(() => Object.FindAnyObjectByType<CollectorVisitor>() != null, 4000);
+var v = Object.FindAnyObjectByType<CollectorVisitor>();
+var bucket = Object.FindAnyObjectByType<CatQuarium.Aquatics.Fishing.PlayerFishBucket>();
+var cc = bucket.GetComponent<CharacterController>(); if (cc) cc.enabled = false;
+bucket.transform.position = v.transform.position;
+if (cc) cc.enabled = true; Physics.SyncTransforms();
+v.RequestAccept();
+var l = Object.FindAnyObjectByType<FishRequestLedger>();
+await System.Threading.Tasks.Task.Delay(800);
+if (!l.Accepted) return "not accepted: request " + l.HasRequest + " day " + l.Today + " visitor " + v.transform.position + " player " + bucket.transform.position + " reach " + Vector3.Distance(v.transform.position, bucket.transform.position);
+Object.FindAnyObjectByType<CatQuarium.Core.Save.GameSave>().Save();
+return "accepted and saved on day " + l.Today + ", due " + l.DueDay;

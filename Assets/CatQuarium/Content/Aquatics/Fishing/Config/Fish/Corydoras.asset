@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Corydoras
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
   displayName: Corydoras
+  description: A little armoured catfish that sifts the riverbed with its whiskers.
   water: 2
   rarity: 2
   rarityWeight: 1

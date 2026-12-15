@@ -4,7 +4,6 @@ using CatQuarium.Shop.Building;
 using CatQuarium.Aquatics.Fishing;
 using CatQuarium.Core.Events;
 using CatQuarium.Environment.Day;
-using CatQuarium.Player.Equipment;
 using CatQuarium.Player.Interaction;
 using FishNet.Connection;
 using FishNet.Object;
@@ -138,14 +137,13 @@ namespace CatQuarium.Aquatics.Tanks
             }
         }
 
-        /// Asks the host to feed the tank, with the flakes the sender is holding.
+        /// Asks the host to feed the tank.
         [ServerRpc(RequireOwnership = false)]
         public void RequestFeed(NetworkConnection sender = null)
         {
             NetworkObject player = sender?.FirstObject;
             if (player == null || Clock == null || !IsHungry) return;
             if (!catalog.IsWithinReach(player.transform.position, transform.position)) return;
-            if (!player.TryGetComponent(out PlayerHotbar hotbar) || hotbar.Equipped != care.Flakes) return;
 
             _fedKey.Value = FeedingRules.OpenKey(Clock.Day, Clock.Phase);
         }

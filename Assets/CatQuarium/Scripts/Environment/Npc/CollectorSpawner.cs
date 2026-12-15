@@ -5,7 +5,8 @@ using UnityEngine.AI;
 
 namespace CatQuarium.Environment.Npc
 {
-    /// Now and then sends the fish collector to the shop, the way customers come. Host only.
+    /// Now and then sends the fish collector to the shop, the way customers come, and sends them back on the day an
+    /// accepted request is due, whether or not the shop is open. Host only.
     public class CollectorSpawner : NetworkBehaviour
     {
         private const float SampleDistance = 2f;
@@ -26,8 +27,9 @@ namespace CatQuarium.Environment.Npc
 
             _timer = ledger.Config.CheckSeconds;
             bool alive = _visitor != null && _visitor.IsSpawned;
-            if (FishRequestRules.ShouldVisit(ledger.Config.VisitChance, Random.value, alive, customers.IsOpen,
-                    ledger.HasRequest, ledger.OfferDue, ledger.Config.RequestVisitBoost))
+            if (FishRequestRules.ShouldReturn(ledger.Accepted, ledger.Today, ledger.DueDay, alive)
+                || FishRequestRules.ShouldVisit(ledger.Config.VisitChance, Random.value, alive, customers.IsOpen,
+                    ledger.OfferDue))
             {
                 Spawn();
             }

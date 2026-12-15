@@ -1,0 +1,13 @@
+using UnityEngine;
+using CatQuarium.Environment.Npc;
+using CatQuarium.Aquatics.Fishing;
+var ledger = Object.FindAnyObjectByType<FishRequestLedger>();
+await Wait.Until(() => ledger != null && ledger.IsSpawned, 9000);
+var sign = Object.FindAnyObjectByType<CatQuarium.Shop.ShopSign>();
+await Wait.Until(() => sign.IsSpawned, 9000);
+await System.Threading.Tasks.Task.Delay(1000);
+sign.RequestOpen(true);
+await Wait.Until(() => sign.IsOpen);
+Object.FindAnyObjectByType<CollectorSpawner>().Spawn();
+await Wait.Until(() => Object.FindAnyObjectByType<CollectorVisitor>() != null);
+return "spawned, request " + ledger.HasRequest + " accepted " + ledger.Accepted;

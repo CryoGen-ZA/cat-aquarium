@@ -19,5 +19,6 @@ MonoBehaviour:
   tickSeconds: 5
   flakes: {fileID: 11400000, guid: 696792b68547069d3b54470c496641d7, type: 2}
   missedFeedLoss: 0.25
-  shakesToFeed: 8
+  shakesToFeed: 6
   shakeDistance: 60
+  jerkSpeed: 700

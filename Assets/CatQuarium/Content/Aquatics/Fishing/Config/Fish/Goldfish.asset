@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Goldfish
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
   displayName: Goldfish
+  description: The old favourite. Hardy, hungry and always pleased to see a face at the glass.
   water: 4
   rarityWeight: 3
   strength: 0.9

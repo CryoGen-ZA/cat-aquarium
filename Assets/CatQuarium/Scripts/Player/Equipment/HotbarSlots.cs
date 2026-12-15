@@ -45,6 +45,18 @@ namespace CatQuarium.Player.Equipment
             return false;
         }
 
+        /// Gives the item whose home is <paramref name="from"/> a new one, if it is in these slots.
+        public void ReplaceHome(int from, int to)
+        {
+            for (int i = PawsSlot + 1; i < _items.Length; i++)
+            {
+                if (_items[i] != Empty && _homes[i] == from)
+                {
+                    _homes[i] = to;
+                }
+            }
+        }
+
         /// Removes and returns what a slot holds.
         public bool TryTake(int slot, out int item, out int home)
         {

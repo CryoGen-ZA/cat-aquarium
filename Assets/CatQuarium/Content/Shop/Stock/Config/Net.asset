@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Net
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Stock.ProductSO
   displayName: Net
-  perCrate: 8
   perSpot: 6
   defaultPrice: 10
-  cratePrice: 40
+  cratePrice: 30
+  unlockLevel: 0
   colour: {r: 0.2, g: 0.75, b: 0.4, a: 1}
   visual: {fileID: 8310100283870277589, guid: 598074ccdc0347e4c9e0a015bc1077a8, type: 3}

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: NeonTetra
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Fishing.FishSO
   displayName: Neon Tetra
+  description: A tiny schooling fish with a stripe that flashes blue.
   water: 2
   rarity: 0
   rarityWeight: 3

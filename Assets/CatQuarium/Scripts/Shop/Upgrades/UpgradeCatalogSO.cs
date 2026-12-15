@@ -90,7 +90,11 @@ namespace CatQuarium.Shop.Upgrades
             new UpgradeTrack(UpgradeKind.Bucket, UpgradeScope.Personal, "Bucket",
                 new UpgradeTier("Enhanced Bucket I", "Your bucket holds 8 fish.", 150, 8f),
                 new UpgradeTier("Enhanced Bucket II", "Your bucket holds 10 fish.", 400, 10f),
-                new UpgradeTier("Enhanced Bucket III", "Your bucket holds 15 fish.", 900, 15f))
+                new UpgradeTier("Enhanced Bucket III", "Your bucket holds 15 fish.", 900, 15f)),
+            new UpgradeTrack(UpgradeKind.StockRange, UpgradeScope.Business, "Stock range",
+                new UpgradeTier("Stock Range I", "Order rocks and plants.", 500),
+                new UpgradeTier("Stock Range II", "Order water conditioner and driftwood.", 1200),
+                new UpgradeTier("Stock Range III", "Order filters.", 2500))
         };
 
         public IReadOnlyList<UpgradeTrack> Tracks => tracks;

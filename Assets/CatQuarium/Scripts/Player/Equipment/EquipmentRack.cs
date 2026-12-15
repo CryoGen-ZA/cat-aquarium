@@ -62,6 +62,41 @@ namespace CatQuarium.Player.Equipment
             Put(spot);
         }
 
+        /// Whether an item can be put back on a position: it is for that kind of item, and nothing rests on it.
+        public bool CanHang(int spot, EquipmentSO item)
+        {
+            return items[spot] == item && !EquipmentPickup.IsAnyAt(spots[spot].position, HomeTolerance);
+        }
+
+        /// <summary>
+        /// Puts an item taken out of a hotbar on a position that <see cref="CanHang"/> allows, which becomes its
+        /// home. Whatever belonged there belongs to <paramref name="oldHome"/> from now on. Host only.
+        /// </summary>
+        public void Hang(int spot, int oldHome)
+        {
+            if (oldHome != spot)
+            {
+                Rehome(spot, oldHome);
+            }
+
+            Put(spot);
+        }
+
+        // The item is either lying somewhere or in one player's hotbar.
+        private static void Rehome(int from, int to)
+        {
+            if (EquipmentPickup.TryFind(from, out EquipmentPickup lying))
+            {
+                lying.SetHome(to);
+                return;
+            }
+
+            foreach (PlayerHotbar hotbar in FindObjectsByType<PlayerHotbar>())
+            {
+                hotbar.ReplaceHome(from, to);
+            }
+        }
+
         private RackItemState GetState(int spot, out EquipmentPickup found)
         {
             if (!EquipmentPickup.TryFind(spot, out found)) return RackItemState.Held;
