@@ -3,7 +3,22 @@ guid: 7829c4da994829adb8175cf3d7c6316c
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Paint  _  Atlantic
+    second: {fileID: 2100000, guid: c4d8a2f61e3b4a79b05d7e8f1a2c3d56, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Paint  _  Harbor blue
+    second: {fileID: 2100000, guid: c4d8a2f61e3b4a79b05d7e8f1a2c3d56, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Siding  _  Robin egg
+    second: {fileID: 2100000, guid: c4d8a2f61e3b4a79b05d7e8f1a2c3d56, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
