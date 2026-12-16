@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Water_Ocean
+  m_Shader: {fileID: 4800000, guid: 2782204141f8670a0be17ebf42e52dd9, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _WAVES
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 3000
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _FlowMap:
+        m_Texture: {fileID: 2800000, guid: 31bebce9f726bc267856b5486db76b47, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _FoamTex:
+        m_Texture: {fileID: 2800000, guid: 2142dc8fc7d5dafe58ed3029a5215fcb, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 2800000, guid: 3c5636b59905003658c32685a6d2c67f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BreakDepth: 1.3
+    - _Clarity: 3.2
+    - _DepthMax: 9
+    - _FlowCycle: 1.4
+    - _FlowSpeed: 2
+    - _FlowStrength: 1
+    - _FoamEdge: 0.7
+    - _FoamEdgeStrength: 0.8
+    - _FoamTiling: 0.35
+    - _LightFloor: 0.12
+    - _MaxVisibility: 0.85
+    - _NormalStrength: 0.6
+    - _NormalTiling: 0.12
+    - _ReflectionRoughness: 0.08
+    - _ReflectionStrength: 0.8
+    - _Refraction: 0.05
+    - _ShoreFade: 0.12
+    - _SpecIntensity: 2.2
+    - _SpecPower: 380
+    - _SwashAmp: 0.55
+    - _WaveAmp: 0.4
+    - _WaveOmega: 1.45
+    - _Waves: 1
+    m_Colors:
+    - _DeepColor: {r: 0.02, g: 0.15, b: 0.3, a: 1}
+    - _FlowRect: {r: 0, g: 0, b: 600, a: 600}
+    - _FoamColor: {r: 0.95, g: 0.97999996, b: 1, a: 1}
+    - _IdleScroll: {r: 0.06, g: 0.03, b: 0, a: 0}
+    - _ShallowColor: {r: 0.18, g: 0.62, b: 0.66, a: 1}
+    - _WaveDir: {r: 0, g: 1, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

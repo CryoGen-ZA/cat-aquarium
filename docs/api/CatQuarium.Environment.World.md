@@ -104,6 +104,58 @@ Marks a water surface collider on the Water layer with the kind of water it is.
 public WaterType Type { get; }
 ```
 
+## WaterFlowSpline
+
+```csharp
+public class WaterFlowSpline : MonoBehaviour
+```
+
+Source: [WaterFlowSpline.cs](../../Assets/CatQuarium/Scripts/Environment/World/WaterFlowSpline.cs)
+
+Authoring data for the flow-map baker: a spline that follows a stretch of moving water, downstream first. Lives under an EditorOnly object, so it never ships in a build. Use Cat-Quarium &gt; Water &gt; Bake Flow Map to turn all of them into the flow map, then fine-tune the result with the Flow Map Painter.
+
+**Properties**
+
+```csharp
+public float HalfWidth { get; }
+```
+
+```csharp
+public float EdgeFade { get; }
+```
+
+```csharp
+public bool AutoSpeed { get; }
+```
+
+```csharp
+public float Speed { get; }
+```
+
+```csharp
+public float MinSpeed { get; }
+```
+
+```csharp
+public float MaxSpeed { get; }
+```
+
+```csharp
+public float EndFade { get; }
+```
+
+```csharp
+public float FoamScale { get; }
+```
+
+**Methods**
+
+```csharp
+public void Configure(float halfWidthMeters, float edgeFadeMeters, bool auto, float fixedSpeed, float min, float max, float endFadeMeters, float foam)
+```
+
+Sets every value; used by tools that create flow splines.
+
 ## WaterProbe
 
 ```csharp
@@ -121,6 +173,24 @@ public static float Depth(Vector3 position, int groundMask, int waterMask)
 ```
 
 Depth of water above the ground below a point; zero or less where it is dry.
+
+## WaterQuality
+
+```csharp
+public static class WaterQuality
+```
+
+Source: [WaterQuality.cs](../../Assets/CatQuarium/Scripts/Environment/World/WaterQuality.cs)
+
+Switches the water shader to its flat fallback when the active pipeline asset has no camera depth or opaque texture (the Mobile quality level), so the depth fade and refraction never read an unbound texture.
+
+**Methods**
+
+```csharp
+public static void Apply()
+```
+
+Re-evaluates the keyword. Called once at start-up; call it again after changing the quality level.
 
 ## WaterType
 

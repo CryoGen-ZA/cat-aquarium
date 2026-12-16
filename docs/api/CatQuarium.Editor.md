@@ -158,10 +158,10 @@ public List<int> Triangles { get; }
 ## TownBuilder
 
 ```csharp
-public static class TownBuilder
+public static partial class TownBuilder
 ```
 
-Source: [TownBuilder.cs](../../Assets/CatQuarium/Scripts/Editor/TownBuilder.cs)
+Source: [TownBuilder.cs](../../Assets/CatQuarium/Scripts/Editor/TownBuilder.cs), [TownInteriors.cs](../../Assets/CatQuarium/Scripts/Editor/TownInteriors.cs)
 
 Rebuilds the town's buildings and street furniture as ProBuilder meshes, keeping footprints, names and colliders. Run from Cat-Quarium &gt; Rebuild Town; safe to repeat (it skips what already has a Kit mesh), except the Fish Shop facade.
 
@@ -193,4 +193,24 @@ public static string FishShopFacade()
 
 ```csharp
 public static string FishShopInterior()
+```
+
+```csharp
+public static string Interiors()
+```
+
+## TownPrefabs
+
+```csharp
+public static class TownPrefabs
+```
+
+Source: [TownPrefabs.cs](../../Assets/CatQuarium/Scripts/Editor/TownPrefabs.cs)
+
+Turns the town's shops and houses into prefabs, so a building is edited in one place. The Fish Shop stays a scene object. Run from Cat-Quarium &gt; Convert Buildings To Prefabs; safe to repeat (a building that is already a prefab instance is left alone). Each prefab holds the building's meshes, its door's delivery stop, and for a shop its interior.
+
+**Methods**
+
+```csharp
+public static string Convert()
 ```

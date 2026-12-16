@@ -295,6 +295,10 @@ BikeSpeed
 Bucket
 ```
 
+```csharp
+StockRange
+```
+
 ## UpgradeScope
 
 ```csharp

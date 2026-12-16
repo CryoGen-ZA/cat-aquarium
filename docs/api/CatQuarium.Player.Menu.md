@@ -10,7 +10,7 @@ public class PlayerMenuPanel : TabbedMenu
 
 Source: [PlayerMenuPanel.cs](../../Assets/CatQuarium/Scripts/Player/Menu/PlayerMenuPanel.cs)
 
-The player's own screen: what they are carrying, and how the shop is doing.
+The player's own screen: what they are carrying, how the shop is doing, and their Fishdex.
 
 **Properties**
 
@@ -38,6 +38,10 @@ protected override void OnEnable()
 
 ```csharp
 protected override void OnDisable()
+```
+
+```csharp
+protected override void OnClosed()
 ```
 
 ```csharp

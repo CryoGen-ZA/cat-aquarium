@@ -14,6 +14,33 @@ colliders, wings and fittings are the originals, so the upgrade gates are untouc
 skirting, dado and crown: the walls an upgrade removes carry theirs in a `Dressing` child, so it goes with them. The
 shop's windows are real openings with clear glass (`Content/Environment/World/Materials/ShopGlass`); other buildings keep the opaque tinted Glass. Bake the lighting and the NavMesh again after changing the town.
 
+## The nature reserve
+The reserve fills the rest of the map, west of the town gate: one 600 m terrain of meadow, forest, a mountain ridge, a
+reservoir behind a dam, a river and the sea. The town and its surroundings are left as they were.
+
+**The way in.** Three trails leave the gate (a signpost at the fork names them): the **Mountain Pass** switchbacks up the
+east face of the ridge, crosses the saddle (a good lookout) and drops to the dam; the **River Trail** and the **Coast
+Trail** cross the meadows to the river and to the beach. Together they make a loop: gate, pass, dam, river, beach, gate.
+The trails are painted on the ground and graded to climb gently. They are only a convenience: the cat can walk anywhere
+under its usual rules (a slope of up to 45 degrees, water up to 0.8 m deep), and trees and rocks are solid.
+
+**Water.** The reservoir is the **Lake**, the river is the **River** and the sea is the **Ocean**, so every fish list and
+rule that applied to them still does. The dam is an earth and rock embankment with a gravel crest to walk along and a
+stone spillway at its west end; the water spills down the chute and becomes the river, which meanders down to the
+sea in shallow riffles and two deep pools. A ford and a plank footbridge cross it at the middle (the water there is
+0.3 m deep), and a shallow bar across the river mouth joins the two halves of the beach.
+
+All three waters use the `CatQuarium/Water` shader. Its colour deepens with the depth of the water over the ground,
+the sky and sun reflect in it, and it refracts what lies beneath. The river and the reservoir drift along a **flow map**
+(`Content/Environment/World/Water/ReserveFlowMap.png`) that covers the whole terrain, so the water flows without a seam
+from the dam through the river and out to sea, and foams where it falls. The sea has a swell that steepens as the
+bed rises, breaks into foam in the surf and runs up the sand. On a device that cannot give the shader the depth or
+colour of the scene (the Mobile quality level) it falls back to a plain tint.
+
+**Plants.** Forest on the flanks, flowers and tall grass in the meadows, birch and cherry blossom by the water,
+twisted and dead trees and boulders near the saddle, dune grass and pebbles on the beach, riprap on the dam. They are
+terrain trees and details from the Stylized Nature MegaKit, so they can be painted with the Terrain tools.
+
 ## Townsfolk
 Grey cats wander the town: they walk to a spot, pause and pick another. They never go into the Fish Shop, which only
 customers do (its floor is the `Shop` NavMesh area). They walk around buildings, and steer around players and each

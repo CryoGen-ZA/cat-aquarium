@@ -647,6 +647,70 @@ public override bool GoesInShelfSlot { get; }
 public override bool ForSale { get; }
 ```
 
+## FeedingPanel
+
+```csharp
+public class FeedingPanel : InteractionPanel
+```
+
+Source: [FeedingPanel.cs](../../Assets/CatQuarium/Scripts/Aquatics/Tanks/FeedingPanel.cs)
+
+The local player feeding a tank: the camera moves to the glass and a bottle of flakes above the water follows their hand, on the mouse or the left stick. Jerking it down shakes flakes out; enough jerks and the fish are fed. E or Escape stops.
+
+**Properties**
+
+```csharp
+protected override string PanelName { get; }
+```
+
+**Methods**
+
+```csharp
+public bool TryUse(FishTank tank)
+```
+
+Starts feeding a tank, if it is waiting for food and no other screen is open.
+
+```csharp
+protected override void OnClosed()
+```
+
+## FeedingRules
+
+```csharp
+public static class FeedingRules
+```
+
+Source: [FeedingRules.cs](../../Assets/CatQuarium/Scripts/Aquatics/Tanks/FeedingRules.cs)
+
+When tanks are fed. Each day has two feeding windows, the morning and the night, each numbered by a key: the morning of day d is 2d and its night is 2d+1. A window is open during its phase and closed after it.
+
+**Methods**
+
+```csharp
+public static int OpenKey(int day, DayPhase phase)
+```
+
+The key of the window now open, or -1 in the afternoon.
+
+```csharp
+public static int ClosedBefore(int day, DayPhase phase)
+```
+
+Every window with a key below this one has closed.
+
+```csharp
+public static int Missed(int settled, int closedBefore, int fedKey)
+```
+
+How many windows closed unfed since the last settling. A tank is fed in only one window at a time.
+
+```csharp
+public static bool IsHungry(int fishCount, int day, DayPhase phase, int fedKey)
+```
+
+Whether a tank with fish in it is waiting to be fed.
+
 ## FishTank
 
 ```csharp
@@ -682,6 +746,28 @@ Whether it is dirty enough to harm its fish and put people off.
 ```csharp
 public bool IsDirty { get; }
 ```
+
+```csharp
+public TankCareSO Care { get; }
+```
+
+```csharp
+public int FedKey { get; }
+```
+
+The key of the feeding window it was last fed in.
+
+```csharp
+public int Settled { get; }
+```
+
+The first feeding window not yet counted as missed.
+
+```csharp
+public bool IsHungry { get; }
+```
+
+Whether it holds fish, a feeding window is open and it has not been fed in it.
 
 ```csharp
 public int FishCount { get; }
@@ -753,7 +839,20 @@ public void RestoreDirt(float dirt)
 
 Sets the dirt to a saved level. Host only.
 
+```csharp
+public void RestoreFeeding(int fedKey, int settled)
+```
+
+Sets which window it was last fed in and which it has settled up to. Host only.
+
 **Network calls**
+
+```csharp
+[ServerRpc]
+public void RequestFeed(NetworkConnection sender = null)
+```
+
+Asks the host to feed the tank.
 
 ```csharp
 [ServerRpc]
@@ -775,6 +874,24 @@ public void RequestWithdraw(int tankIndex, FishRecord expected, NetworkConnectio
 ```
 
 Asks the host to move a fish from this tank into the sender's bucket.
+
+## FlakeFloat
+
+```csharp
+public class FlakeFloat : MonoBehaviour
+```
+
+Source: [FlakeFloat.cs](../../Assets/CatQuarium/Scripts/Aquatics/Tanks/FlakeFloat.cs)
+
+Makes falling flakes float: below the water's surface each one brakes, then drifts and barely sinks. Needs a particle system that simulates in the world.
+
+**Properties**
+
+```csharp
+public float Surface { get; set; }
+```
+
+The height of the water's surface in the world. Nothing floats until it is set.
 
 ## Gimbal
 
@@ -881,6 +998,48 @@ Something on a tank that has a line to add to the tank's screen.
 ```csharp
 string Note { get; }
 ```
+
+## JerkMeter
+
+```csharp
+public class JerkMeter
+```
+
+Source: [FeedingRules.cs](../../Assets/CatQuarium/Scripts/Aquatics/Tanks/FeedingRules.cs)
+
+Counts jerks of a shaker: downward strokes that go far enough, fast enough. A stroke ends when the hand stops or turns back up. Not network state.
+
+**Constructors**
+
+```csharp
+public JerkMeter(float distance, float speed, int needed)
+```
+
+**Properties**
+
+```csharp
+public int Jerks { get; }
+```
+
+```csharp
+public bool Done { get; }
+```
+
+```csharp
+public float Progress { get; }
+```
+
+From 0 to 1.
+
+**Methods**
+
+```csharp
+public bool Add(float movement, float seconds)
+```
+
+Adds one frame's vertical movement, up positive, in any unit as long as it is the one the distance and the speed use.
+
+- Returns: Whether this ended a jerk.
 
 ## MeshPick
 
@@ -1194,6 +1353,14 @@ Source: [TankAlgaeView.cs](../../Assets/CatQuarium/Scripts/Aquatics/Tanks/TankAl
 
 The green film that grows over a tank's glass: even all over, and stronger the dirtier the tank. It is on both long sides, each seen only from outside. While someone here scrapes one side, that side shows what is left.
 
+**Properties**
+
+```csharp
+public Vector3 SurfaceMiddle { get; }
+```
+
+The middle of the water's surface.
+
 **Methods**
 
 ```csharp
@@ -1258,6 +1425,16 @@ Out of the glass, towards the viewer.
 public readonly Vector2 Size
 ```
 
+**Methods**
+
+```csharp
+public Pose ViewFrom(Camera view, float fill, float headroom = 0f)
+```
+
+Where a camera must be to see the whole pane, filling this share of the screen, face on.
+
+- `headroom`: Metres above the pane to keep in view with it.
+
 ## TankCareSO
 
 ```csharp
@@ -1272,6 +1449,22 @@ How fast tanks get dirty and what that does to the fish. Dirt runs from 0 to 1.
 
 ```csharp
 public float TickSeconds { get; }
+```
+
+```csharp
+public float MissedFeedLoss { get; }
+```
+
+```csharp
+public int ShakesToFeed { get; }
+```
+
+```csharp
+public float ShakeDistance { get; }
+```
+
+```csharp
+public float JerkSpeed { get; }
 ```
 
 **Methods**

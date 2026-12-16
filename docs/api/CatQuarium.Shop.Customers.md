@@ -334,6 +334,14 @@ Source: [CustomerSpawner.cs](../../Assets/CatQuarium/Scripts/Shop/Customers/Cust
 
 Sends customers up the street while the shop is open, with a register and something to sell. Host only.
 
+**Properties**
+
+```csharp
+public bool IsOpen { get; }
+```
+
+Whether the shop is open for customers.
+
 **Methods**
 
 ```csharp

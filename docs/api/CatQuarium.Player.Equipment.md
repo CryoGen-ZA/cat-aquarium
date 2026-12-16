@@ -67,6 +67,18 @@ public static void Spawn(EquipmentSO item, int home, Vector3 position, Quaternio
 Puts an item into the world. Host only.
 
 ```csharp
+public void SetHome(int home)
+```
+
+Moves this item to another rack position. Host only.
+
+```csharp
+public static bool IsAnyAt(Vector3 position, float tolerance)
+```
+
+Whether anything lies within `tolerance` of a point.
+
+```csharp
 public static bool TryFind(int home, out EquipmentPickup found)
 ```
 
@@ -119,6 +131,18 @@ public void Recall(int spot)
 ```
 
 Brings a position's item back from wherever it lies. Host only; does nothing if it is held.
+
+```csharp
+public bool CanHang(int spot, EquipmentSO item)
+```
+
+Whether an item can be put back on a position: it is for that kind of item, and nothing rests on it.
+
+```csharp
+public void Hang(int spot, int oldHome)
+```
+
+Puts an item taken out of a hotbar on a position that `CanHang` allows, which becomes its home. Whatever belonged there belongs to `oldHome` from now on. Host only.
 
 ## EquipmentSO
 
@@ -203,6 +227,12 @@ public bool TryAdd(int item, int home = NoHome)
 Puts an item in the first free slot.
 
 ```csharp
+public void ReplaceHome(int from, int to)
+```
+
+Gives the item whose home is `from` a new one, if it is in these slots.
+
+```csharp
 public bool TryTake(int slot, out int item, out int home)
 ```
 
@@ -264,6 +294,18 @@ public override void OnStopServer()
 public EquipmentSO GetItem(int slot)
 ```
 
+```csharp
+public void RequestHang(int spot)
+```
+
+Asks the host to put the chosen item back on a rack position.
+
+```csharp
+public void ReplaceHome(int from, int to)
+```
+
+Changes where an item in this hotbar belongs. Host only.
+
 **Network calls**
 
 ```csharp
@@ -279,6 +321,11 @@ public void RequestRecall(int spot)
 ```
 
 Asks the host to bring a rack position's item back to it.
+
+```csharp
+[ServerRpc]
+private void RequestHang(int slot, int spot)
+```
 
 ```csharp
 [ServerRpc]
@@ -322,7 +369,7 @@ public class RackSlot : MonoBehaviour, IInteractable
 
 Source: [RackSlot.cs](../../Assets/CatQuarium/Scripts/Player/Equipment/RackSlot.cs)
 
-One position on a rack, aimed at to call its item back.
+One position on a rack, aimed at to put an item back on it or to call its item back.
 
 **Methods**
 

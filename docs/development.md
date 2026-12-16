@@ -109,6 +109,46 @@ Things that are linked by list, not found by themselves:
 - A new street lamp's light and bulb go in the lists on the `StreetLamps` component.
 - Player start points are in the `PlayerSpawner` on `NetworkManager`; the player limit is on its `Tugboat`.
 
+## The nature reserve
+The reserve's ground, water and plants are in the scene and in assets under `Content/Environment/World`; nothing
+regenerates them. They were first made by one-off scripts (`AgentScripts/Reserve/`, run through `unity command script
+run`): `ReserveBuilder` sculpts the terrain (ridge, dam, river, beach), paints it, builds the water meshes and scatters
+the plants, and `Props` places the signpost and the footbridge. Re-running them replaces what you painted by hand, so
+treat them as a record of how it was made. The `Heights` stage starts from a snapshot of the original terrain, and
+leaves the city rectangle (x 400-600, z 130-330) alone.
+
+**Ground.** Eight terrain layers (`Content/Environment/World/Terrain`): the four originals (the town uses Grass) and
+Meadow, ForestFloor, Cliff and Trail. Paint trails with the Trail layer and the Terrain tools' brush.
+
+**Plants.** The terrain's tree and detail palettes hold the MegaKit plants as prefabs in `Content/Environment/World/Reserve/Prefabs`
+(`RT_` trees, bushes and rocks, `RD_` details). Their colliders are on the prefab root, because terrain trees ignore
+child colliders, and the terrain must have **Enable Tree Colliders** on. Their materials have GPU instancing switched
+on. The MegaKit meshes have no LODs, so a view over the whole forest is heavy; tree distance is 220 m and detail
+distance 75 m (**Terrain Settings**). Keep colliders off the waterline: a fishing cast stops at the first solid thing.
+
+**Water.** The shader is `Content/Environment/World/Water/Shaders/CatQuariumWater.shader`, used by the materials in
+`Water/Materials`. `WaterQuality` turns the global keyword `_CQ_WATER_SIMPLE` on when the active render pipeline asset
+has no depth or opaque texture, which switches the shader to its plain fallback.
+
+The flow map is `Water/ReserveFlowMap.png`: red and green hold the flow direction times speed (0.5 is still), blue holds
+painted foam. Two tools edit it (both under **Cat-Quarium > Water**):
+- **Bake Flow Map From Splines** lays the map out from the `WaterFlowSpline` splines under `Water/FlowSplines` (the
+  river's centreline and the reservoir's drift toward the spillway): direction follows the spline, speed follows the
+  slope, foam grows where the water drops steeply. Move a knot, or change a spline's width or speed, and bake again.
+- **Flow Map Painter** paints by hand in the Scene view: **Direction** brush (drag the way the water should go),
+  **Speed**, **Foam** add and remove, **Smooth** and **Clear**. It saves the image as you paint and the materials follow.
+  Baking again replaces the painting, so paint last.
+
+The sea's swell is baked into the ocean's visual mesh (`Meshes/OceanVisualMesh`, a child of `Water/Ocean`), which holds
+the bed depth for each vertex; the flat `Ocean` collider is what the game uses. `_WaveOmega` in the ocean material and
+`WaveOmega` in `ReserveBuilder` must match. After reshaping the beach, rebuild this mesh (`WaterMeshes`).
+
+**Checks.** `ReserveWalkabilityTests` search a grid made from the saved terrain, water meshes and tree colliders
+(`Editor/Water/ReserveWalkability.cs`) under the cat's walking rules, and fail if the dam crest, either river bank, the
+reservoir shore or the beach cannot be walked end to end, or if the river runs uphill. Run them after reshaping the
+terrain or planting. Save the scene first, or the Test Runner stops to ask. Bake the NavMesh and Lighting again only if
+the town changed: the reserve is not in the baked lighting.
+
 ## Roads and paths
 **GameObject > Cat-Quarium > Road** (or **Path**) adds a short one where the Scene view is looking. Select it, press
 **Edit spline** and drag or add knots with Unity's spline tools; the meshes follow.

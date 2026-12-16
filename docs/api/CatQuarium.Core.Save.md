@@ -129,6 +129,14 @@ public List<SavedCrate> crates
 ```
 
 ```csharp
+public SavedDelivery delivery
+```
+
+```csharp
+public SavedFishRequest fishRequest
+```
+
+```csharp
 public List<SavedBucket> buckets
 ```
 
@@ -290,6 +298,10 @@ public float dirt
 public List<SavedFish> fish
 ```
 
+```csharp
+public SavedFeeding feeding
+```
+
 ## SavedBreedingTank
 
 ```csharp
@@ -314,6 +326,10 @@ public float dirt
 public List<SavedFish> fish
 ```
 
+```csharp
+public SavedFeeding feeding
+```
+
 ## SavedBucket
 
 ```csharp
@@ -322,7 +338,7 @@ public class SavedBucket
 
 Source: [SaveData.cs](../../Assets/CatQuarium/Scripts/Core/Save/SaveData.cs)
 
-One player's caught fish and personal upgrades.
+One player's caught fish, personal upgrades and Fishdex.
 
 **Fields**
 
@@ -332,6 +348,10 @@ public string player
 
 ```csharp
 public List<SavedFish> fish
+```
+
+```csharp
+public List<SavedDexEntry> fishdex
 ```
 
 ```csharp
@@ -372,6 +392,58 @@ public bool held
 
 Being carried, so its position is not somewhere it can rest.
 
+## SavedDelivery
+
+```csharp
+public class SavedDelivery
+```
+
+Source: [SaveData.cs](../../Assets/CatQuarium/Scripts/Core/Save/SaveData.cs)
+
+Stock ordered and not yet unloaded. Missing from older saves, which have none.
+
+**Fields**
+
+```csharp
+public List<string> pending
+```
+
+Products ordered whose crates have not reached the yard, by asset name.
+
+```csharp
+public bool truckParked
+```
+
+A truck was in the yard. The crates on it are saved with the others.
+
+## SavedDexEntry
+
+```csharp
+public class SavedDexEntry
+```
+
+Source: [SaveData.cs](../../Assets/CatQuarium/Scripts/Core/Save/SaveData.cs)
+
+A species a player has caught, for their Fishdex.
+
+**Fields**
+
+```csharp
+public string species
+```
+
+```csharp
+public int caught
+```
+
+```csharp
+public float best
+```
+
+```csharp
+public bool rare
+```
+
 ## SavedDirt
 
 ```csharp
@@ -395,6 +467,30 @@ public float yaw
 ```csharp
 public int amount
 ```
+
+## SavedFeeding
+
+```csharp
+public class SavedFeeding
+```
+
+Source: [SaveData.cs](../../Assets/CatQuarium/Scripts/Core/Save/SaveData.cs)
+
+When a tank was last fed. Missing from older saves, which leave it unfed and unsettled.
+
+**Fields**
+
+```csharp
+public int fedKey
+```
+
+The feeding window it was last fed in.
+
+```csharp
+public int settled
+```
+
+The first feeding window not yet counted as missed.
 
 ## SavedFish
 
@@ -425,6 +521,40 @@ public float conditionLost
 ```csharp
 public bool mutated
 ```
+
+## SavedFishRequest
+
+```csharp
+public class SavedFishRequest
+```
+
+Source: [SaveData.cs](../../Assets/CatQuarium/Scripts/Core/Save/SaveData.cs)
+
+The fish a collector in town is waiting for. Missing from older saves, which start with a new request.
+
+**Fields**
+
+```csharp
+public bool recorded
+```
+
+Whether this save has a record of the request at all.
+
+```csharp
+public string fish
+```
+
+The species asked for, by asset name, or empty when nothing is being asked for.
+
+```csharp
+public int dueDay
+```
+
+```csharp
+public int nextOffer
+```
+
+The first day a new request may be asked.
 
 ## SavedHiring
 
@@ -618,6 +748,10 @@ public float dirt
 
 ```csharp
 public List<SavedFish> fish
+```
+
+```csharp
+public SavedFeeding feeding
 ```
 
 ## SlotState

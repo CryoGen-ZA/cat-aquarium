@@ -54,7 +54,7 @@ public class FishBucketStore : MonoBehaviour
 
 Source: [FishBucketStore.cs](../../Assets/CatQuarium/Scripts/Aquatics/Fishing/FishBucketStore.cs)
 
-The host's copy of every player's fish and personal upgrade levels. Lives on the NetworkManager, which outlasts scene loads, so they do too. A player who disconnects has both kept for when they return, under the id they gave.
+The host's copy of every player's fish, Fishdex and personal upgrade levels. Lives on the NetworkManager, which outlasts scene loads, so they do too. A player who disconnects has both kept for when they return, under the id they gave.
 
 **Methods**
 
@@ -63,6 +63,12 @@ public Inventory<FishCatch> For(int clientId, int capacity)
 ```
 
 Gets a player's bucket, creating an empty one the first time.
+
+```csharp
+public Fishdex DexFor(int clientId)
+```
+
+A player's Fishdex, empty the first time. The same one each call.
 
 ```csharp
 public int[] LevelsFor(int clientId)
@@ -77,16 +83,16 @@ public void Identify(int clientId, string player)
 Names a connected player, giving back anything kept for that name. Ignored if another connected player already has it.
 
 ```csharp
-public void Keep(string player, List<FishCatch> fish, IReadOnlyList<int> levels = null)
+public void Keep(string player, List<FishCatch> fish, IReadOnlyList<int> levels = null, Fishdex dex = null)
 ```
 
-Holds fish and upgrade levels for a player who is not here.
+Holds fish, upgrade levels and a Fishdex for a player who is not here.
 
 ```csharp
-public IEnumerable<(string player, IReadOnlyList<FishCatch> fish, int[] levels)> All()
+public IEnumerable<(string player, IReadOnlyList<FishCatch> fish, int[] levels, Fishdex dex)> All()
 ```
 
-Every named player's fish and upgrade levels, whether they are here or not.
+Every named player's fish, upgrade levels and Fishdex, whether they are here or not.
 
 ```csharp
 public void Remove(int clientId)
@@ -208,6 +214,54 @@ Dresses a stand-in.
 - `modelLength`: How long to make a model, in the stand-in's own units.
 - `block`: Scratch space for the tint.
 
+## FishPreview
+
+```csharp
+public sealed class FishPreview
+```
+
+Source: [FishPreview.cs](../../Assets/CatQuarium/Scripts/Aquatics/Fishing/FishPreview.cs)
+
+A fish turning slowly in front of its own small camera, far from the world, drawn to a texture for the screen. Each one needs a place of its own, well apart from the others.
+
+**Constructors**
+
+```csharp
+public FishPreview(string name, Vector3 position)
+```
+
+**Properties**
+
+```csharp
+public RenderTexture Texture { get; }
+```
+
+```csharp
+public bool Active { get; set; }
+```
+
+Whether it is being drawn.
+
+**Methods**
+
+```csharp
+public void Show(FishSO species, bool mutated)
+```
+
+Changes which fish is drawn, and starts drawing it.
+
+```csharp
+public void Tick(float deltaTime)
+```
+
+Turns the fish; call every frame.
+
+```csharp
+public void Dispose()
+```
+
+Frees the camera and texture.
+
 ## FishRarity
 
 ```csharp
@@ -307,6 +361,10 @@ public string DisplayName { get; }
 ```
 
 ```csharp
+public string Description { get; }
+```
+
+```csharp
 public Texture2D SideImage { get; }
 ```
 
@@ -347,6 +405,16 @@ public FishRarity Rarity { get; }
 ```csharp
 public float RarityWeight { get; }
 ```
+
+```csharp
+public int MaxRodLevel { get; }
+```
+
+```csharp
+public bool HasRodLimit { get; }
+```
+
+Whether only the weaker rods can catch it.
 
 ```csharp
 public float Strength { get; }
@@ -416,6 +484,130 @@ public float Speed(float sprint)
 ```
 
 The speed of a fish that is sprinting this hard.
+
+## Fishdex
+
+```csharp
+public class Fishdex
+```
+
+Source: [Fishdex.cs](../../Assets/CatQuarium/Scripts/Aquatics/Fishing/Fishdex.cs)
+
+Every species one player has caught on the line. The host keeps it.
+
+**Properties**
+
+```csharp
+public IReadOnlyDictionary<FishSO, FishdexEntry> Entries { get; }
+```
+
+**Events**
+
+```csharp
+public event Action Changed
+```
+
+Raised after an entry changes.
+
+**Methods**
+
+```csharp
+public void Record(FishCatch fishCatch)
+```
+
+```csharp
+public void Unlock(FishSO species)
+```
+
+Counts a species as caught once, unless it already is.
+
+```csharp
+public void Remove(FishSO species)
+```
+
+Forgets a species.
+
+```csharp
+public void Add(FishSO species, FishdexEntry entry)
+```
+
+Adds what is known from elsewhere to what is already here.
+
+```csharp
+public static string RodNeeded(FishRarity rarity, int maxRodLevel, IReadOnlyList<UpgradeTier> rodTiers)
+```
+
+Which rod takes a species, in the names of the rod upgrades.
+
+- `maxRodLevel`: The best rod upgrade level that can catch it, or -1 for no limit.
+
+## FishdexEntry
+
+```csharp
+public readonly struct FishdexEntry
+```
+
+Source: [Fishdex.cs](../../Assets/CatQuarium/Scripts/Aquatics/Fishing/Fishdex.cs)
+
+What one player knows of a species they have caught.
+
+**Fields**
+
+```csharp
+public readonly int Caught
+```
+
+```csharp
+public readonly float Best
+```
+
+The highest quality any of them was worth when caught.
+
+```csharp
+public readonly bool Rare
+```
+
+Whether one of them had the rare colour.
+
+**Constructors**
+
+```csharp
+public FishdexEntry(int caught, float best, bool rare)
+```
+
+## FishdexRecord
+
+```csharp
+public struct FishdexRecord
+```
+
+Source: [Fishdex.cs](../../Assets/CatQuarium/Scripts/Aquatics/Fishing/Fishdex.cs)
+
+A Fishdex entry as sent over the network, with the species by its position in the fish list.
+
+**Fields**
+
+```csharp
+public int Species
+```
+
+```csharp
+public int Caught
+```
+
+```csharp
+public float Best
+```
+
+```csharp
+public bool Rare
+```
+
+**Methods**
+
+```csharp
+public FishdexEntry ToEntry()
+```
 
 ## FishingController
 
@@ -716,7 +908,7 @@ public int IndexOf(FishSO species)
 Position of a species in `Fish`, or -1.
 
 ```csharp
-public FishSO PickFish(WaterType water, float roll, FishRarity best = FishRarity.Common)
+public FishSO PickFish(WaterType water, float roll, FishRarity best = FishRarity.Common, int rodLevel = 0)
 ```
 
 Picks a fish living in the given water, weighted by rarity.
@@ -724,6 +916,7 @@ Picks a fish living in the given water, weighted by rarity.
 - `water`: The water the line is in.
 - `roll`: Random value from 0 to 1.
 - `best`: The rarest kind the angler's rod can take.
+- `rodLevel`: The angler's rod upgrade level.
 - Returns: The fish, or null if nothing the rod can take lives in that water.
 
 ## FishingSession
@@ -804,6 +997,12 @@ public FishRarity BestRarity { get; set; }
 ```
 
 The rarest kind of fish the rod can take.
+
+```csharp
+public int RodLevel { get; set; }
+```
+
+The rod upgrade level, which limits some fish.
 
 ```csharp
 public float RodSpeed { get; set; }
@@ -964,7 +1163,7 @@ public class PlayerFishBucket : NetworkBehaviour
 
 Source: [PlayerFishBucket.cs](../../Assets/CatQuarium/Scripts/Aquatics/Fishing/PlayerFishBucket.cs)
 
-One player's fish. The host owns the contents and sends them only to that player.
+One player's fish and Fishdex. The host owns both and sends them only to that player.
 
 **Properties**
 
@@ -978,6 +1177,14 @@ public int Capacity { get; }
 
 ```csharp
 public bool IsFull { get; }
+```
+
+```csharp
+public FishingSO Config { get; }
+```
+
+```csharp
+public UpgradeCatalogSO UpgradeCatalog { get; }
 ```
 
 **Events**
@@ -1001,6 +1208,24 @@ public override void OnStopServer()
 ```csharp
 public override void OnStartClient()
 ```
+
+```csharp
+public bool TryGetDexEntry(FishSO species, out FishdexEntry entry)
+```
+
+What this player knows of a species, if they have caught it. Valid on the owner and the host.
+
+```csharp
+public void Record(FishCatch fishCatch)
+```
+
+Notes a catch in the Fishdex. Host only.
+
+```csharp
+public void SetDiscovered(FishSO species, bool discovered)
+```
+
+Adds or forgets a species in the Fishdex without a catch, for cheats. Host only.
 
 ```csharp
 public FishCatch Get(int index)

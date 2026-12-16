@@ -73,11 +73,15 @@ public float DirtyPatience { get; }
 ```
 
 ```csharp
-public float MopSeconds { get; }
+public float SweepSeconds { get; }
 ```
 
 ```csharp
-public EquipmentSO Mop { get; }
+public EquipmentSO Broom { get; }
+```
+
+```csharp
+public int DustpanCapacity { get; }
 ```
 
 **Methods**
@@ -113,7 +117,7 @@ public class DirtSpot : MonoBehaviour, IInteractable
 
 Source: [DirtSpot.cs](../../Assets/CatQuarium/Scripts/Shop/Cleaning/DirtSpot.cs)
 
-One machine's picture of a patch of dirt, which can be aimed at and mopped.
+One machine's picture of a patch of dirt, which can be aimed at and swept.
 
 **Properties**
 
@@ -127,7 +131,7 @@ public int Id { get; }
 public void SetProgress(float progress)
 ```
 
-Shrinks the patch as it is mopped, from 0 (untouched) to 1. What can be aimed at stays the same size, or it would shrink out from under the crosshair and stop the mopping.
+Shrinks the patch as it is swept, from 0 (untouched) to 1. What can be aimed at stays the same size, or it would shrink out from under the crosshair and stop the sweeping.
 
 ```csharp
 public string GetPrompt(PlayerInteractor who)
@@ -179,15 +183,35 @@ Source: [DirtTracker.cs](../../Assets/CatQuarium/Scripts/Shop/Cleaning/DirtTrack
 
 A customer's muddy paws: now and then, as it walks around indoors, it leaves some dirt behind. Host only.
 
-## PlayerMop
+## DustBin
 
 ```csharp
-public class PlayerMop : NetworkBehaviour
+public class DustBin : MonoBehaviour, IInteractable
 ```
 
-Source: [PlayerMop.cs](../../Assets/CatQuarium/Scripts/Shop/Cleaning/PlayerMop.cs)
+Source: [DustBin.cs](../../Assets/CatQuarium/Scripts/Shop/Cleaning/DustBin.cs)
 
-A player mopping: the owner holds the button on a patch, then the host checks and removes it.
+A bin that swept-up dirt goes in. The host checks that one is within reach in `PlayerDustpan.RequestEmpty`. Needs a solid collider so it can be aimed at.
+
+**Methods**
+
+```csharp
+public string GetPrompt(PlayerInteractor who)
+```
+
+```csharp
+public void Interact(PlayerInteractor who)
+```
+
+## PlayerBroom
+
+```csharp
+public class PlayerBroom : NetworkBehaviour
+```
+
+Source: [PlayerBroom.cs](../../Assets/CatQuarium/Scripts/Shop/Cleaning/PlayerBroom.cs)
+
+A player sweeping: the owner holds the button on a patch, then the host checks it, takes it off the floor and puts it in the player's dustpan, which has to be emptied in the dustbin.
 
 **Methods**
 
@@ -199,14 +223,65 @@ public override void OnStartNetwork()
 public void Begin(DirtSpot spot)
 ```
 
-Starts on a patch, if a mop is in the paws. Carries on while the button is held and aimed there.
+Starts on a patch, if a broom is in the paws and the dustpan has room. Carries on while the button is held and aimed there.
 
 **Network calls**
 
 ```csharp
 [ServerRpc]
-private void RequestMop(int id)
+private void RequestSweep(int id)
 ```
+
+## PlayerDustpan
+
+```csharp
+public class PlayerDustpan : NetworkBehaviour
+```
+
+Source: [PlayerDustpan.cs](../../Assets/CatQuarium/Scripts/Shop/Cleaning/PlayerDustpan.cs)
+
+The dirt a player has swept up and not yet thrown out. Held in the paws' dustpan, whatever else they carry; it is emptied at a `DustBin`. Not saved: a player who leaves or reloads starts with an empty one.
+
+**Properties**
+
+```csharp
+public int Load { get; }
+```
+
+How much dirt is in it, on any machine.
+
+**Methods**
+
+```csharp
+public override void OnStartNetwork()
+```
+
+```csharp
+public static bool CanTake(int load, int amount, int capacity)
+```
+
+Whether an amount of dirt fits in what is left of a dustpan.
+
+```csharp
+public bool HasRoomFor(int spot)
+```
+
+Whether the patch with this id would fit, on any machine.
+
+```csharp
+public bool TryAdd(int amount)
+```
+
+Adds dirt unless it does not fit. Host only.
+
+**Network calls**
+
+```csharp
+[ServerRpc]
+public void RequestEmpty()
+```
+
+Asks the host to empty the dustpan into a dustbin within reach.
 
 ## ShopDirt
 

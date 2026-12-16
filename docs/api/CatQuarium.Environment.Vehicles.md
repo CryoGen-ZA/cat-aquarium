@@ -99,6 +99,18 @@ public bool IsFull { get; }
 ```
 
 ```csharp
+public bool HasParcel { get; }
+```
+
+A parcel sits on the passenger seat.
+
+```csharp
+public Transform ParcelSeat { get; }
+```
+
+Where a loaded parcel sits: on the passenger seat.
+
+```csharp
 public bool IsEmpty { get; }
 ```
 
@@ -129,6 +141,18 @@ public void Mount(NetworkObject rider)
 ```
 
 Seats a player in front if that is free, otherwise behind. Host only.
+
+```csharp
+public bool TryLoad()
+```
+
+Takes the passenger seat for a parcel, if nobody is on it. Host only.
+
+```csharp
+public void ClearLoad()
+```
+
+Frees the passenger seat of a parcel. Host only.
 
 ```csharp
 public void Dismount(NetworkObject rider)

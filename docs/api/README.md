@@ -14,20 +14,24 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 ## [CatQuarium.Aquatics.Fishing](CatQuarium.Aquatics.Fishing.md)
 
 - [`CatchBanner`](CatQuarium.Aquatics.Fishing.md#catchbanner): A banner in the middle of the screen announcing a catch, with the fish turning slowly beside the text.
-- [`FishBucketStore`](CatQuarium.Aquatics.Fishing.md#fishbucketstore): The host's copy of every player's fish and personal upgrade levels.
+- [`FishBucketStore`](CatQuarium.Aquatics.Fishing.md#fishbucketstore): The host's copy of every player's fish, Fishdex and personal upgrade levels.
 - [`FishCatch`](CatQuarium.Aquatics.Fishing.md#fishcatch): One caught fish.
 - [`FishLook`](CatQuarium.Aquatics.Fishing.md#fishlook): Makes a stand-in fish look like a species.
+- [`FishPreview`](CatQuarium.Aquatics.Fishing.md#fishpreview): A fish turning slowly in front of its own small camera, far from the world, drawn to a texture for the screen.
 - [`FishRarity`](CatQuarium.Aquatics.Fishing.md#fishrarity): Which fishing rod a species needs: each step up takes one more rod upgrade.
 - [`FishRecord`](CatQuarium.Aquatics.Fishing.md#fishrecord): A caught fish as sent over the network: assets are referred to by their position in the fish list.
 - [`FishSO`](CatQuarium.Aquatics.Fishing.md#fishso): A catchable fish species.
 - [`FishSwimming`](CatQuarium.Aquatics.Fishing.md#fishswimming): How fish swim in a tank: slowly, with a short sprint now and then.
+- [`Fishdex`](CatQuarium.Aquatics.Fishing.md#fishdex): Every species one player has caught on the line.
+- [`FishdexEntry`](CatQuarium.Aquatics.Fishing.md#fishdexentry): What one player knows of a species they have caught.
+- [`FishdexRecord`](CatQuarium.Aquatics.Fishing.md#fishdexrecord): A Fishdex entry as sent over the network, with the species by its position in the fish list.
 - [`FishingController`](CatQuarium.Aquatics.Fishing.md#fishingcontroller): One player's fishing.
 - [`FishingHud`](CatQuarium.Aquatics.Fishing.md#fishinghud): Shows prompts, cast power, line tension and catch results.
 - [`FishingSO`](CatQuarium.Aquatics.Fishing.md#fishingso): Tuning for casting, biting and reeling.
 - [`FishingSession`](CatQuarium.Aquatics.Fishing.md#fishingsession): Rules of one angler's fishing, independent of input and scene objects.
 - [`FishingState`](CatQuarium.Aquatics.Fishing.md#fishingstate): Stage of a fishing attempt.
 - [`LossReason`](CatQuarium.Aquatics.Fishing.md#lossreason): Why a fishing attempt ended without a catch.
-- [`PlayerFishBucket`](CatQuarium.Aquatics.Fishing.md#playerfishbucket): One player's fish.
+- [`PlayerFishBucket`](CatQuarium.Aquatics.Fishing.md#playerfishbucket): One player's fish and Fishdex.
 - [`RodBender`](CatQuarium.Aquatics.Fishing.md#rodbender): Moves a rod's base as if held in paws, and bends its bone chain so its tip points at a target.
 - [`RodMeshBuilder`](CatQuarium.Aquatics.Fishing.md#rodmeshbuilder): Builds a tapered rod mesh skinned to a chain of bones stacked along +Y from the origin.
 
@@ -46,10 +50,14 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`CoverKind`](CatQuarium.Aquatics.Tanks.md#coverkind): Something that can be painted onto the substrate.
 - [`CoverSurface`](CatQuarium.Aquatics.Tanks.md#coversurface): Shows the moss and grass painted on a substrate: a skin just above the ground, with a texture that is clear wherever nothing is painted.
 - [`DisplayTankSO`](CatQuarium.Aquatics.Tanks.md#displaytankso): A tank on its own stand that players aquascape.
+- [`FeedingPanel`](CatQuarium.Aquatics.Tanks.md#feedingpanel): The local player feeding a tank: the camera moves to the glass and a bottle of flakes above the water follows their hand, on the mouse or the left stick.
+- [`FeedingRules`](CatQuarium.Aquatics.Tanks.md#feedingrules): When tanks are fed.
 - [`FishTank`](CatQuarium.Aquatics.Tanks.md#fishtank): A placed tank.
+- [`FlakeFloat`](CatQuarium.Aquatics.Tanks.md#flakefloat): Makes falling flakes float: below the water's surface each one brakes, then drifts and barely sinks.
 - [`Gimbal`](CatQuarium.Aquatics.Tanks.md#gimbal): Rings around a thing in the world, one for each axis it can be turned on.
 - [`GlassCleaningPanel`](CatQuarium.Aquatics.Tanks.md#glasscleaningpanel): The local player cleaning a tank: the camera moves up to the glass on their side and they drag a scraper across it, taking off the film of algae.
 - [`ITankNote`](CatQuarium.Aquatics.Tanks.md#itanknote): Something on a tank that has a line to add to the tank's screen.
+- [`JerkMeter`](CatQuarium.Aquatics.Tanks.md#jerkmeter): Counts jerks of a shaker: downward strokes that go far enough, fast enough.
 - [`MeshPick`](CatQuarium.Aquatics.Tanks.md#meshpick): Where a ray meets the actual surface of a mesh, for pointing at things that have no collider.
 - [`SelectionOutline`](CatQuarium.Aquatics.Tanks.md#selectionoutline): A thin line around something, seen by one camera for one frame.
 - [`SubstrateChoice`](CatQuarium.Aquatics.Tanks.md#substratechoice): A kind of ground.
@@ -103,10 +111,14 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`SaveStore`](CatQuarium.Core.Save.md#savestore): The save files, one per slot, in a folder.
 - [`SavedAquascape`](CatQuarium.Core.Save.md#savedaquascape): A display tank's contents.
 - [`SavedBreedingTank`](CatQuarium.Core.Save.md#savedbreedingtank): A tank in one spot of the breeding room.
-- [`SavedBucket`](CatQuarium.Core.Save.md#savedbucket): One player's caught fish and personal upgrades.
+- [`SavedBucket`](CatQuarium.Core.Save.md#savedbucket): One player's caught fish, personal upgrades and Fishdex.
 - [`SavedCrate`](CatQuarium.Core.Save.md#savedcrate)
+- [`SavedDelivery`](CatQuarium.Core.Save.md#saveddelivery): Stock ordered and not yet unloaded.
+- [`SavedDexEntry`](CatQuarium.Core.Save.md#saveddexentry): A species a player has caught, for their Fishdex.
 - [`SavedDirt`](CatQuarium.Core.Save.md#saveddirt): Something standing on the shop floor, with what it holds.
+- [`SavedFeeding`](CatQuarium.Core.Save.md#savedfeeding): When a tank was last fed.
 - [`SavedFish`](CatQuarium.Core.Save.md#savedfish)
+- [`SavedFishRequest`](CatQuarium.Core.Save.md#savedfishrequest): The fish a collector in town is waiting for.
 - [`SavedHiring`](CatQuarium.Core.Save.md#savedhiring): The job listing, applicant or hired worker.
 - [`SavedPiece`](CatQuarium.Core.Save.md#savedpiece): A rock or plant in a display tank.
 - [`SavedPlaceable`](CatQuarium.Core.Save.md#savedplaceable)
@@ -131,6 +143,7 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`RoadMesh`](CatQuarium.Editor.md#roadmesh): The shapes making up one road: flat strips along its line, cut away where other roads cross it.
 - [`RoadMesh.Strips`](CatQuarium.Editor.md#roadmeshstrips)
 - [`TownBuilder`](CatQuarium.Editor.md#townbuilder): Rebuilds the town's buildings and street furniture as ProBuilder meshes, keeping footprints, names and colliders.
+- [`TownPrefabs`](CatQuarium.Editor.md#townprefabs): Turns the town's shops and houses into prefabs, so a building is edited in one place.
 
 ## [CatQuarium.Editor.Items](CatQuarium.Editor.Items.md)
 
@@ -141,6 +154,15 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`ItemEditorWindow`](CatQuarium.Editor.Items.md#itemeditorwindow): Every item in the game in one window: prices to compare and change down the list, and the selected item's settings and model beside it.
 - [`ItemEntry`](CatQuarium.Editor.Items.md#itementry): One thing the item editor lists: a whole asset, such as a product, or one element of a list inside an asset, such as an upgrade tier.
 - [`PrefabParts`](CatQuarium.Editor.Items.md#prefabparts): The meshes and materials inside a prefab, read and changed without opening it.
+
+## [CatQuarium.Editor.Water](CatQuarium.Editor.Water.md)
+
+- [`FlowMapAsset`](CatQuarium.Editor.Water.md#flowmapasset): Reads and writes the reserve flow map PNG with the import settings the water shader needs.
+- [`FlowMapBaker`](CatQuarium.Editor.Water.md#flowmapbaker): Bakes the reserve flow map from the `WaterFlowSpline` objects in the open scene: flow runs along each spline, its speed follows the slope of the water surface underneath, steep drops leave foam that trails off downstream, and a spline's last stretch can spread out and fade for an estuary.
+- [`FlowMapCodec`](CatQuarium.Editor.Water.md#flowmapcodec): The flow map's pixel format, shared by the baker, the painter and the shader.
+- [`FlowMapPainter`](CatQuarium.Editor.Water.md#flowmappainter): Scene-view brush for the reserve flow map.
+- [`ReserveWalkability`](CatQuarium.Editor.Water.md#reservewalkability): A coarse grid model of where a player on foot can go in the nature reserve, built from the saved terrain and water meshes: the walking rules (slope, wading depth, tree and rock colliders) are the character's, so a search over it says whether a place can be reached without relying on any painted trail.
+- [`ReserveWalkability.Body`](CatQuarium.Editor.Water.md#reservewalkabilitybody): The water bodies of the reserve.
 
 ## [CatQuarium.Environment.Audio](CatQuarium.Environment.Audio.md)
 
@@ -163,6 +185,15 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 
 ## [CatQuarium.Environment.Npc](CatQuarium.Environment.Npc.md)
 
+- [`CollectorSpawner`](CatQuarium.Environment.Npc.md#collectorspawner): Now and then sends the fish collector to the shop, the way customers come, and sends them back on the day an accepted request is due, whether or not the shop is open.
+- [`CollectorVisitor`](CatQuarium.Environment.Npc.md#collectorvisitor): The fish collector, arriving like a customer: they walk into the shop, wait for someone to talk to them, then go.
+- [`FishRequestLedger`](CatQuarium.Environment.Npc.md#fishrequestledger): The fish the collector is asking for and by when.
+- [`FishRequestRules`](CatQuarium.Environment.Npc.md#fishrequestrules): The rules for a fish request: which fish may be asked for, how long a request lasts and what it pays.
+- [`FishRequestSO`](CatQuarium.Environment.Npc.md#fishrequestso): What a fish-collecting townsperson asks for, how long they give you and what they pay.
+- [`RequestPanel`](CatQuarium.Environment.Npc.md#requestpanel): The screen for talking to a fish-collecting townsperson: what they want, by when, taking it on, and which fish to hand over.
+- [`ShopNpc`](CatQuarium.Environment.Npc.md#shopnpc): A shopkeeper who stands in a town shop and talks.
+- [`ShopNpcPanel`](CatQuarium.Environment.Npc.md#shopnpcpanel): The screen for talking to a shopkeeper: their name, role and what they say.
+- [`ShopNpcSO`](CatQuarium.Environment.Npc.md#shopnpcso): Who stands in a town shop and what they say.
 - [`TownNpc`](CatQuarium.Environment.Npc.md#townnpc): A cat that walks to a spot in the town, pauses, and picks another.
 - [`TownNpcSO`](CatQuarium.Environment.Npc.md#townnpcso): The townsfolk and how they wander.
 
@@ -186,7 +217,9 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`RoadKind`](CatQuarium.Environment.World.md#roadkind)
 - [`StreetLamps`](CatQuarium.Environment.World.md#streetlamps): Lights the town's street lamps at night.
 - [`WaterBody`](CatQuarium.Environment.World.md#waterbody): Marks a water surface collider on the Water layer with the kind of water it is.
+- [`WaterFlowSpline`](CatQuarium.Environment.World.md#waterflowspline): Authoring data for the flow-map baker: a spline that follows a stretch of moving water, downstream first.
 - [`WaterProbe`](CatQuarium.Environment.World.md#waterprobe): Measures how deep the water is at a point.
+- [`WaterQuality`](CatQuarium.Environment.World.md#waterquality): Switches the water shader to its flat fallback when the active pipeline asset has no camera depth or opaque texture (the Mobile quality level), so the depth fade and refraction never read an unbound texture.
 - [`WaterType`](CatQuarium.Environment.World.md#watertype): Kinds of water.
 
 ## [CatQuarium.Player](CatQuarium.Player.md)
@@ -211,7 +244,7 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`HotbarSlots`](CatQuarium.Player.Equipment.md#hotbarslots): Fixed numbered slots.
 - [`PlayerHotbar`](CatQuarium.Player.Equipment.md#playerhotbar): A player's equipment slots.
 - [`RackItemState`](CatQuarium.Player.Equipment.md#rackitemstate): Where a rack position's item is.
-- [`RackSlot`](CatQuarium.Player.Equipment.md#rackslot): One position on a rack, aimed at to call its item back.
+- [`RackSlot`](CatQuarium.Player.Equipment.md#rackslot): One position on a rack, aimed at to put an item back on it or to call its item back.
 
 ## [CatQuarium.Player.Interaction](CatQuarium.Player.Interaction.md)
 
@@ -222,7 +255,7 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 
 ## [CatQuarium.Player.Menu](CatQuarium.Player.Menu.md)
 
-- [`PlayerMenuPanel`](CatQuarium.Player.Menu.md#playermenupanel): The player's own screen: what they are carrying, and how the shop is doing.
+- [`PlayerMenuPanel`](CatQuarium.Player.Menu.md#playermenupanel): The player's own screen: what they are carrying, how the shop is doing, and their Fishdex.
 
 ## [CatQuarium.Shop](CatQuarium.Shop.md)
 
@@ -267,10 +300,12 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`DirtHud`](CatQuarium.Shop.Cleaning.md#dirthud): Warns on screen when the shop floor is dirty enough to matter.
 - [`DirtLevel`](CatQuarium.Shop.Cleaning.md#dirtlevel): How dirty the floor is overall.
 - [`DirtSO`](CatQuarium.Shop.Cleaning.md#dirtso): How customers dirty the shop floor, how it is cleaned and what dirt does.
-- [`DirtSpot`](CatQuarium.Shop.Cleaning.md#dirtspot): One machine's picture of a patch of dirt, which can be aimed at and mopped.
+- [`DirtSpot`](CatQuarium.Shop.Cleaning.md#dirtspot): One machine's picture of a patch of dirt, which can be aimed at and swept.
 - [`DirtSpotData`](CatQuarium.Shop.Cleaning.md#dirtspotdata): One patch of dirt on the shop floor, as every machine knows it.
 - [`DirtTracker`](CatQuarium.Shop.Cleaning.md#dirttracker): A customer's muddy paws: now and then, as it walks around indoors, it leaves some dirt behind.
-- [`PlayerMop`](CatQuarium.Shop.Cleaning.md#playermop): A player mopping: the owner holds the button on a patch, then the host checks and removes it.
+- [`DustBin`](CatQuarium.Shop.Cleaning.md#dustbin): A bin that swept-up dirt goes in.
+- [`PlayerBroom`](CatQuarium.Shop.Cleaning.md#playerbroom): A player sweeping: the owner holds the button on a patch, then the host checks it, takes it off the floor and puts it in the player's dustpan, which has to be emptied in the dustbin.
+- [`PlayerDustpan`](CatQuarium.Shop.Cleaning.md#playerdustpan): The dirt a player has swept up and not yet thrown out.
 - [`ShopDirt`](CatQuarium.Shop.Cleaning.md#shopdirt): The dirt on the shop floor, shared by everyone.
 
 ## [CatQuarium.Shop.Computer](CatQuarium.Shop.Computer.md)
@@ -317,6 +352,17 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`WantsFishAction`](CatQuarium.Shop.Customers.Nodes.md#wantsfishaction): Customer graph node: wants a fish.
 - [`WantsProductAction`](CatQuarium.Shop.Customers.Nodes.md#wantsproductaction): Customer graph node: wants a product.
 
+## [CatQuarium.Shop.Deliveries](CatQuarium.Shop.Deliveries.md)
+
+- [`DeliveryBoard`](CatQuarium.Shop.Deliveries.md#deliveryboard): A board on the wall that posts delivery jobs.
+- [`DeliveryJob`](CatQuarium.Shop.Deliveries.md#deliveryjob): A job on a board.
+- [`DeliveryMarker`](CatQuarium.Shop.Deliveries.md#deliverymarker): Shows the courier where their parcel goes: a marker on the screen with the door's name and distance, held at the screen's edge while the door is out of view, and a pillar of light at the door.
+- [`DeliveryPanel`](CatQuarium.Shop.Deliveries.md#deliverypanel): The screen of a delivery board: the jobs on it, each with its door, pay and time allowed.
+- [`DeliveryRules`](CatQuarium.Shop.Deliveries.md#deliveryrules): The sums behind a delivery job.
+- [`DeliverySO`](CatQuarium.Shop.Deliveries.md#deliveryso): Tuning for bicycle delivery jobs from the request board.
+- [`DeliveryStop`](CatQuarium.Shop.Deliveries.md#deliverystop): A door in town that parcels go to.
+- [`PlayerDeliveries`](CatQuarium.Shop.Deliveries.md#playerdeliveries): The job one player has taken.
+
 ## [CatQuarium.Shop.Economy](CatQuarium.Shop.Economy.md)
 
 - [`BusinessAccount`](CatQuarium.Shop.Economy.md#businessaccount): The money the shop has, shared by everyone.
@@ -356,7 +402,10 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 
 ## [CatQuarium.Shop.Stock](CatQuarium.Shop.Stock.md)
 
+- [`CrateBin`](CatQuarium.Shop.Stock.md#cratebin): A bin that takes empty crates.
 - [`DeliveryArea`](CatQuarium.Shop.Stock.md#deliveryarea): The backroom spots where ordered crates appear.
+- [`DeliveryStatus`](CatQuarium.Shop.Stock.md#deliverystatus): Where an order of stock has got to.
+- [`DeliveryTruck`](CatQuarium.Shop.Stock.md#deliverytruck): A delivery truck.
 - [`PlayerCarrier`](CatQuarium.Shop.Stock.md#playercarrier): A player's handling of stock: ordering, carrying crates and filling shelves.
 - [`PriceSpot`](CatQuarium.Shop.Stock.md#pricespot): Lets a stocked product shelf spot be priced.
 - [`ProductCatalogSO`](CatQuarium.Shop.Stock.md#productcatalogso): Every product, and the crates they arrive in.
@@ -365,6 +414,10 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`ShelfPriceTags`](CatQuarium.Shop.Stock.md#shelfpricetags): A price tag under each stocked spot of a product shelf.
 - [`SpotStock`](CatQuarium.Shop.Stock.md#spotstock): Items of one product held together, in a crate or a shelf spot.
 - [`StockCrate`](CatQuarium.Shop.Stock.md#stockcrate): A delivered crate.
+- [`StockDelivery`](CatQuarium.Shop.Stock.md#stockdelivery): Ordered stock on its way.
+- [`TruckRoute`](CatQuarium.Shop.Stock.md#truckroute): The truck's way in and out of the yard, as a list of steps: drive along the road, turn, reverse in; and later pull out, turn and drive off.
+- [`TruckRoute.Step`](CatQuarium.Shop.Stock.md#truckroutestep): One leg: move to a point, or (speed 0) turn on the spot, ending facing a way.
+- [`TruckSO`](CatQuarium.Shop.Stock.md#truckso): How the delivery truck behaves: when it comes, how it drives and how much it carries.
 
 ## [CatQuarium.Shop.Upgrades](CatQuarium.Shop.Upgrades.md)
 
