@@ -60,15 +60,30 @@ namespace CatQuarium.Editor
             if (!_bounds.Contains(point)) return nearest;
 
             float half = Width * 0.5f;
-            for (int i = 1; i < _points.Length; i++)
+            int last = _points.Length - 1;
+            // How far along each piece the point falls: below 0 is before it, above 1 is past it.
+            float[] along = new float[_points.Length];
+            for (int i = 1; i <= last; i++)
             {
                 Vector2 from = Flat(_points[i - 1]);
-                Vector2 along = Flat(_points[i]) - from;
-                float length = Mathf.Max(along.magnitude, 0.0001f);
-                float t = Vector2.Dot(point - from, along) / (length * length);
-                float beyond = i == 1 && t < 0f ? -t * length
-                    : i == _points.Length - 1 && t > 1f ? (t - 1f) * length : 0f;
-                float side = (from + along * (beyond > 0f ? t : Mathf.Clamp01(t)) - point).magnitude - half;
+                Vector2 piece = Flat(_points[i]) - from;
+                float length = Mathf.Max(piece.magnitude, 0.0001f);
+                along[i] = Vector2.Dot(point - from, piece) / (length * length);
+            }
+
+            for (int i = 1; i <= last; i++)
+            {
+                Vector2 from = Flat(_points[i - 1]);
+                Vector2 piece = Flat(_points[i]) - from;
+                float length = Mathf.Max(piece.magnitude, 0.0001f);
+                float t = along[i];
+                float beyond = i == 1 && t < 0f ? -t * length : i == last && t > 1f ? (t - 1f) * length : 0f;
+                // Off the end of a piece, the round of a bend is only there if the next piece does not take the
+                // point. Otherwise a road's end would be rounded off, cutting into whatever it meets.
+                bool pastJoin = t > 1f && i < last ? along[i + 1] >= 0f : t < 0f && i > 1 && along[i - 1] <= 1f;
+                if (pastJoin) continue;
+
+                float side = (from + piece * (beyond > 0f ? t : Mathf.Clamp01(t)) - point).magnitude - half;
                 nearest = Mathf.Min(nearest, Mathf.Max(side, beyond > 0f ? beyond : side));
             }
 

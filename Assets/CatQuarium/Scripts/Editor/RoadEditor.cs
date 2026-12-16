@@ -172,16 +172,17 @@ namespace CatQuarium.Editor
             Vector3 scale = road.transform.lossyScale;
             parts.localScale = new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z);
 
+            float lift = road.HeightOffset;
             System.Func<Vector3, float> ground = road.FollowTerrain
-                ? point => GroundAt(point, point.y)
-                : point => point.y;
+                ? point => GroundAt(point, point.y) + lift
+                : point => point.y + lift;
             List<RoadMesh> meshes = new List<RoadMesh>();
             for (int i = 0; i < lines.Count; i++)
             {
                 float[] crossings = road.Kind == RoadKind.Road && i == 0 ? road.Crossings : new float[0];
                 RoadMesh mesh = new RoadMesh(lines[i], others, ground);
                 mesh.AddSurface(road.Kind == RoadKind.Path);
-                mesh.AddPavements(road.PavementWidth);
+                mesh.AddPavements(road.PavementWidth, road.PavementHeight);
                 if (road.Kind == RoadKind.Road)
                 {
                     mesh.AddMarkings(road.CentreLine, crossings);
@@ -192,7 +193,8 @@ namespace CatQuarium.Editor
             }
 
             Fill(road, parts, "Surface", meshes.Select(mesh => mesh.Surface), road.Surface, true);
-            Fill(road, parts, "Pavements", meshes.Select(mesh => mesh.Pavements), road.Pavement, true);
+            Fill(road, parts, "Pavements", meshes.SelectMany(mesh => new[] { mesh.Pavements, mesh.Kerbs }), road.Pavement,
+                true);
             Fill(road, parts, "Markings", meshes.Select(mesh => mesh.Markings), road.Paint, false);
             PlaceAreas(parts, meshes.SelectMany(mesh => mesh.RoadAreas).ToList(), road.Width);
         }
@@ -211,11 +213,15 @@ namespace CatQuarium.Editor
             Material material, bool solid)
         {
             List<Vector3> vertices = new List<Vector3>();
+            List<Vector2> uvs = new List<Vector2>();
             List<int> triangles = new List<int>();
             foreach (RoadMesh.Strips strip in strips)
             {
                 int first = vertices.Count;
                 vertices.AddRange(strip.Vertices);
+                uvs.AddRange(strip.Uvs.Count == strip.Vertices.Count
+                    ? strip.Uvs
+                    : strip.Vertices.Select(vertex => new Vector2(vertex.x, vertex.z)));
                 triangles.AddRange(strip.Triangles.Select(index => index + first));
             }
 
@@ -255,7 +261,7 @@ namespace CatQuarium.Editor
             mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.SetVertices(vertices);
             mesh.SetTriangles(triangles, 0);
-            mesh.SetUVs(0, vertices.Select(vertex => new Vector2(vertex.x, vertex.z)).ToList());
+            mesh.SetUVs(0, uvs);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             filter.sharedMesh = mesh;

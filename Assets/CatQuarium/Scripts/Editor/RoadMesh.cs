@@ -9,11 +9,11 @@ namespace CatQuarium.Editor
     public class RoadMesh
     {
         public const float CrossingLength = 3f;
+        public const float DefaultPavementHeight = 0.12f;
         // Surfaces that overlap sit at slightly different heights, so they do not flicker.
         private const float PathTop = 0.012f;
         private const float SurfaceTop = 0.02f;
         private const float PaintTop = 0.027f;
-        private const float PavementTop = 0.04f;
         private const float LineWidth = 0.15f;
         private const float DashLength = 1.5f;
         private const float DashSpacing = 3f;
@@ -37,6 +37,8 @@ namespace CatQuarium.Editor
 
         public Strips Surface { get; } = new Strips();
         public Strips Pavements { get; } = new Strips();
+        /// The sides of the pavements, down to the ground. Each face is flat, so the edges stay crisp.
+        public Strips Kerbs { get; } = new Strips(false);
         public Strips Markings { get; } = new Strips();
         /// The stretches people should keep off: where each starts and ends.
         public List<(Vector3 From, Vector3 To)> RoadAreas { get; } = new List<(Vector3, Vector3)>();
@@ -47,14 +49,63 @@ namespace CatQuarium.Editor
             Add(Surface, new Vector2(0f, _line.Length), 0f, _line.Width, path ? PathTop : SurfaceTop);
         }
 
-        public void AddPavements(float width)
+        /// <param name="height">How far the pavement stands above the ground. Its sides are added as kerbs.</param>
+        public void AddPavements(float width, float height = DefaultPavementHeight)
         {
             if (width <= 0f) return;
+
+            height = Mathf.Max(height, SurfaceTop + 0.005f);
 
             for (int side = -1; side <= 1; side += 2)
             {
                 float across = side * (_line.Width + width) * 0.5f;
-                Add(Pavements, new Vector2(0f, _line.Length), across, width, PavementTop, true);
+                Add(Pavements, new Vector2(0f, _line.Length), across, width, height, true);
+            }
+
+            AddKerbs(height);
+        }
+
+        // A wall down from every edge that has no pavement beyond it: both sides, and wherever another road cuts it.
+        private void AddKerbs(float height)
+        {
+            List<Vector3> vertices = Pavements.Vertices;
+            List<int> triangles = Pavements.Triangles;
+            Dictionary<(int, int), (int From, int To, int Other, int Count)> edges =
+                new Dictionary<(int, int), (int, int, int, int)>();
+            for (int i = 0; i + 2 < triangles.Count; i += 3)
+            {
+                for (int corner = 0; corner < 3; corner++)
+                {
+                    int from = triangles[i + corner];
+                    int to = triangles[i + (corner + 1) % 3];
+                    int other = triangles[i + (corner + 2) % 3];
+                    (int, int) key = from < to ? (from, to) : (to, from);
+                    edges[key] = edges.TryGetValue(key, out var seen)
+                        ? (seen.From, seen.To, seen.Other, seen.Count + 1)
+                        : (from, to, other, 1);
+                }
+            }
+
+            foreach (var edge in edges.Values)
+            {
+                if (edge.Count != 1) continue;
+
+                Vector3 from = vertices[edge.From];
+                Vector3 to = vertices[edge.To];
+                Vector3 along = to - from;
+                along.y = 0f;
+                if (along.sqrMagnitude < 0.0001f * 0.0001f) continue;
+
+                // Faces away from the pavement.
+                Vector3 outward = Vector3.Cross(Vector3.up, along).normalized;
+                Vector3 inside = vertices[edge.Other] - from;
+                inside.y = 0f;
+                if (Vector3.Dot(outward, inside) > 0f)
+                {
+                    outward = -outward;
+                }
+
+                Kerbs.AddWall(from, to, height, outward);
             }
         }
 
@@ -210,11 +261,28 @@ namespace CatQuarium.Editor
 
                 if (here >= 0f != there >= 0f)
                 {
-                    kept.Add(Vector3.Lerp(from, to, here / (here - there)));
+                    kept.Add(Cut(from, to, here, there));
                 }
             }
 
             return kept;
+        }
+
+        // Worked out from the same end whichever way the edge is met, so the shapes either side get the same point.
+        private static Vector3 Cut(Vector3 from, Vector3 to, float here, float there)
+        {
+            if (Before(to, from))
+            {
+                (from, to) = (to, from);
+                (here, there) = (there, here);
+            }
+
+            return Vector3.Lerp(from, to, here / (here - there));
+        }
+
+        private static bool Before(Vector3 a, Vector3 b)
+        {
+            return a.x != b.x ? a.x < b.x : a.z != b.z ? a.z < b.z : a.y < b.y;
         }
 
         private float Clearance(Vector3 point)
@@ -238,18 +306,49 @@ namespace CatQuarium.Editor
         {
             public List<Vector3> Vertices { get; } = new List<Vector3>();
             public List<int> Triangles { get; } = new List<int>();
+            /// Texture coordinates, only when the shapes bring their own. Otherwise the plan position is used.
+            public List<Vector2> Uvs { get; } = new List<Vector2>();
 
             // Corners are shared, so that slopes are lit smoothly.
+            private readonly bool _share;
             private readonly Dictionary<Vector3, int> _indices = new Dictionary<Vector3, int>();
+
+            public Strips(bool share = true)
+            {
+                _share = share;
+            }
+
+            /// A vertical face hanging from a top edge. Texture runs along the edge and up the face.
+            internal void AddWall(Vector3 from, Vector3 to, float height, Vector3 outward)
+            {
+                Vector3 fromDown = from + Vector3.down * height;
+                Vector3 toDown = to + Vector3.down * height;
+                Vector3 along = (to - from).normalized;
+                Vector2 Uv(Vector3 point) => new Vector2(Vector3.Dot(point, along), point.y);
+
+                Vector3[] corners = Vector3.Dot(Vector3.Cross(to - from, fromDown - from), outward) > 0f
+                    ? new[] { from, to, fromDown, to, toDown, fromDown }
+                    : new[] { from, fromDown, to, to, fromDown, toDown };
+                foreach (Vector3 corner in corners)
+                {
+                    Triangles.Add(Vertices.Count);
+                    Vertices.Add(corner);
+                    Uvs.Add(Uv(corner));
+                }
+            }
 
             internal void Add(params Vector3[] corners)
             {
                 foreach (Vector3 corner in corners)
                 {
-                    if (!_indices.TryGetValue(corner, out int index))
+                    if (!_share || !_indices.TryGetValue(corner, out int index))
                     {
                         index = Vertices.Count;
-                        _indices.Add(corner, index);
+                        if (_share)
+                        {
+                            _indices.Add(corner, index);
+                        }
+
                         Vertices.Add(corner);
                     }
 

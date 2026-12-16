@@ -58,6 +58,46 @@ namespace CatQuarium.Tests.EditMode
         }
 
         [Test]
+        public void PavementsStandAtTheGivenHeightWithSidesDownToTheGround()
+        {
+            RoadMesh mesh = Mesh(None);
+
+            mesh.AddPavements(2f, 0.2f);
+
+            Assert.That(mesh.Pavements.Vertices.All(vertex => Mathf.Abs(vertex.y - 0.2f) < 0.001f));
+            Assert.That(mesh.Kerbs.Vertices.Min(vertex => vertex.y), Is.EqualTo(0f).Within(0.001f));
+            Assert.That(mesh.Kerbs.Vertices.Max(vertex => vertex.y), Is.EqualTo(0.2f).Within(0.001f));
+            // Along the road's side, the kerb faces the road, and on the far side it faces away.
+            List<Vector3> v = mesh.Kerbs.Vertices;
+            for (int i = 0; i + 2 < v.Count; i += 3)
+            {
+                Vector3 normal = Vector3.Cross(v[i + 1] - v[i], v[i + 2] - v[i]).normalized;
+                Assert.That(Mathf.Abs(normal.y), Is.LessThan(0.001f));
+                float z = (v[i].z + v[i + 1].z + v[i + 2].z) / 3f;
+                if (Mathf.Abs(normal.z) > 0.5f && Mathf.Abs(Mathf.Abs(z) - 3f) < 0.01f)
+                {
+                    Assert.That(normal.z * Mathf.Sign(z), Is.LessThan(0f), "Kerb beside the road faces the road.");
+                }
+                else if (Mathf.Abs(normal.z) > 0.5f && Mathf.Abs(Mathf.Abs(z) - 5f) < 0.01f)
+                {
+                    Assert.That(normal.z * Mathf.Sign(z), Is.GreaterThan(0f), "Outer kerb faces away.");
+                }
+            }
+        }
+
+        [Test]
+        public void ARoadEndsSquareEvenWhenItIsMadeOfManyPieces()
+        {
+            RoadLine road = new RoadLine(
+                new[] { new Vector3(0f, 0f, 14f), new Vector3(0f, 0f, 7f), new Vector3(0f, 0f, 0f) }, 6f);
+
+            Assert.That(road.Clearance(new Vector3(0f, 0f, -0.5f)), Is.EqualTo(0.5f).Within(0.01f));
+            Assert.That(road.Clearance(new Vector3(2f, 0f, -1f)), Is.GreaterThan(0.9f));
+            Assert.That(road.Clearance(new Vector3(0f, 0f, 15f)), Is.EqualTo(1f).Within(0.01f));
+            Assert.That(road.Clearance(new Vector3(2f, 0f, 3f)), Is.LessThan(0f));
+        }
+
+        [Test]
         public void PeopleMayWalkOnTheRoadOnlyAtACrossing()
         {
             RoadMesh mesh = Mesh(None);
