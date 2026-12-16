@@ -55,9 +55,9 @@ Material:
     - _Wind_Line_Speed: 0.5
     - _Wind_Speed: 2
     m_Colors:
-    - _Color_Bottom: {r: 0.3662911, g: 0.58431375, b: 0.04705882, a: 1}
-    - _Color_Top: {r: 0.45584032, g: 0.92156863, b: 0, a: 1}
-    - _Wind_Line_Color: {r: 0.8017465, g: 0.9528302, b: 0.17528482, a: 0}
+    - _Color_Bottom: {r: 0.245, g: 0.395, b: 0.135, a: 1}
+    - _Color_Top: {r: 0.385, g: 0.615, b: 0.215, a: 1}
+    - _Wind_Line_Color: {r: 0.56, g: 0.695, b: 0.265, a: 0}
     - _Wind_Line_Contrast: {r: 0, g: 1, b: 0, a: 0}
     - _Wind_Line_Scale: {r: 200, g: 200, b: 0, a: 0}
   m_BuildTextureStacks: []

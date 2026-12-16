@@ -53,8 +53,8 @@ Material:
     - _Wind_Speed: 1
     - _Wind_Strength: 0.5
     m_Colors:
-    - _Color: {r: 0.38802752, g: 0.6792453, b: 0.0032039948, a: 0}
-    - _SSS_Color: {r: 0.49059695, g: 0.7372549, b: 0, a: 0}
+    - _Color: {r: 0.335, g: 0.535, b: 0.13, a: 0}
+    - _SSS_Color: {r: 0.435, g: 0.64, b: 0.14, a: 0}
     - _Wind_Direction: {r: 1, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

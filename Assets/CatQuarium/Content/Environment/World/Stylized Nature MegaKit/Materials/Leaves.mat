@@ -50,7 +50,7 @@ Material:
     - _Wind_Speed: 1
     - _Wind_Strength: 0.2
     m_Colors:
-    - _Color_A: {r: 1, g: 1, b: 1, a: 0}
+    - _Color_A: {r: 0.76, g: 0.8, b: 0.73, a: 0}
     - _Color_B: {r: 0, g: 0, b: 0, a: 0}
     - _Wind_Direction: {r: 1, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []

@@ -1896,8 +1896,9 @@ public static class ReserveBuilder
         return "water textures done";
     }
 
-    private static Material MakeWaterMaterial(string name, Color shallow, Color deep, float depthMax, float clarity, float tiling, float strength,
-        float flowSpeed, float foamEdge, float foamEdgeStrength, bool waves, float maxVisibility = 0.85f)
+    private static void MakeWaterMaterial(string name, Color shallow, Color deep, float depthMax, float clarity,
+        float tiling, float strength, float flowSpeed, float foamEdge, float foamEdgeStrength, bool waves,
+        float maxVisibility)
     {
         string path = WaterDir + "Materials/" + name + ".mat";
         var shader = Shader.Find("CatQuarium/Water");
@@ -1920,6 +1921,13 @@ public static class ReserveBuilder
         mat.SetFloat("_FlowSpeed", flowSpeed);
         mat.SetFloat("_FoamEdge", foamEdge);
         mat.SetFloat("_FoamEdgeStrength", foamEdgeStrength);
+        // Existing materials retain their saved surface settings when the shader defaults change.
+        foreach (string property in new[] { "_ReflectionStrength", "_ReflectionRoughness", "_SpecPower",
+                     "_SpecIntensity", "_Refraction", "_DepthBanding", "_RippleHighlight" })
+        {
+            mat.SetFloat(property, shader.GetPropertyDefaultFloatValue(shader.FindPropertyIndex(property)));
+        }
+
         mat.SetTexture("_NormalMap", AssetDatabase.LoadAssetAtPath<Texture2D>(WaterDir + "Textures/WaterNormal.png"));
         mat.SetTexture("_FoamTex", AssetDatabase.LoadAssetAtPath<Texture2D>(WaterDir + "Textures/WaterFoam.png"));
         var flow = AssetDatabase.LoadAssetAtPath<Texture2D>(WaterDir + "ReserveFlowMap.png");
@@ -1941,7 +1949,7 @@ public static class ReserveBuilder
 
         mat.renderQueue = 3000;
         EditorUtility.SetDirty(mat);
-        return mat;
+        AssetDatabase.SaveAssetIfDirty(mat);
     }
 
     /// Creates the three reserve water materials (reservoir, river, sea).
@@ -1953,10 +1961,12 @@ public static class ReserveBuilder
             return "shader CatQuarium/Water not found (compile error?)";
         }
 
-        MakeWaterMaterial("Water_Reservoir", new Color(0.20f, 0.52f, 0.52f), new Color(0.03f, 0.18f, 0.27f), 5f, 2.2f, 0.16f, 0.55f, 2f, 0.09f, 0.5f, false, 0.8f);
-        MakeWaterMaterial("Water_River", new Color(0.26f, 0.58f, 0.54f), new Color(0.05f, 0.24f, 0.30f), 2.0f, 0.9f, 0.30f, 0.85f, 2.4f, 0.1f, 0.7f, false, 0.72f);
-        MakeWaterMaterial("Water_Ocean", new Color(0.18f, 0.62f, 0.66f), new Color(0.02f, 0.15f, 0.30f), 9f, 3.2f, 0.12f, 0.6f, 2f, 0.7f, 0.8f, true);
-        AssetDatabase.SaveAssets();
+        MakeWaterMaterial("Water_Reservoir", new Color(0.30f, 0.73f, 0.68f), new Color(0.09f, 0.40f, 0.50f),
+            5f, 2.2f, 0.11f, 0.22f, 2f, 0.16f, 0.55f, false, 0.46f);
+        MakeWaterMaterial("Water_River", new Color(0.31f, 0.76f, 0.69f), new Color(0.10f, 0.46f, 0.52f),
+            2f, 0.9f, 0.19f, 0.36f, 2.4f, 0.14f, 0.66f, false, 0.5f);
+        MakeWaterMaterial("Water_Ocean", new Color(0.26f, 0.79f, 0.78f), new Color(0.07f, 0.34f, 0.57f),
+            9f, 3.2f, 0.09f, 0.29f, 2f, 0.42f, 0.72f, true, 0.44f);
         return "water materials done";
     }
 

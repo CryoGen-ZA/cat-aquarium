@@ -126,9 +126,16 @@ child colliders, and the terrain must have **Enable Tree Colliders** on. Their m
 on. The MegaKit meshes have no LODs, so a view over the whole forest is heavy; tree distance is 220 m and detail
 distance 75 m (**Terrain Settings**). Keep colliders off the waterline: a fishing cast stops at the first solid thing.
 
+Both common grass heights share `Stylized Nature MegaKit/Materials/Grass.mat`. Tune the root, tip and wind colours
+together, since the wind tint can cover most of a sunlit patch. `Leaves.mat` tints the low plants. Flowers add
+emission on top of the lit colour, so keep `Emissive Intensity` low. Tree species have separate leaf materials.
+
 **Water.** The shader is `Content/Environment/World/Water/Shaders/CatQuariumWater.shader`, used by the materials in
-`Water/Materials`. `WaterQuality` turns the global keyword `_CQ_WATER_SIMPLE` on when the active render pipeline asset
-has no depth or opaque texture, which switches the shader to its plain fallback.
+`Water/Materials`. `Depth band strength` blends a smooth depth gradient with soft bands. `Ripple highlights`
+controls the moving pale streaks independently of the sun glint. The streaks use the green noise channel of
+`WaterFoam.png`. Running `ReserveBuilder.WaterMaterials` resets the three palettes and surface settings.
+`WaterQuality` turns the global keyword `_CQ_WATER_SIMPLE` on when the active render pipeline asset has no depth
+or opaque texture. This keeps the moving highlights and uses a fixed depth without sampling the riverbed.
 
 The flow map is `Water/ReserveFlowMap.png`: red and green hold the flow direction times speed (0.5 is still), blue holds
 painted foam. Two tools edit it (both under **Cat-Quarium > Water**):
