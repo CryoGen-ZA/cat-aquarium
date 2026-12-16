@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace CatQuarium.Environment.Vehicles
@@ -20,6 +21,11 @@ namespace CatQuarium.Environment.Vehicles
         {
             Vector3 local = transform.InverseTransformPoint(position);
             return Mathf.Min(size.x * 0.5f - Mathf.Abs(local.x), size.y * 0.5f - Mathf.Abs(local.z));
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.DrawCube(transform.position, new Vector3(size.x, 1 , size.y));
         }
     }
 }

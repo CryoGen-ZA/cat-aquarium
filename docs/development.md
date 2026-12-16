@@ -123,8 +123,13 @@ Meadow, ForestFloor, Cliff and Trail. Paint trails with the Trail layer and the 
 **Plants.** The terrain's tree and detail palettes hold the MegaKit plants as prefabs in `Content/Environment/World/Reserve/Prefabs`
 (`RT_` trees, bushes and rocks, `RD_` details). Their colliders are on the prefab root, because terrain trees ignore
 child colliders, and the terrain must have **Enable Tree Colliders** on. Their materials have GPU instancing switched
-on. The MegaKit meshes have no LODs, so a view over the whole forest is heavy; tree distance is 220 m and detail
-distance 75 m (**Terrain Settings**). Keep colliders off the waterline: a fishing cast stops at the first solid thing.
+on. The MegaKit meshes have no LODs, so a view over the whole forest is heavy. Adjust tree and detail distance in
+**Terrain Settings**. Keep colliders off the waterline: a fishing cast stops at the first solid thing.
+
+`ReserveBuilder.TownVegetation` filled the gap between the original reserve planting and the town. It reads the
+road splines, house bounds and town NavMesh volume in the open FishingReserve scene. It adds to the current terrain
+and keeps new trunks outside the navigation volume. Use `--args '[false]'` to preview counts or `--args '[true]'`
+to save additions to `ReserveTerrain.asset`. If a road moves, clear its new route with the Terrain tools first.
 
 Both common grass heights share `Stylized Nature MegaKit/Materials/Grass.mat`. Tune the root, tip and wind colours
 together, since the wind tint can cover most of a sunlit patch. `Leaves.mat` tints the low plants. Flowers add
@@ -136,6 +141,12 @@ controls the moving pale streaks independently of the sun glint. The streaks use
 `WaterFoam.png`. Running `ReserveBuilder.WaterMaterials` resets the three palettes and surface settings.
 `WaterQuality` turns the global keyword `_CQ_WATER_SIMPLE` on when the active render pipeline asset has no depth
 or opaque texture. This keeps the moving highlights and uses a fixed depth without sampling the riverbed.
+
+At the river mouth, `Water_Ocean` draws first (queue 2999) and `Water_River` fades in over it (3000).
+Both materials share `_Mouth` (world XYZ at sea level and half width along X) and `_Upstream` (XZ displacement
+in metres). The shader calms the surf and softens the view of the submerged sandbar within this channel.
+If the outlet moves, update both materials and `ReserveBuilder.MakeWaterMaterial`. Place the start of the
+blend just upstream of every exposed step of the river mesh. A zero half width disables the blend.
 
 The flow map is `Water/ReserveFlowMap.png`: red and green hold the flow direction times speed (0.5 is still), blue holds
 painted foam. Two tools edit it (both under **Cat-Quarium > Water**):

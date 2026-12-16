@@ -561,7 +561,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a5a275ffb4e30ff9836b02dd8566090, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Environment.Vehicles.NoRidingZone
-  size: {x: 10, y: 11.5}
+  size: {x: 1.61, y: 1.2}
 --- !u!1 &6469845922687873954
 GameObject:
   m_ObjectHideFlags: 0

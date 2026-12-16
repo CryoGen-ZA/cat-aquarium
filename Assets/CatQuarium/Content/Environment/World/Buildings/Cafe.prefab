@@ -450,7 +450,7 @@ Transform:
   m_GameObject: {fileID: 4099128527493516686}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.75}
+  m_LocalPosition: {x: 6.84, y: 0, z: 0.144}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -468,7 +468,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a5a275ffb4e30ff9836b02dd8566090, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Environment.Vehicles.NoRidingZone
-  size: {x: 8, y: 11.5}
+  size: {x: 1.85, y: 2.4}
 --- !u!1 &4174082242400759585
 GameObject:
   m_ObjectHideFlags: 0

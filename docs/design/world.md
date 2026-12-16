@@ -15,8 +15,9 @@ skirting, dado and crown: the walls an upgrade removes carry theirs in a `Dressi
 shop's windows are real openings with clear glass (`Content/Environment/World/Materials/ShopGlass`); other buildings keep the opaque tinted Glass. Bake the lighting and the NavMesh again after changing the town.
 
 ## The nature reserve
-The reserve fills the rest of the map, west of the town gate: one 600 m terrain of meadow, forest, a mountain ridge, a
-reservoir behind a dam, a river and the sea. The town and its surroundings are left as they were.
+The reserve surrounds the town on a 600 m terrain of meadow, forest, a mountain ridge, a reservoir behind a dam,
+a river and the sea. Grass, wildflowers and low shrubs meet the lawns at the edge of town. Mixed groves flank the
+north road and the gate trail, with a more open meadow on the slope to the beach.
 
 **The way in.** Three trails leave the gate (a signpost at the fork names them): the **Mountain Pass** switchbacks up the
 east face of the ridge, crosses the saddle (a good lookout) and drops to the dam; the **River Trail** and the **Coast

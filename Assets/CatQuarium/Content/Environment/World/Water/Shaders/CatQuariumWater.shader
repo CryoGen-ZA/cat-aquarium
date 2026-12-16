@@ -49,6 +49,10 @@ Shader "CatQuarium/Water"
         _FlowCycle ("Flow cycle (s)", Float) = 1.4
         _FlowStrength ("Flow map influence", Range(0, 1)) = 1
 
+        [Header(River mouth)]
+        _Mouth ("Mouth centre (world XYZ) and X half width (m)", Vector) = (0, 0, 0, 0)
+        _Upstream ("Blend distance upstream (XZ metres)", Vector) = (0, 0, 0, 0)
+
         [Header(Ocean waves)]
         [Toggle(_WAVES)] _Waves ("Ocean waves", Float) = 0
         _WaveDir ("Wave travel direction (xz)", Vector) = (0, 1, 0, 0)
@@ -107,6 +111,8 @@ Shader "CatQuarium/Water"
                 float4 _IdleScroll;
                 float4 _FlowRect;
                 float4 _WaveDir;
+                float4 _Mouth;
+                float4 _Upstream;
                 float _DepthMax;
                 float _DepthBanding;
                 float _Clarity;
@@ -146,6 +152,7 @@ Shader "CatQuarium/Water"
                 float3 positionWS : TEXCOORD0;
                 float4 waveData : TEXCOORD1; // x phase, y bed depth, z wave mask, w wave number
                 half fogFactor : TEXCOORD2;
+                half2 mouth : TEXCOORD3; // x surface coverage, y suspended silt over the sandbar
             };
 
             // ---------------------------------------------------------------------------------------------
@@ -181,9 +188,32 @@ Shader "CatQuarium/Water"
                 Varyings o;
                 float3 p = TransformObjectToWorld(input.positionOS.xyz);
                 o.waveData = float4(input.uv1.y, input.uv1.x, input.uv0.x, input.uv0.y);
+                float coverage = 1.0;
+                float silt = 0.0;
+                // The river draws over the sea. Fade in along the current, starting just inside
+                // the stepped mesh edge. Keep waves outside the channel at full strength.
+                if (_Mouth.w > 0.0)
+                {
+                    float2 offset = p.xz - _Mouth.xz;
+                    float2 axis = _Upstream.xy;
+                    float along = dot(offset, axis) / max(dot(axis, axis), 0.0001);
+                    // The mouth cuts diagonally across the beach, then the river turns north.
+                    float channel = 1.0 - smoothstep(_Mouth.w, _Mouth.w * 1.5, abs(offset.x));
+                    float sheltered = channel * smoothstep(-1.4, 0.0, along);
+                    silt = sheltered * (1.0 - smoothstep(1.0, 2.0, along));
+                    #if defined(_WAVES)
+                        o.waveData.z *= 1.0 - sheltered;
+                        // Retire the underlying layer at the upstream end of the overlap.
+                        coverage = 1.0 - channel * smoothstep(0.8, 1.4, along);
+                    #else
+                        // The east bank rises faster than the centre. Keep the water at its collider height.
+                        float rise = smoothstep(0.15, 0.4, p.y - _Mouth.y);
+                        coverage = lerp(1.0, max(smoothstep(0.0, 1.0, along), rise), channel);
+                    #endif
+                }
                 #if defined(_WAVES)
                     float depth = input.uv1.x;
-                    float mask = input.uv0.x;
+                    float mask = o.waveData.z;
                     float theta = input.uv1.y - _WaveOmega * _Time.y;
                     float amp = WaveAmpAt(depth, mask);
                     float sharp = WaveSharpAt(depth);
@@ -200,6 +230,7 @@ Shader "CatQuarium/Water"
                 o.positionWS = p;
                 o.positionCS = TransformWorldToHClip(p);
                 o.fogFactor = ComputeFogFactor(o.positionCS.z);
+                o.mouth = half2(coverage, silt);
                 return o;
             }
 
@@ -326,14 +357,18 @@ Shader "CatQuarium/Water"
                 lit = min(lit, 1.25);
 
                 // Soft transitions keep the bands stable as the surface moves over the bed.
-                float depth01 = saturate(depthV / max(_DepthMax, 0.01));
+                // Soften the submerged step at the wading bar without moving the visible shoreline.
+                float silt = input.mouth.y * smoothstep(0.15, 0.5, depthV);
+                float colourDepth = lerp(depthV, 0.85, silt);
+                float depth01 = saturate(colourDepth / max(_DepthMax, 0.01));
                 float bands = 0.32 * smoothstep(0.10, 0.18, depth01)
                             + 0.38 * smoothstep(0.36, 0.46, depth01)
                             + 0.30 * smoothstep(0.72, 0.86, depth01);
                 float deep = lerp(depth01, bands, _DepthBanding);
                 half3 waterCol = lerp(_ShallowColor.rgb, _DeepColor.rgb, deep) * lit;
-                float vis = exp(-depthV / max(_Clarity, 0.01)) * _MaxVisibility;
+                float vis = exp(-colourDepth / max(_Clarity, 0.01)) * _MaxVisibility;
                 half3 bed = scene * lerp(half3(1, 1, 1), _ShallowColor.rgb * 1.6, depth01);
+                bed = lerp(bed, _FoamColor.rgb * lit * 0.55, silt);
                 half3 col = lerp(waterCol, bed, vis);
                 #if defined(_WAVES)
                     // Keep the rolling crests distinct even with a matte surface.
@@ -377,12 +412,12 @@ Shader "CatQuarium/Water"
 
                 float alpha = saturate(depthV / max(_ShoreFade, 0.001));
                 #if defined(_CQ_WATER_SIMPLE)
-                    alpha = max(alpha * 0.82, foam);
+                    alpha = max(alpha * lerp(0.82, 1.0, silt), foam);
                 #endif
                 alpha = saturate(max(alpha, foam * smoothstep(0.0, 0.03, depthV)));
 
                 col = MixFog(col, input.fogFactor);
-                return half4(col, alpha);
+                return half4(col, alpha * input.mouth.x);
             }
             ENDHLSL
         }

@@ -7,7 +7,7 @@ using UnityEngine.Splines;
 
 /// One-shot builder for the nature reserve (terrain shape, layers, trails, water meshes, foliage).
 /// Run each stage with: unity command script run --file AgentScripts/Reserve/ReserveBuilder.cs --entry ReserveBuilder.Heights
-/// Every stage starts from the original terrain snapshot (see Snapshot.cs), so it can be repeated safely.
+/// The original stages use the terrain snapshot (see Snapshot.cs). TownVegetation adds to the live terrain.
 public static class ReserveBuilder
 {
     private const string Scratch = "/tmp/claude-1000/s/299732456749/scratchpad/";
@@ -22,7 +22,7 @@ public static class ReserveBuilder
     private const float CrestY = 30.5f;
     private const float OceanY = 12.0f;
 
-    // ---- the city is never edited: rectangle plus a feather
+    // ---- city mask for the original reserve stages: rectangle plus a feather
     private const float CityX0 = 400f, CityX1 = 700f, CityZ0 = 130f, CityZ1 = 330f, CityFeather = 20f;
 
     // ---- layout (world X, Z in metres)
@@ -1947,7 +1947,12 @@ public static class ReserveBuilder
             mat.DisableKeyword("_WAVES");
         }
 
-        mat.renderQueue = 3000;
+        // Start the blend just inland of the river grid's diagonal cut. The sea is the lower layer
+        // even when viewed from upstream, so transparent distance sorting must not swap the pair.
+        bool mouth = name == "Water_River" || name == "Water_Ocean";
+        mat.SetVector("_Mouth", mouth ? new Vector4(182f, OceanY, 105.25f, 12f) : Vector4.zero);
+        mat.SetVector("_Upstream", mouth ? new Vector4(-4.5f, 5.4f, 0f, 0f) : Vector4.zero);
+        mat.renderQueue = name == "Water_Ocean" ? 2999 : 3000;
         EditorUtility.SetDirty(mat);
         AssetDatabase.SaveAssetIfDirty(mat);
     }
@@ -2990,6 +2995,220 @@ public static class ReserveBuilder
         AssetDatabase.SaveAssetIfDirty(td);
         UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
         return log + "vegetation applied in " + sw.ElapsedMilliseconds + " ms";
+    }
+
+    // ------------------------------------------------------------------------------------------------
+    // Town outskirts. Use the saved terrain rather than rebuilding the reserve from the original snapshot.
+
+    /// Adds planting to the gap left around town by Vegetation. Pass false to preview the counts.
+    public static string TownVegetation(bool apply)
+    {
+        var terrain = Terrain.activeTerrain;
+        var td = terrain ? terrain.terrainData : null;
+        var nav = UnityEngine.Object.FindAnyObjectByType<Unity.AI.Navigation.NavMeshSurface>();
+        if (EditorApplication.isPlaying || !td || !nav || AssetDatabase.GetAssetPath(td) != TerrainDir + "ReserveTerrain.asset"
+            || terrain.transform.position != Vector3.zero || td.size.x != Size || td.size.z != Size)
+        {
+            throw new InvalidOperationException("Open FishingReserve in Edit Mode.");
+        }
+
+        var trees = td.treePrototypes;
+        var details = td.detailPrototypes;
+        if (trees.Length < TreeMesh.Length || details.Length < DetailMesh.Length || td.alphamapLayers < 8)
+        {
+            throw new InvalidOperationException("Check the reserve terrain palettes.");
+        }
+        for (int k = 0; k < TreeMesh.Length; k++)
+        {
+            if (trees[k].prefab.name != "RT_" + TreeMesh[k]) throw new InvalidOperationException("Check tree palette.");
+        }
+        for (int k = 0; k < DetailMesh.Length; k++)
+        {
+            if (details[k].prototype.name != "RD_" + DetailMesh[k]) throw new InvalidOperationException("Check detail palette.");
+        }
+
+        // The middle blocks and park are landscaped by hand. Include houses projecting past the street grid.
+        var plots = new List<Bounds> { new Bounds(new Vector3(503f, 0f, 230f), new Vector3(116f, 0f, 104f)) };
+        foreach (var r in UnityEngine.Object.FindObjectsByType<MeshRenderer>())
+        {
+            if (!r.transform.root.name.StartsWith("PFB_House")) continue;
+            var b = r.bounds;
+            b.center = new Vector3(b.center.x, 0f, b.center.z);
+            plots.Add(b);
+        }
+
+        // Sample the actual road splines, including the curved road that leaves town to the north.
+        var verges = new List<Vector3>();
+        foreach (var road in UnityEngine.Object.FindObjectsByType<CatQuarium.Environment.World.Road>())
+        {
+            float radius = road.Width * 0.5f + road.PavementWidth;
+            foreach (var spline in road.GetComponent<SplineContainer>().Splines)
+            {
+                int steps = Mathf.CeilToInt(spline.GetLength());
+                for (int k = 0; k <= steps && steps > 0; k++)
+                {
+                    var p = road.transform.TransformPoint(spline.EvaluatePosition(k / (float)steps));
+                    if (p.z < CityZ0 - CityFeather || p.z > CityZ1 + CityFeather) continue;
+                    verges.Add(new Vector3(p.x, radius, p.z));
+                }
+            }
+        }
+
+        int res = td.detailResolution;
+        float cell = Size / res;
+        int x0 = (int)((CityX0 - CityFeather) / cell), z0 = (int)((CityZ0 - CityFeather) / cell);
+        int width = res - x0, height = Mathf.CeilToInt((CityZ1 + CityFeather) / cell) - z0;
+        var clearance = new float[height, width];
+        var layers = new int[13][,]; // grass through ferns, in DetailMesh order
+        var changed = new bool[layers.Length];
+        for (int k = 0; k < layers.Length; k++)
+        {
+            layers[k] = td.GetDetailLayer(x0, z0, width, height, k);
+        }
+
+        int alpha = td.alphamapResolution;
+        var paint = td.GetAlphamaps(0, 0, alpha, alpha);
+        var navBounds = new Bounds(nav.transform.TransformPoint(nav.center), nav.size);
+        var list = new List<TreeInstance>(td.treeInstances);
+        int added = 0, trunks = 0, shrubs = 0;
+        float Grove(float x, float z) => Sm(0.38f, 0.66f, Fbm(x / 31f, z / 31f, 811, 3));
+
+        for (int j = 0; j < height; j++)
+        {
+            for (int i = 0; i < width; i++)
+            {
+                float x = (x0 + i + 0.5f) * cell, z = (z0 + j + 0.5f) * cell;
+                if (EditWeight(x, z) >= 0.2f) continue;
+                int ax = (int)(x / Size * alpha), az = (int)(z / Size * alpha);
+                if (paint[az, ax, 1] + paint[az, ax, 4] + paint[az, ax, 5] < 0.85f) continue;
+                float h = td.GetInterpolatedHeight(x / Size, z / Size);
+                if (h < OceanY + 1.8f || td.GetSteepness(x / Size, z / Size) > 35f) continue;
+
+                var point = new Vector3(x, 0f, z);
+                float dist = float.MaxValue;
+                foreach (var b in plots) dist = Mathf.Min(dist, b.SqrDistance(point));
+                float garden = Mathf.Sqrt(dist);
+                if (garden < 2.6f) continue;
+                float gap = garden;
+                foreach (var v in verges)
+                {
+                    if (Mathf.Abs(x - v.x) > 17f || Mathf.Abs(z - v.z) > 17f) continue;
+                    gap = Mathf.Min(gap, Mathf.Sqrt((x - v.x) * (x - v.x) + (z - v.z) * (z - v.z)) - v.y);
+                }
+                // The dirt track between the street and the fork is painted directly on the ground.
+                if (x < 446f) gap = Mathf.Min(gap, Mathf.Abs(z - 239f) - 2.7f);
+                if (gap < 1.25f) continue;
+                clearance[j, i] = gap;
+
+                float wild = Sm(3f, 20f, garden);
+                float dunes = 1f - Sm(15f, 18f, h);
+                float patches = Fbm(x / 14f, z / 14f, 703, 2);
+                float cover = Sm(1.25f, 4f, gap) * Sm(2.6f, 8f, garden);
+                // Break up the meadow, with wider clearings on the slope facing the sea.
+                float breaks = Sm(0.42f, 0.78f, VNoise(x / 15f, z / 15f, 715));
+                float grass = cover * (0.3f + 0.7f * wild) * (1f - 0.75f * dunes);
+                grass *= 1f - breaks * Mathf.Lerp(0.78f, 0.4f, Sm(148f, 185f, z));
+                float grove = Grove(x, z);
+                float meadow = grass * (1f - 0.5f * grove);
+
+                void Plant(int k, float density)
+                {
+                    int n = (int)(density + Hash(x0 + i, z0 + j, 90 + k));
+                    if (n <= layers[k][j, i]) return;
+                    added += n - layers[k][j, i];
+                    changed[k] = true;
+                    layers[k][j, i] = n;
+                }
+
+                Plant(0, grass * (0.64f + 0.8f * VNoise(x / 9f, z / 9f, 701)));
+                Plant(1, meadow * Sm(0.5f, 0.72f, patches));
+                Plant(2, meadow * Sm(0.55f, 0.78f, Fbm(x / 11f, z / 11f, 709, 2)));
+                Plant(4, cover * dunes * Sm(0.4f, 0.65f, patches));
+                Plant(5, meadow * Sm(0.62f, 0.82f, Fbm(x / 16f, z / 16f, 711, 2)) * 0.8f);
+                for (int f = 0; f < 5; f++)
+                {
+                    float blooms = VNoise(x / 6.5f, z / 6.5f, 720 + f * 11);
+                    Plant(6 + f, meadow * Sm(0.74f, 0.89f, blooms));
+                }
+                if (gap > 2.5f && h > 19f)
+                {
+                    Plant(11, grass * grove * Sm(0.54f, 0.8f, patches) * 0.22f);
+                    Plant(12, grass * grove * Sm(0.58f, 0.76f, 1f - patches) * 0.3f);
+                }
+            }
+        }
+
+        // Separate trunks from the baked pedestrian area. Small flowering bushes soften the edge of the lawns.
+        var rng = new System.Random(4267);
+        void Place(float x, float z, bool tree, int prototype = -1)
+        {
+            if (x > Size - (tree ? 4f : 2f) || z >= (z0 + height) * cell) return;
+            float gap = clearance[(int)(z / cell) - z0, (int)(x / cell) - x0];
+            if (gap < (tree ? 5.8f : 3f)) return;
+            float h = td.GetInterpolatedHeight(x / Size, z / Size);
+            if (h < (tree ? 17f : 15.5f)) return;
+            var p = new Vector3(x, navBounds.center.y, z);
+            if (tree && navBounds.SqrDistance(p) < 4f) return;
+            if (prototype < 0)
+            {
+                float grove = Grove(x, z);
+                float chance = tree ? 0.10f + 0.58f * grove : 0.07f + 0.19f * grove;
+                if (rng.NextDouble() > chance) return;
+                if (tree)
+                {
+                    int pick = PickWeighted(rng, 45, 30, 15, 10);
+                    prototype = pick == 0 ? TCommon + rng.Next(3) : pick == 1 ? TPine + rng.Next(3)
+                        : pick == 2 ? TBirch + rng.Next(3) : TCherry;
+                }
+                else prototype = TBush + PickBush(rng);
+            }
+
+            bool small = !tree && (gap < 7f || navBounds.Contains(p));
+            var plant = MakeTree(rng, x, z, prototype, small ? 0.4f : 0.73f, small ? 0.62f : 1.12f);
+            plant.position.y = h / td.size.y;
+            // Draw all random values before testing existing instances so a repeat uses the same candidates.
+            if (EditWeight(x, z) >= 0.2f) return;
+            float spacing = tree ? 5.4f : 2f;
+            foreach (var other in list)
+            {
+                Vector3 d = (other.position - plant.position) * Size;
+                if (d.x * d.x + d.z * d.z < spacing * spacing) return;
+            }
+            list.Add(plant);
+            if (tree) trunks++;
+            else shrubs++;
+        }
+
+        void Scatter(bool tree, float step)
+        {
+            for (float row = z0 * cell; row < CityZ1 + CityFeather; row += step)
+            {
+                for (float col = x0 * cell; col < Size; col += step)
+                {
+                    Place(col + (float)rng.NextDouble() * step, row + (float)rng.NextDouble() * step, tree);
+                }
+            }
+        }
+
+        Scatter(true, 5.4f);
+        // Stagger two broadleaf trees either side of the gate track, keeping the signpost visible.
+        Place(414f, 249f, true, TCommon + 1);
+        Place(418.5f, 229.5f, true, TCommon);
+        Scatter(false, 3.6f);
+        if (apply && trunks + shrubs + added > 0)
+        {
+            Undo.RegisterCompleteObjectUndo(td, "Plant town outskirts");
+            if (trunks + shrubs > 0) td.SetTreeInstances(list.ToArray(), false);
+            for (int k = 0; k < layers.Length; k++)
+            {
+                if (changed[k]) td.SetDetailLayer(x0, z0, k, layers[k]);
+            }
+            EditorUtility.SetDirty(td);
+            AssetDatabase.SaveAssetIfDirty(td);
+            terrain.Flush();
+            SceneView.RepaintAll();
+        }
+        return $"{(apply ? "Added" : "Preview")}: {trunks} trees, {shrubs} bushes, {added} details.";
     }
 
     // ------------------------------------------------------------------------------------------------
