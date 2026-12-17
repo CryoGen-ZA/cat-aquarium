@@ -6,13 +6,14 @@
 A grid of streets with pavements and crossings, shops, apartment blocks, houses, a park with a fountain, street trees,
 benches and parked cars. Every shop with a sign can be entered: the Fish Shop, Hardware, Cafe, Books, Florist, Toys and the Pawn Shop (see [Shop interiors](#shop-interiors)). Street lamps light at night. The cars do not move.
 
-The buildings, lamps, benches, bins and trees are ProBuilder meshes (one combined `Kit` mesh per object), built by
-`Editor/TownBuilder.cs` from the footprints, openings and awnings the plain-box versions had. **Cat-Quarium > Rebuild
-Town** rebuilds any that have no `Kit` yet. The Fish Shop got a new facade (frame, plinth, cornice, awnings) and an `InteriorKit` mesh (floorboards, skirting,
-dado and crown mouldings, ceiling beams, pendant fittings, bay markings, desk, rod and crate rack detail); its walls,
-colliders, wings and fittings are the originals, so the upgrade gates are untouched. Every room face has its own
-skirting, dado and crown: the walls an upgrade removes carry theirs in a `Dressing` child, so it goes with them. The
-shop's windows are real openings with clear glass (`Content/Environment/World/Materials/ShopGlass`); other buildings keep the opaque tinted Glass. Bake the lighting and the NavMesh again after changing the town.
+**Cat-Quarium > Rebuild Town** in `Editor/TownBuilder.cs` builds ProBuilder `Kit` meshes for the original
+houses and street furniture. Bake the lighting and the NavMesh again after changing the town layout.
+
+The Fish Shop is the [aquarium prefab](../development.md#editing-the-aquarium). Its 12 × 14 m main building has
+a 6 × 10 m east wing and a 9 × 14 m west wing. The west wing contains two shop bays and a two-stage breeding room.
+Each store expansion removes a partition with its mouldings, uncovers a window, takes down its To Let sign and
+lights the newly usable floor. Breeding upgrades remove the backroom door and then the nursery partition.
+The five windows use clear `ShopGlass` and stay reserved for light and visibility when placing wall decorations.
 
 ## The nature reserve
 The reserve surrounds the town on a 600 m terrain of meadow, forest, a mountain ridge, a reservoir behind a dam,
@@ -64,7 +65,7 @@ in turn (`ShopNpc`, lines in `Content/Environment/Npc/Config/Shops/`). Shopkeepe
 
 Each interior sits inside the old block, so the footprints are unchanged. Walls, the doorway and the furniture have their
 own colliders (under `Interior/InteriorColliders`); the interior is marked not walkable for the NavMesh, so townsfolk and
-customers never go in, and a `NoRidingZone` covers the room and its doorstep. The Fish Shop is separate and hand-built.
+customers never go in, and a `NoRidingZone` covers the room and its doorstep. The Fish Shop uses its own modular interior.
 
 Made by **Cat-Quarium > Build Shop Interiors** (`Scripts/Editor/TownInteriors.cs`), once per building: it removes the core and
 the door leaf from the building's `Kit` mesh, adds an `Interior` object and an `InteriorKit` mesh, and skips a building that

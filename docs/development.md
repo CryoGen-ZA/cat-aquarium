@@ -98,10 +98,35 @@ sprint, are under **Swimming** in `Content/Aquatics/Fishing/Config/Fishing.asset
 usual. Nothing regenerates it. The prefabs, materials and terrain in `Content/` are ordinary assets, edited by hand
 too.
 
-The shops and houses (not the Fish Shop) are prefabs in `Content/Environment/World/Buildings`, made by **Cat-Quarium >
-Convert Buildings To Prefabs**; edit a building by editing its prefab (houses of one shape share a prefab, with their own
-wall colours per instance). Each carries a `DoorStop` delivery stop. Rebuild Town and Build Shop Interiors act on scene
-objects, so they no longer reach converted buildings.
+The shops and houses are prefabs in `Content/Environment/World/Buildings`. Houses of one shape share a prefab, with
+their own wall colours per instance. **Cat-Quarium > Convert Buildings To Prefabs** converts the six NPC shops
+and the houses, each with a `DoorStop` delivery stop. It skips buildings already connected to prefabs.
+
+### Editing the aquarium
+
+`Town/Fish Shop` is an instance of `PFB_Aquarium.prefab`. Its `Model/Aquarium` child is one linked FBX.
+To update the artwork, export the whole building with all upgrade parts visible to
+`Content/Environment/World/Buildings/Aquarium/Aquarium.fbx`. Keep the existing `.meta` file, building origin,
+dimensions and material names (`Aquarium_Painted` and `ShopGlass`). Unity updates the existing model in place.
+Leave the model linked and keep its meshes together.
+
+`UpgradeGate` matches each **Model Part** to an object or group anywhere under `Model`. Each name should be unique.
+You can reorder or regroup objects. If you rename a part, update the matching field on the prefab.
+
+| Upgrade | Objects hidden when purchased |
+| --- | --- |
+| Store expansion 1 | `Store_1_Partition`, `Store_1_Shutters` |
+| Store expansion 2 | `Store_2_Partition`, `Store_2_Shutters` |
+| Store expansion 3 | `Store_3_Partition`, `Store_3_Shutters` |
+| Breeding room 1 | `Breeding_1_Door` |
+| Breeding room 2 | `Breeding_2_Partition` |
+
+`BuildArea` automatically reserves the bounds of each window renderer named `Pane_*` under `Model`.
+Unity owns the colliders, navigation obstacles, lights, labels and tank positions. If you move a wall or opening,
+adjust its gameplay objects in the prefab too. Keep the tank list in save-game order. The scene supplies the
+day clock, the terminal's FishNet scene ID and the separate rotating open/closed sign.
+
+### Layout changes
 
 After changing the layout:
 - **Cat-Quarium > Bake NavMesh** after moving anything people walk on or around. It bakes the whole shop as open and

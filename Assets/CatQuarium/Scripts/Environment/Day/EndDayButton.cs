@@ -34,7 +34,9 @@ namespace CatQuarium.Environment.Day
                 _cycle = FindAnyObjectByType<DayCycle>();
             }
 
-            Show(_cycle != null && _cycle.Phase == DayPhase.Night);
+            // The shop can enable before DayCycle.Awake creates its timeline.
+            // The first DayPhaseChanged event updates the button once the clock starts.
+            Show(_cycle != null && _cycle.didAwake && _cycle.Phase == DayPhase.Night);
         }
 
         private void OnPhaseChanged(DayPhaseChanged time)

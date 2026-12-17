@@ -33,14 +33,16 @@ namespace CatQuarium.Aquatics.Breeding
 
         private void OnEnable()
         {
+            // A freshly placed aquarium prefab has no reference to the scene's clock.
+            if (cycle == null) cycle = FindAnyObjectByType<DayCycle>();
             BusinessUpgrades.AnyChanged += Open;
-            cycle.Ending += Breed;
+            if (cycle != null) cycle.Ending += Breed;
         }
 
         private void OnDisable()
         {
             BusinessUpgrades.AnyChanged -= Open;
-            cycle.Ending -= Breed;
+            if (cycle != null) cycle.Ending -= Breed;
         }
 
         /// The tank in a spot, or null if there is none.

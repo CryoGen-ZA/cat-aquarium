@@ -24,8 +24,16 @@ namespace CatQuarium.Shop.Building
         [SerializeField] private Section[] sections = Array.Empty<Section>();
         [Tooltip("Windows, which nothing may be hung over.")]
         [SerializeField] private Renderer[] windows = Array.Empty<Renderer>();
+        [Tooltip("Also reserve the bounds of all Pane_ renderers in this model.")]
+        [SerializeField] private Transform windowSource;
 
         private readonly HashSet<Transform> _bareWalls = new HashSet<Transform>();
+        private Renderer[] _modelWindows;
+
+        private void OnEnable()
+        {
+            _modelWindows = null;
+        }
 
         /// Which sections are open.
         public int OpenLevel { get; set; }
@@ -60,7 +68,20 @@ namespace CatQuarium.Shop.Building
         /// Whether any of a box of space takes in a window.
         public bool CoversWindow(Bounds space)
         {
-            foreach (Renderer window in windows)
+            if (IntersectsWindow(windows, space)) return true;
+            if (windowSource == null) return false;
+
+            if (_modelWindows == null || !Application.isPlaying)
+            {
+                _modelWindows = Array.FindAll(windowSource.GetComponentsInChildren<Renderer>(true),
+                    renderer => renderer.name.StartsWith("Pane_", StringComparison.Ordinal));
+            }
+            return IntersectsWindow(_modelWindows, space);
+        }
+
+        private static bool IntersectsWindow(Renderer[] panes, Bounds space)
+        {
+            foreach (Renderer window in panes)
             {
                 if (window != null && window.bounds.Intersects(space)) return true;
             }

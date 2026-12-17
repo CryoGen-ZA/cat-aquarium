@@ -12,6 +12,8 @@ namespace CatQuarium.Shop.Upgrades
         public struct Part
         {
             public GameObject Target;
+            [Tooltip("Optional object or group name inside the imported model. Follows the same rule as Target.")]
+            public string ModelPart;
             public UpgradeKind Kind;
             public int Level;
             [Tooltip("Present once owned, rather than until then.")]
@@ -20,10 +22,46 @@ namespace CatQuarium.Shop.Upgrades
 
         [SerializeField] private Part[] parts = Array.Empty<Part>();
         [SerializeField] private BuildArea floor;
+        [Tooltip("Prefab-owned parent of the linked building model.")]
+        [SerializeField] private Transform modelRoot;
+
+        private readonly List<Part> _resolved = new List<Part>();
+
+        // Keep all transforms, including the exporter's axis and unit conversion, inside the FBX.
+        // The name survives reordering, regrouping and replacement of imported sub-assets.
+        private IEnumerable<Part> ResolveParts()
+        {
+            Transform[] nodes = modelRoot != null
+                ? modelRoot.GetComponentsInChildren<Transform>(true)
+                : Array.Empty<Transform>();
+
+            foreach (Part part in parts)
+            {
+                yield return part;
+                if (string.IsNullOrEmpty(part.ModelPart)) continue;
+
+                bool found = false;
+                foreach (Transform node in nodes)
+                {
+                    if (node.name != part.ModelPart) continue;
+                    Part visual = part;
+                    visual.Target = node.gameObject;
+                    found = true;
+                    yield return visual;
+                }
+
+                if (!found)
+                {
+                    Debug.LogWarning($"Shop model is missing '{part.ModelPart}' for {part.Kind} {part.Level}.", this);
+                }
+            }
+        }
 
         private void OnEnable()
         {
-            // Or what hangs on one would be left in mid air once it is bought away.
+            _resolved.Clear();
+            _resolved.AddRange(ResolveParts());
+            // Only gameplay targets carry wall colliders. The model stays visual-only.
             foreach (Part part in parts)
             {
                 if (!part.WhenOwned)
@@ -45,7 +83,8 @@ namespace CatQuarium.Shop.Upgrades
         /// Adds what stands in the way until bought, so that paths can be worked out as if it all were.
         public void GetBarriers(List<GameObject> into)
         {
-            foreach (Part part in parts)
+            // Lighting and navigation baking also run in Edit Mode, before OnEnable.
+            foreach (Part part in ResolveParts())
             {
                 if (!part.WhenOwned)
                 {
@@ -56,7 +95,7 @@ namespace CatQuarium.Shop.Upgrades
 
         private void Apply(BusinessUpgrades owned)
         {
-            foreach (Part part in parts)
+            foreach (Part part in _resolved)
             {
                 bool has = owned != null && owned.Level(part.Kind) >= part.Level;
                 part.Target.SetActive(has == part.WhenOwned);
