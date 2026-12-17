@@ -100,7 +100,7 @@ GameObject:
   m_Component:
   - component: {fileID: 650369859741417848}
   m_Layer: 0
-  m_Name: Toys
+  m_Name: PFB_Toys
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1231,6 +1231,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 84bf6191843b16ff1b2cc58e8ac73367, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 9f6c39277c4a2e7b18f3483fc57f9ad1, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 84bf6191843b16ff1b2cc58e8ac73367, type: 3}
+      propertyPath: 'm_Materials.Array.data[8]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 18800b7e54b6445d8802871d762340e8, type: 2}
     - target: {fileID: 919132149155446097, guid: 84bf6191843b16ff1b2cc58e8ac73367, type: 3}
       propertyPath: m_Name
       value: Building_1_1

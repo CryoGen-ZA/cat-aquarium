@@ -47,6 +47,10 @@ Layouts are the `.uxml` files in each feature's `UI/` folder under `Content/` (t
 change colours and sizes in `Game.uss` (screens) and `WorldText.uss` (signs and crate labels). Scripts find elements by
 name, so keep the names when editing a layout. The developer console keeps its own styles in `Content/Core/DevConsole/`.
 
+Sign and crate-label text (`.sign`, `.crate-label`) is lit: `WorldText.uss` gives it the `WorldTextLit` material
+(`Content/Core/UI/Shaders/`), a UI Shader Graph that applies the sun, lamps, shadows and ambient light to the text.
+Speech bubbles and the register screen stay unlit on purpose so they remain readable at night.
+
 ## Tuning
 Each feature keeps its settings in a `Config/` folder under `Content/`: `TownNpc` (how the townsfolk wander),
 `PlayerMovement`, `Fishing` (cast, bite and reel values, bucket size, mutation chance and the fish list) and one asset per

@@ -9,10 +9,12 @@
 }
 
 .sign {
+    -unity-material: url("project:///Assets/CatQuarium/Content/Core/UI/Shaders/WorldTextLit.mat");
     -unity-text-auto-size: best-fit 10px 64px;
 }
 
 .crate-label {
+    -unity-material: url("project:///Assets/CatQuarium/Content/Core/UI/Shaders/WorldTextLit.mat");
     padding: 2px;
     -unity-text-auto-size: best-fit 6px 40px;
 }
