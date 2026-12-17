@@ -173,7 +173,8 @@ float HenyeyGreenstein(float cosine, float g)
     return (1.0 - g2) / (4.0 * PI * pow(max(1.0 + g2 - 2.0 * g * cosine, 1e-4), 1.5));
 }
 
-float CloudBody(float3 position, float lod, bool detail)
+// `detailBlur` is how far the march steps outgrow the detail texels, so detail they cannot resolve fades out.
+float CloudBody(float3 position, float lod, bool detail, float detailBlur)
 {
     float height = saturate((position.y - _CloudBase) / (_CloudTop - _CloudBase));
     // A flat-ish base that thickens quickly, and a rounded top.
@@ -190,7 +191,15 @@ float CloudBody(float3 position, float lod, bool detail)
     float threshold = lerp(0.78, 0.38, _CloudCoverage);
 
 #if defined(_CQ_CLOUDS_STYLIZED)
-    // Chunky: no fine detail, and an edge that is hard rather than a slow fade.
+    // Chunky: an edge that is hard rather than a slow fade. A little fine noise rounds off the flat facets that the
+    // coarse shape texture leaves when it is stretched across the sky.
+    if (detail)
+    {
+        float3 fine = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail,
+            position / _CloudDetailTile + _CQ_DetailScroll.xyz, lod).rgb;
+        noise += (dot(fine, float3(0.625, 0.25, 0.125)) - 0.5) * 0.3 * (1.0 - saturate(detailBlur / 2.0));
+    }
+
     float body = (noise * profile - (threshold + 0.06)) / (1.0 - threshold);
     return smoothstep(0.0, _StylizedSoftness, body);
 #else
@@ -199,7 +208,7 @@ float CloudBody(float3 position, float lod, bool detail)
     {
         float3 fine = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail,
             position / _CloudDetailTile + _CQ_DetailScroll.xyz, lod).rgb;
-        float erosion = dot(fine, float3(0.625, 0.25, 0.125)) * _CloudDetailAmount;
+        float erosion = dot(fine, float3(0.625, 0.25, 0.125)) * _CloudDetailAmount * (1.0 - saturate(detailBlur / 2.0));
         body = saturate((body - erosion) / (1.0 - erosion));
     }
 
@@ -225,7 +234,7 @@ float LightDepth(float3 position, float3 lightDir, int steps, float stretch)
     for (int i = 0; i < steps; i++)
     {
         float3 probe = position + lightDir * (travelled + 0.5 * segment);
-        depth += CloudBody(probe, 1.0, false) * segment;
+        depth += CloudBody(probe, 1.0, false, 0.0) * segment;
         travelled += segment;
         segment *= 2.2;
     }
@@ -262,6 +271,7 @@ float MarchClouds(float3 dir, float2 pixel, CloudLight light, out float3 scatter
     float stepLength = min((leave - enter) / steps, _CloudMaxStep);
     float jitter = InterleavedGradientNoise(pixel);
     float pixelSize = 1.2 / _ScreenParams.y;
+    float detailBlur = log2(max(stepLength / (_CloudDetailTile / 32.0), 1.0));
     float cosine = dot(dir, light.direction);
     // A low sun shines through a long run of cloud, so its test ray is stretched to reach it.
     float stretch = lerp(4.0, 1.0, saturate(light.direction.y * 2.5));
@@ -282,8 +292,9 @@ float MarchClouds(float3 dir, float2 pixel, CloudLight light, out float3 scatter
     {
         float t = enter + (i + jitter) * stepLength;
         float3 position = camera + dir * t;
-        float lod = clamp(log2(max(t * pixelSize / (_CloudShapeTile / 64.0), 1.0)), 0.0, 4.0);
-        float body = CloudBody(position, lod, true);
+        // Far steps are long, so the noise is read from a coarser mip, or the jitter shows up as hatching.
+        float lod = clamp(log2(max(max(t * pixelSize, stepLength) / (_CloudShapeTile / 64.0), 1.0)), 0.0, 4.0);
+        float body = CloudBody(position, lod, true, detailBlur);
         if (body <= 0.001)
         {
             continue;

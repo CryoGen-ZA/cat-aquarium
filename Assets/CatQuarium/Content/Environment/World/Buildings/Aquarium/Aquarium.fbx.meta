@@ -8,7 +8,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Aquarium_Painted
-    second: {fileID: 2100000, guid: 77536b0cefa5dff4d8b13bfa50ee54e1, type: 2}
+    second: {fileID: 2100000, guid: 41446a89a3054fdda89090b2d52cb5d4, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

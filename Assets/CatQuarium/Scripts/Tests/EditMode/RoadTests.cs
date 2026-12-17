@@ -44,6 +44,30 @@ namespace CatQuarium.Tests.EditMode
         }
 
         [Test]
+        public void KerbTrimFollowsOnlyTheRoadEdgesAndStopsAtJunctions()
+        {
+            RoadMesh mesh = Mesh(Line(new Vector3(0f, 0f, -20f), new Vector3(0f, 0f, 20f)));
+            mesh.AddPavements(2f);
+
+            List<Vector3> caps = mesh.KerbTrim.Vertices;
+            Assert.That(caps.All(v => Mathf.Abs(v.x) >= 2.999f));
+            Assert.That(caps.All(v => Mathf.Abs(v.z) >= 2.98f && Mathf.Abs(v.z) <= 3.2f));
+            foreach (int side in new[] { -1, 1 })
+            {
+                Assert.That(caps.Any(v => side * v.z > 3.1f && v.y > RoadMesh.DefaultPavementHeight));
+                Assert.That(caps.Any(v => side * v.z > 0f && v.y < 0.01f));
+            }
+        }
+
+        [Test]
+        public void NoKerbTrimWithoutPavement()
+        {
+            RoadMesh mesh = Mesh(None);
+            mesh.AddPavements(0f);
+            Assert.That(mesh.KerbTrim.Vertices, Is.Empty);
+        }
+
+        [Test]
         public void ARoadEndingAtThisOneLeavesTheFarPavementWhole()
         {
             RoadMesh mesh = Mesh(Line(new Vector3(0f, 0f, 20f), Vector3.zero));

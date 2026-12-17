@@ -17,6 +17,9 @@ namespace CatQuarium.Editor
         private const float LineWidth = 0.15f;
         private const float DashLength = 1.5f;
         private const float DashSpacing = 3f;
+        private const float KerbWidth = 0.18f;
+        private const float KerbBevel = 0.012f;
+        private const float KerbJoint = 0.014f;
         // Short and narrow enough for the strips to follow uneven ground.
         private const float CellSize = 1f;
         private const float ScanStep = 0.1f;
@@ -39,6 +42,8 @@ namespace CatQuarium.Editor
         public Strips Pavements { get; } = new Strips();
         /// The sides of the pavements, down to the ground. Each face is flat, so the edges stay crisp.
         public Strips Kerbs { get; } = new Strips(false);
+        /// Segmented caps along the carriageway, separate from the walkable pavement and its collider.
+        public Strips KerbTrim { get; } = new Strips(false);
         public Strips Markings { get; } = new Strips();
         /// The stretches people should keep off: where each starts and ends.
         public List<(Vector3 From, Vector3 To)> RoadAreas { get; } = new List<(Vector3, Vector3)>();
@@ -59,10 +64,50 @@ namespace CatQuarium.Editor
             for (int side = -1; side <= 1; side += 2)
             {
                 float across = side * (_line.Width + width) * 0.5f;
-                Add(Pavements, new Vector2(0f, _line.Length), across, width, height, true);
+                Vector3[,] grid = Add(Pavements, new Vector2(0f, _line.Length), across, width, height, true);
+                AddKerbTrim(grid, side, height);
             }
 
             AddKerbs(height);
+        }
+
+        // Use the pavement's own samples so the cap follows both the bend and the slope of each metre of kerb.
+        private void AddKerbTrim(Vector3[,] grid, int side, float height)
+        {
+            int edge = side > 0 ? 0 : grid.GetUpperBound(1);
+            Vector3[] Profile(int row)
+            {
+                Vector3 lip = grid[row, edge];
+                Vector3 across = grid[row, edge + side] - lip;
+                float width = Mathf.Min(KerbWidth, across.magnitude);
+                float bevel = Mathf.Min(KerbBevel, width * 0.25f);
+                Vector3 inward = across.normalized;
+                Vector3 face = lip - inward * bevel;
+                return new[]
+                {
+                    face - Vector3.up * height,
+                    face - Vector3.up * (bevel * 0.5f),
+                    lip + Vector3.up * bevel,
+                    lip + inward * (width - bevel) + Vector3.up * (bevel * 0.75f),
+                    lip + inward * width
+                };
+            }
+
+            Vector3[] previous = Profile(0);
+            for (int row = 1; row < grid.GetLength(0); row++)
+            {
+                Vector3[] next = Profile(row);
+                // Reverse the left strip so its top faces up and its front faces the asphalt.
+                Vector3[] a = side > 0 ? previous : next;
+                Vector3[] b = side > 0 ? next : previous;
+                Vector3 inset = (b[2] - a[2]).normalized * (KerbJoint * 0.5f);
+                for (int i = 1; i < a.Length; i++)
+                {
+                    AddFace(KerbTrim, true, a[i - 1] + inset, b[i - 1] - inset, b[i] - inset, a[i] + inset);
+                }
+
+                previous = next;
+            }
         }
 
         // A wall down from every edge that has no pavement beyond it: both sides, and wherever another road cuts it.
@@ -210,7 +255,7 @@ namespace CatQuarium.Editor
         }
 
         /// <param name="cut">Trim away whatever lies on another road.</param>
-        private void Add(Strips strips, Vector2 range, float across, float width, float top, bool cut = false)
+        private Vector3[,] Add(Strips strips, Vector2 range, float across, float width, float top, bool cut = false)
         {
             int rows = Mathf.Max(1, Mathf.CeilToInt((range.y - range.x) / CellSize));
             int columns = Mathf.Max(1, Mathf.CeilToInt(width / CellSize));
@@ -229,13 +274,15 @@ namespace CatQuarium.Editor
             {
                 for (int column = 0; column < columns; column++)
                 {
-                    AddTriangle(strips, cut, grid[row, column], grid[row + 1, column], grid[row, column + 1]);
-                    AddTriangle(strips, cut, grid[row, column + 1], grid[row + 1, column], grid[row + 1, column + 1]);
+                    AddFace(strips, cut, grid[row, column], grid[row + 1, column], grid[row, column + 1]);
+                    AddFace(strips, cut, grid[row, column + 1], grid[row + 1, column], grid[row + 1, column + 1]);
                 }
             }
+
+            return grid;
         }
 
-        private void AddTriangle(Strips strips, bool cut, params Vector3[] corners)
+        private void AddFace(Strips strips, bool cut, params Vector3[] corners)
         {
             List<Vector3> kept = cut ? Clip(corners) : corners.ToList();
             for (int i = 2; i < kept.Count; i++)

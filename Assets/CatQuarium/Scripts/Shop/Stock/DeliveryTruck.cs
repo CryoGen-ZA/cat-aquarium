@@ -17,8 +17,21 @@ namespace CatQuarium.Shop.Stock
         [Tooltip("The part of the bed that counts as 'on the truck', centred here.")]
         [SerializeField] private Transform bed;
         [SerializeField] private Vector3 bedSize = new Vector3(2f, 1.6f, 3.4f);
+        [Header("Rear door")]
+        [Tooltip("The rear door. It swings open once the truck has parked and shuts again after it is unloaded.")]
+        [SerializeField] private Transform door;
+        [Tooltip("The hinge, in the truck's local space. The door swings about the vertical line through it.")]
+        [SerializeField] private Vector3 doorHinge;
+        [SerializeField] private float doorOpenDegrees = 110f;
+        [SerializeField, Min(0.1f)] private float doorSeconds = 1.2f;
 
         private readonly SyncVar<DeliveryStatus> _state = new SyncVar<DeliveryStatus>(DeliveryStatus.Arriving);
+        private readonly SyncVar<bool> _doorOpen = new SyncVar<bool>(false);
+
+        private float _doorAngle;
+        private Vector3 _doorClosedPosition;
+        private Quaternion _doorClosedRotation;
+        private bool _doorCaptured;
 
         private StockDelivery _owner;
         private ProductCatalogSO _products;
@@ -65,6 +78,8 @@ namespace CatQuarium.Shop.Stock
             _parkFacing = parkFacing;
             _steps = new List<TruckRoute.Step>();
             _crated = true;
+            _doorOpen.Value = true;
+            _doorAngle = doorOpenDegrees;
             transform.SetPositionAndRotation(park, parkFacing);
         }
 
@@ -79,8 +94,39 @@ namespace CatQuarium.Shop.Stock
             SetState(_steps.Count == 0 ? DeliveryStatus.Parked : DeliveryStatus.Arriving);
         }
 
+        private void Awake()
+        {
+            CaptureDoor();
+        }
+
+        private void CaptureDoor()
+        {
+            if (_doorCaptured || door == null) return;
+
+            _doorClosedPosition = transform.InverseTransformPoint(door.position);
+            _doorClosedRotation = Quaternion.Inverse(transform.rotation) * door.rotation;
+            _doorCaptured = true;
+        }
+
+        // Runs on every machine: the door follows the synced flag, so clients see it swing too.
+        private void AnimateDoor()
+        {
+            if (door == null) return;
+
+            CaptureDoor();
+            float target = _doorOpen.Value ? doorOpenDegrees : 0f;
+            _doorAngle = Mathf.MoveTowards(_doorAngle, target, doorOpenDegrees / doorSeconds * Time.deltaTime);
+
+            Quaternion swing = Quaternion.AngleAxis(_doorAngle, Vector3.up);
+            Vector3 position = doorHinge + swing * (_doorClosedPosition - doorHinge);
+            door.SetPositionAndRotation(transform.TransformPoint(position),
+                transform.rotation * (swing * _doorClosedRotation));
+        }
+
         private void Update()
         {
+            AnimateDoor();
+
             if (!IsServerStarted || _steps == null) return;
 
             if (_step < _steps.Count)
@@ -138,6 +184,9 @@ namespace CatQuarium.Shop.Stock
         {
             if (!_crated)
             {
+                _doorOpen.Value = true;
+                if (!Mathf.Approximately(_doorAngle, doorOpenDegrees)) return;
+
                 PutCratesOn();
                 _crated = true;
                 return;
@@ -148,9 +197,17 @@ namespace CatQuarium.Shop.Stock
             _nextCheck = Time.time + config.CheckSeconds;
             if (!AnyCrateOnBed())
             {
+                // Shut the door first; it only drives off once the door is closed.
+                _doorOpen.Value = false;
+                if (!Mathf.Approximately(_doorAngle, 0f)) return;
+
                 _steps = TruckRoute.Leave(_turn, _park, _parkFacing, _exit, config.DriveSpeed, config.CreepSpeed);
                 _step = 0;
                 SetState(DeliveryStatus.Leaving);
+            }
+            else
+            {
+                _doorOpen.Value = true;
             }
         }
 

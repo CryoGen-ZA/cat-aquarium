@@ -53,11 +53,11 @@ MonoBehaviour:
     m_NumColorKeys: 8
     m_NumAlphaKeys: 2
   hazeDensity: 0.0012
-  cloudStyle: 0
-  coverage: 0.4
+  cloudStyle: 1
+  coverage: 0.322
   baseAltitude: 1800
   topAltitude: 3000
-  range: 60000
+  range: 57436
   windSpeed: 12
   windHeading: 70
   density: 0.006
@@ -67,18 +67,18 @@ MonoBehaviour:
   silverLining: 1
   darkEdges: 0.3
   stylizedDensity: 0.007
-  stylizedSoftness: 0.1
+  stylizedSoftness: 0.091
   sunlight: 3
   skyLight: 1
   moonlight: 0.6
   low:
     airSteps: 4
     airLightSteps: 2
-    cloudSteps: 12
+    cloudSteps: 24
     cloudLightSteps: 2
   high:
-    airSteps: 8
+    airSteps: 6
     airLightSteps: 4
-    cloudSteps: 24
+    cloudSteps: 48
     cloudLightSteps: 3
   reflectionSize: 128

@@ -112,6 +112,12 @@ public Strips Kerbs { get; }
 The sides of the pavements, down to the ground. Each face is flat, so the edges stay crisp.
 
 ```csharp
+public Strips KerbTrim { get; }
+```
+
+Segmented caps along the carriageway, separate from the walkable pavement and its collider.
+
+```csharp
 public Strips Markings { get; }
 ```
 

@@ -113,6 +113,7 @@ namespace CatQuarium.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
 
             Road[] roads = FindObjectsByType<Road>();
+            Material kerbTrim = Load("Trim");
             Dictionary<Road, List<RoadLine>> lines = roads.ToDictionary(road => road, Lines);
             foreach (Road road in roads)
             {
@@ -120,7 +121,7 @@ namespace CatQuarium.Editor
                     .Where(other => other != road && other.Kind == RoadKind.Road)
                     .SelectMany(other => lines[other])
                     .ToList();
-                Rebuild(road, lines[road], others);
+                Rebuild(road, lines[road], others, kerbTrim);
                 EditorSceneManager.MarkSceneDirty(road.gameObject.scene);
             }
         }
@@ -164,7 +165,7 @@ namespace CatQuarium.Editor
             return fallback;
         }
 
-        private static void Rebuild(Road road, List<RoadLine> lines, List<RoadLine> others)
+        private static void Rebuild(Road road, List<RoadLine> lines, List<RoadLine> others, Material kerbTrim)
         {
             Transform parts = Child(road.transform, PartsName);
             // Strips are worked out in world space, so the holder sits at the origin whatever the road's own transform.
@@ -195,6 +196,7 @@ namespace CatQuarium.Editor
             Fill(road, parts, "Surface", meshes.Select(mesh => mesh.Surface), road.Surface, true);
             Fill(road, parts, "Pavements", meshes.SelectMany(mesh => new[] { mesh.Pavements, mesh.Kerbs }), road.Pavement,
                 true);
+            Fill(road, parts, "KerbTrim", meshes.Select(mesh => mesh.KerbTrim), kerbTrim, false);
             Fill(road, parts, "Markings", meshes.Select(mesh => mesh.Markings), road.Paint, false);
             PlaceAreas(parts, meshes.SelectMany(mesh => mesh.RoadAreas).ToList(), road.Width);
         }

@@ -7,8 +7,43 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Door  _  Marigold
+    second: {fileID: 2100000, guid: 244a501ea778402ddb49123f073fa16d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Paint  _  Atlantic
     second: {fileID: 2100000, guid: c4d8a2f61e3b4a79b05d7e8f1a2c3d56, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Paint  _  Harbor blue
+    second: {fileID: 2100000, guid: eeddb160ffd79c8c0921c35c0dff5a17, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Paint  _  Warm porcelain
+    second: {fileID: 2100000, guid: 79203724eb81d6f3fab3bd7625a3414b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Siding  _  Robin egg
+    second: {fileID: 2100000, guid: 22c49e99995c70471888d59f6f89108c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Timber  _  Golden oak
+    second: {fileID: 2100000, guid: afcc80f95db661689ab422adfe419ab8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Trim  _  Vanilla
+    second: {fileID: 2100000, guid: 2cdddb0c696768c0d8f20b673a95192b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: WindowGlass
+    second: {fileID: 2100000, guid: 9f520d89e80901de088759a84e3a3e07, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

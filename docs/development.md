@@ -103,6 +103,55 @@ The shops and houses are prefabs in `Content/Environment/World/Buildings`. House
 their own wall colours per instance. **Cat-Quarium > Convert Buildings To Prefabs** converts the six NPC shops
 and the houses, each with a `DoorStop` delivery stop. It skips buildings already connected to prefabs.
 
+### Building paint and signs
+
+`Building Random Color` keeps the per-building wall colours. The **Surface finish** setting adds brushwork or
+grain using the red channel of `Buildings/Finishes/BrushedPaint.png` or `Walnut.png`. Keep these imports linear.
+The shader projects the finish in world metres so buildings without UVs use the same scale. Use **WoodUV**
+on moving panels such as the shop's Open and Closed faces so the grain turns with them.
+
+Adjust **Wood lightness** and **Wood variation** on `WalnutSign` for the six NPC shops, bicycle stand and
+trail signs. The fish shop uses `AquariumFinish` with its own lighting adjustment. Its 8 × 8 palette positions
+select paint, wood and trim in `AquariumFinish(uv)` in the shader. Keep these positions and the FBX material
+remaps when re-exporting buildings. The street furniture still uses the original `MAT_Aquarium`.
+
+### Window lighting
+
+`StreetLamps` switches the opaque windows with the town lights. In `Buildings/Finishes`, adjust **Window glow**
+and **Fraction lit at night** on `HouseWindow`, `UpperWindow` or `StoreWindow`. The building position and window
+number keep the pattern consistent across clients and nights. The glow uses emission without extra lights.
+
+Keep the FBX material remaps for these windows. On import, `WindowImporter` writes a window number and height
+into UV0 on glass with the **Window** finish. Panes separated by up to 25 cm share one light, including garage
+door panes. Leave transparent panes on their own material, such as the fish shop's `ShopGlass`.
+
+### Town furniture and fountain
+
+`Content/Environment/World/StreetFurniture/Promenade.fbx` supplies the shared meshes for the benches, lamps,
+bins and fountain. The solid parts sample `Aquarium_Palette.png` through `MAT_Aquarium`. Keep the mesh names
+and palette UVs when re-exporting. Move the scene roots so their colliders, lantern glass and lights stay aligned.
+The green shop bin belongs to `PFB_Aquarium` and keeps its solid collider for the dustpan and empty crates.
+
+The three pools use `FountainWater`, a shallow version of the reserve water with map flow disabled.
+`FountainCascade` uses the same foam texture and colours. On the streams, UV0.x wraps around the stream
+and UV0.y increases from 0 to 1 along its path. Splash discs use a unit circle centred at (4, 2) in UV0.
+Adjust **Flow speed** on `Water/Materials/FountainCascade` to change the animation.
+
+### Beacon pier
+
+`Reserve/BeaconPier` in FishingReserve uses the prefab in `Content/Environment/World/Reserve/BeaconPier`.
+The pivot is at the centre of the round landing. The boardwalk runs inland along local +Z to the beach
+trail at world Z 122. Its first 12 m slope up to a deck 2.65 m above the ocean collider. Keep the deck
+colliders on Default so the player's water depth check counts the boards as dry ground. The beach
+crossing runs under the deck near Z 96. The `RopeRail` mesh connects 53 posts in one continuous run
+from the beach around the landing and back, leaving both entrances clear. The ropes continue above
+the low wooden rails at the fishing bays.
+
+The scene's `StreetLamps` component switches the five pier lamps, the lens and the lighthouse's
+`Beacon` group at night. The group starts inactive. Its looping `BeaconSweep` animation turns the
+spotlight and the translucent beam together once every 12 seconds. Both follow the same tilted axis.
+Use **Wood variation** on `OiledPlanks` and **Paint variation** on `CoralLimewash` to adjust the finish.
+
 ### Editing the aquarium
 
 `Town/Fish Shop` is an instance of `PFB_Aquarium.prefab`. Its `Model/Aquarium` child is one linked FBX.
@@ -147,8 +196,12 @@ the plants, and `Props` places the signpost and the footbridge. Re-running them 
 treat them as a record of how it was made. The `Heights` stage starts from a snapshot of the original terrain, and
 leaves the city rectangle (x 400-600, z 130-330) alone.
 
-**Ground.** Eight terrain layers (`Content/Environment/World/Terrain`): the four originals (the town uses Grass) and
-Meadow, ForestFloor, Cliff and Trail. Paint trails with the Trail layer and the Terrain tools' brush.
+**Ground.** The eight layers live in `Content/Environment/World/Terrain`. Use Grass and Path in town, and Meadow
+and Trail for the reserve lawn and dirt tracks. The other layers are Sand, Rock, ForestFloor and Cliff.
+The four grass and dirt layers use 1024 × 1024 colour and normal maps in `Terrain/Textures` with matte finishes.
+Grass repeats every 3.6 m, Path every 3.5 m, Meadow every 3.8 m and Trail every 3.25 m. Meadow pairs
+`MeadowGrass_D` with `Meadow_N`. The distant mountains still use `Meadow_D`. The original `ReserveBuilder.Textures`
+step overwrites the reserve texture maps, so use the Terrain tools' brush to paint trails.
 
 **Plants.** The terrain's tree and detail palettes hold the MegaKit plants as prefabs in `Content/Environment/World/Reserve/Prefabs`
 (`RT_` trees, bushes and rocks, `RD_` details). Their colliders are on the prefab root, because terrain trees ignore
@@ -198,6 +251,15 @@ terrain or planting. Save the scene first, or the Test Runner stops to ask. Bake
 the town changed: the reserve is not in the baked lighting.
 
 ## Roads and paths
+The town roads use `Asphalt` and `Pavement` in `Content/Environment/World/Materials`. Their UVs are in metres.
+`ConcreteSlabs` repeats every 3 m, giving four 75 cm slabs across a standard sidewalk. `YardConcrete` keeps the
+large concrete pads plain. The park square and both paths share `FountainTerracotta` and use the same UV origin
+at the fountain centre so the herringbone pattern lines up. The brick texture repeats every 2.5 m.
+
+The road editor generates `RoadParts/KerbTrim` along the road-facing edge of each sidewalk. Its cream
+`Trim` material wraps over the bevel and down the face of the kerb. The blocks follow the spline and stop
+at intersections. They are decorative and the pavement mesh handles collisions.
+
 **GameObject > Cat-Quarium > Road** (or **Path**) adds a short one where the Scene view is looking. Select it, press
 **Edit spline** and drag or add knots with Unity's spline tools; the meshes follow.
 

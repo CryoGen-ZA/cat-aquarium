@@ -3,7 +3,42 @@ guid: 84bf6191843b16ff1b2cc58e8ac73367
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Door \u2022 Walnut.001"
+    second: {fileID: 2100000, guid: 8897b4dfded874a138b72c160ae81b97, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Frames \u2022 Linen.001"
+    second: {fileID: 2100000, guid: d2d5b85dfbc6eb6379956e8244440ddc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Glass \u2022 Sky.001"
+    second: {fileID: 2100000, guid: f81e1e82b6b44ffbab3fb79036a5b286, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Glass \u2022 Street level.001"
+    second: {fileID: 2100000, guid: 2c56d0bd1cb83da58b2d2ccaf7ae78b3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Sign \u2022 Espresso.001"
+    second: {fileID: 2100000, guid: 508d7d7601020081d9a45c6d98eb2ddd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Stone \u2022 Sills and lintels.001"
+    second: {fileID: 2100000, guid: 79075504cb97af437b6aeda2add87180, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Stone \u2022 Warm limestone.001"
+    second: {fileID: 2100000, guid: 9365ef4f65daa25c8a641a34cdbf9822, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

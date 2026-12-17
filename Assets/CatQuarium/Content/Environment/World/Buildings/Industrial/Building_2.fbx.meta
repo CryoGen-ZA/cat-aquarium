@@ -3,7 +3,32 @@ guid: d950158dc26185a2c9619142b48f229c
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Door \u2022 Walnut"
+    second: {fileID: 2100000, guid: 8897b4dfded874a138b72c160ae81b97, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Frames \u2022 Linen"
+    second: {fileID: 2100000, guid: d2d5b85dfbc6eb6379956e8244440ddc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Glass \u2022 Sky"
+    second: {fileID: 2100000, guid: f81e1e82b6b44ffbab3fb79036a5b286, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Stone \u2022 Sills and lintels"
+    second: {fileID: 2100000, guid: 79075504cb97af437b6aeda2add87180, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Stone \u2022 Warm limestone"
+    second: {fileID: 2100000, guid: 9365ef4f65daa25c8a641a34cdbf9822, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
