@@ -27,6 +27,10 @@ public float PavementWidth { get; }
 ```
 
 ```csharp
+public float PavementHeight { get; }
+```
+
+```csharp
 public bool CentreLine { get; }
 ```
 
@@ -36,6 +40,10 @@ public float[] Crossings { get; }
 
 ```csharp
 public bool FollowTerrain { get; }
+```
+
+```csharp
+public float HeightOffset { get; }
 ```
 
 ```csharp

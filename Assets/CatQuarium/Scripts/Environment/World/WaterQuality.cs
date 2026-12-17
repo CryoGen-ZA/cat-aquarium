@@ -1,6 +1,4 @@
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 
 namespace CatQuarium.Environment.World
 {
@@ -13,9 +11,7 @@ namespace CatQuarium.Environment.World
         /// Re-evaluates the keyword. Called once at start-up; call it again after changing the quality level.
         public static void Apply()
         {
-            var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
-            bool full = urp != null && urp.supportsCameraDepthTexture && urp.supportsCameraOpaqueTexture;
-            if (full)
+            if (PipelineCapabilities.HasDepthAndOpaqueTextures())
             {
                 Shader.DisableKeyword(SimpleKeyword);
             }

@@ -1,4 +1,5 @@
 using CatQuarium.Core.DevConsole;
+using CatQuarium.Environment.Day;
 using FishNet;
 using FishNet.Managing.Server;
 using FishNet.Transporting;
@@ -32,6 +33,27 @@ namespace CatQuarium.Core.DevCommands
             Watch(InstanceFinder.ServerManager);
             Time.timeScale = scale.Value;
             return $"Time scale set to {Time.timeScale}.";
+        }
+
+        [ConsoleCommand("Time Of Day", "Jumps to a point in the day, from 0 (sunrise) to 1 (end of night). Host only.")]
+        private static string TimeOfDay(float progress)
+        {
+            HostOnly.Require();
+
+            // Written this way round so that "NaN" is refused too.
+            if (!(progress >= 0f && progress <= 1f))
+            {
+                throw new CommandException("The time of day must be from 0 to 1.");
+            }
+
+            DayCycle cycle = Object.FindAnyObjectByType<DayCycle>();
+            if (cycle == null)
+            {
+                throw new CommandException("The day has not started.");
+            }
+
+            cycle.Restore(cycle.Clock.day, cycle.Config.CreateTimeline().ElapsedAt(progress));
+            return $"It is now {progress} of the way through the day.";
         }
 
         // The Editor keeps the scale after a Play session ends.

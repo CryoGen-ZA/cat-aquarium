@@ -24,9 +24,18 @@ MonoBehaviour:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 12
-      inSlope: 130.30302
-      outSlope: 130.30302
+      value: 3
+      inSlope: 166.66667
+      outSlope: 166.66667
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.06
+      value: 13
+      inSlope: 161.11111
+      outSlope: 161.11111
       tangentMode: 0
       weightedMode: 0
       inWeight: 0.33333334
@@ -34,8 +43,8 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 0.33
       value: 55
-      inSlope: 27.272724
-      outSlope: 27.272724
+      inSlope: 39.898983
+      outSlope: 39.898983
       tangentMode: 0
       weightedMode: 0
       inWeight: 0.33333334
@@ -157,7 +166,6 @@ MonoBehaviour:
   moonIntensity: 0.6
   moonHeight: 35
   moonYaw: -120
-  nightSkyExposure: 0.2
   ambientBrightness:
     serializedVersion: 2
     m_Curve:

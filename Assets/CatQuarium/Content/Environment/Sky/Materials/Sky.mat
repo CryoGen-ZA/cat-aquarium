@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Sky
+  m_Shader: {fileID: 4800000, guid: 1ee9b5a9871171d869f41efab226ebe5, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _CloudDetail:
+        m_Texture: {fileID: 11700000, guid: d0b6f7c1473cbd367b4f03c1b30aa56b, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _CloudShape:
+        m_Texture: {fileID: 11700000, guid: 9c06bf22f282ffdb0a6267b0da2d5fc2, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AtmosphereLightSteps: 4
+    - _AtmosphereSteps: 8
+    - _CQ_Twilight: 0
+    - _CloudAmbient: 1
+    - _CloudBase: 1800
+    - _CloudCoverage: 0.5
+    - _CloudDensity: 0.004
+    - _CloudDetailAmount: 0.35
+    - _CloudDetailTile: 2500
+    - _CloudLightSteps: 3
+    - _CloudLightStrength: 3
+    - _CloudMaxStep: 450
+    - _CloudPowder: 0.3
+    - _CloudRange: 60000
+    - _CloudShapeTile: 12000
+    - _CloudSilver: 1
+    - _CloudSteps: 24
+    - _CloudTop: 3000
+    - _MieG: 0.76
+    - _MieScale: 1
+    - _RayleighScale: 1
+    - _StylizedDensity: 0.012
+    - _StylizedSoftness: 0.06
+    - _SunDiscPower: 40
+    - _SunDiscSize: 0.014
+    - _SunExtinction: 0.7
+    - _SunPower: 22
+    m_Colors:
+    - _CQ_Ambient: {r: 0.3, g: 0.4, b: 0.6, a: 1}
+    - _CQ_DetailScroll: {r: 0, g: 0, b: 0, a: 0}
+    - _CQ_HazeColour: {r: 0.62, g: 0.72, b: 0.85, a: 1}
+    - _CQ_MoonColour: {r: 0.049999982, g: 0.06999998, b: 0.11999995, a: 1}
+    - _CQ_MoonDir: {r: -0.5, g: 0.5, b: -0.7, a: 0}
+    - _CQ_ShapeScroll: {r: 0, g: 0, b: 0, a: 0}
+    - _CQ_SunDir: {r: 0.5, g: 0.6, b: 0.6, a: 0}
+    - _NightColour: {r: 0.012, g: 0.02, b: 0.044999972, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

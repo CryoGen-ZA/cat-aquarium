@@ -82,6 +82,10 @@ The shapes making up one road: flat strips along its line, cut away where other 
 public const float CrossingLength = 3f
 ```
 
+```csharp
+public const float DefaultPavementHeight = 0.12f
+```
+
 **Constructors**
 
 ```csharp
@@ -102,6 +106,12 @@ public Strips Pavements { get; }
 ```
 
 ```csharp
+public Strips Kerbs { get; }
+```
+
+The sides of the pavements, down to the ground. Each face is flat, so the edges stay crisp.
+
+```csharp
 public Strips Markings { get; }
 ```
 
@@ -120,8 +130,10 @@ public void AddSurface(bool path = false)
 - `path`: Paths lie just under roads, so that a road runs over a path that meets it.
 
 ```csharp
-public void AddPavements(float width)
+public void AddPavements(float width, float height = DefaultPavementHeight)
 ```
+
+- `height`: How far the pavement stands above the ground. Its sides are added as kerbs.
 
 ```csharp
 public void AddMarkings(bool centreLine, IReadOnlyList<float> crossings)
@@ -145,6 +157,12 @@ public class Strips
 
 Source: [RoadMesh.cs](../../Assets/CatQuarium/Scripts/Editor/RoadMesh.cs)
 
+**Constructors**
+
+```csharp
+public Strips(bool share = true)
+```
+
 **Properties**
 
 ```csharp
@@ -154,6 +172,12 @@ public List<Vector3> Vertices { get; }
 ```csharp
 public List<int> Triangles { get; }
 ```
+
+```csharp
+public List<Vector2> Uvs { get; }
+```
+
+Texture coordinates, only when the shapes bring their own. Otherwise the plan position is used.
 
 ## TownBuilder
 

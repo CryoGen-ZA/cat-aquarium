@@ -180,6 +180,10 @@ public GameObject Target
 ```
 
 ```csharp
+public string ModelPart
+```
+
+```csharp
 public UpgradeKind Kind
 ```
 

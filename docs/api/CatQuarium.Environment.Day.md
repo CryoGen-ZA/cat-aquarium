@@ -129,9 +129,17 @@ public class DayLighting : MonoBehaviour
 
 Source: [DayLighting.cs](../../Assets/CatQuarium/Scripts/Environment/Day/DayLighting.cs)
 
-Moves the sun and the moon, and dims the sky and ambient light to match the time of day.
+Moves the sun and the moon, and sets the sky and ambient light to match the time of day.
 
 Only one of sun and moon is on at a time: only the scene's main light casts shadows, and a moon without them would shine through the roofs.
+
+**Properties**
+
+```csharp
+public CloudStyle CloudStyle { get; set; }
+```
+
+How the clouds are drawn. Starts as the sky config's style.
 
 **Methods**
 
@@ -268,10 +276,6 @@ public float MoonHeight { get; }
 public float MoonYaw { get; }
 ```
 
-```csharp
-public float NightSkyExposure { get; }
-```
-
 **Methods**
 
 ```csharp
@@ -375,6 +379,12 @@ public float ProgressAt(float elapsed)
 ```
 
 How far through the whole day a time is, from 0 to 1, giving each part an equal third whatever its length.
+
+```csharp
+public float ElapsedAt(float progress)
+```
+
+The time at which `ProgressAt` gives a progress from 0 to 1; the same mapping the other way.
 
 ```csharp
 public void Observe(int day, float elapsed)

@@ -27,7 +27,7 @@ namespace CatQuarium.Environment.Day
 
         [Header("Sun")]
         [Tooltip("Degrees above the horizon.")]
-        [SerializeField] private AnimationCurve sunPitch = Curve((0f, 12f), (0.33f, 55f), (0.66f, 30f),
+        [SerializeField] private AnimationCurve sunPitch = Curve((0f, 3f), (0.06f, 13f), (0.33f, 55f), (0.66f, 30f),
             (0.85f, 0f), (1f, -25f));
         [SerializeField] private float sunriseYaw = -90f;
         [SerializeField] private float sunsetYaw = 60f;
@@ -44,8 +44,6 @@ namespace CatQuarium.Environment.Day
         [SerializeField, Range(5f, 80f)] private float moonHeight = 35f;
         [Tooltip("The compass direction its light travels in; it appears in the opposite one.")]
         [SerializeField] private float moonYaw = -120f;
-        [Tooltip("Brightness of the sky at night, where the daytime sky is about 1.3.")]
-        [SerializeField, Min(0f)] private float nightSkyExposure = 0.2f;
 
         [Header("Ambient light")]
         [Tooltip("Multiplies the scene's ambient colours.")]
@@ -63,7 +61,6 @@ namespace CatQuarium.Environment.Day
         public float MoonIntensity => moonIntensity;
         public float MoonHeight => moonHeight;
         public float MoonYaw => moonYaw;
-        public float NightSkyExposure => nightSkyExposure;
 
         public DayTimeline CreateTimeline()
         {

@@ -78,8 +78,20 @@ A day runs morning, afternoon, night. Night darkens over its set length, then ho
 Day** on the backroom computer's taskbar, which pays the [running costs](economy.md#running-costs) and starts the next morning for
 everyone. The host runs the clock.
 
-As the sun reaches the horizon the moon rises opposite it, giving a faint blue light with shadows, and stays up until the
-day is ended. Its colour, strength, height, direction and the night sky's brightness are in `Content/Environment/Day/Config/Day`.
+The day opens at sunrise, and the sun sets over the sea in the south-west. As it reaches the horizon the moon rises opposite
+it, giving a faint blue light with shadows, and stays up until the day is ended. Its colour, strength, height and direction
+are in `Content/Environment/Day/Config/Day`.
+
+### Sky and clouds
+The sky follows the sun: blue by day, orange and pink at sunrise and sunset, and a purple afterglow once the sun has gone down,
+before it fades to night. Clouds drift across it, lit by the sun (so their undersides glow at dusk) and by the moon at night.
+A soft haze on the horizon takes the sky's colour, so the sea fades into the sunset instead of ending in a line.
+
+The clouds come in two styles: **Realistic** (soft, billowy cumulus with a bright rim toward the sun) and **Stylized**
+(chunky, with flat bands of light). The style, how cloudy it is, how high and thick the clouds are, the wind, the haze and
+how the sky is coloured are in `Content/Environment/Sky/Config/Sky`. The developer console command `Cloud Style Realistic` or
+`Cloud Style Stylized` switches the style on this machine, and the host can use `Time Of Day <0-1>` to jump to a point in
+the day (0 is sunrise, about 0.8 is sunset) to look at the sky.
 
 The bar at the top of the screen shows the day: each part as wide as it is long, a marker for the time now and the day
 number.

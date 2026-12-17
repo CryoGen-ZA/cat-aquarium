@@ -30,6 +30,7 @@ settings are under the same path in `Content/` as its code is in `Scripts/`. Nam
 | `Aquatics/Tanks/` | Tank rules, networked tanks, their screen and fish visuals, and display tank aquascaping |
 | `Environment/Audio/` | The music |
 | `Environment/Day/` | The shared clock, its events, lighting, HUD timeline and End of Day button |
+| `Environment/Sky/` | The sky config, and the renderer that drives the sky material, haze and fog |
 | `Environment/Npc/` | The wandering townsfolk and their settings |
 | `Environment/Vehicles/` | Bicycles: motor, wheels, lean, chase camera, the networked bike, the stand, the rider and no-riding zones |
 | `Environment/World/` | `Road`, street lamps, `WaterBody`, water depth probe |
@@ -238,6 +239,29 @@ bicycles are lit by the probes but do not change them. Only the PC quality level
 
 Walls that an upgrade removes (`UpgradeGate`) do not bounce or block light in the bake, which treats the whole shop as
 open. A wall still closing off a room may therefore show a little of that room's light.
+
+### Sky and clouds
+The skybox is the `CatQuarium/Sky` shader (`Content/Environment/Sky/Shaders/`, material `Sky`). It works out the air's
+scattering for every pixel, so sunrise, sunset and the glow after it come from the sun's height alone, and marches one layer
+of 3D-noise clouds, lit by the sun or the moon. Clouds are drawn only where sky shows, so they cost nothing behind
+buildings and are not limited by the camera's far plane. `DayLighting` makes a copy of the scene's skybox material in
+`Awake` and hands it to `SkyRenderer` (`Environment/Sky/`), which each frame sets the sun and moon direction, the clouds'
+drift and style and the haze, and turns on the scene's exponential-squared fog in the haze's colour so the far sea meets the
+horizon. Unity's default reflection does not follow a changing sky: `DynamicGI.UpdateEnvironment` leaves it alone, and a
+realtime reflection probe never got drawn under this project's URP setup. So `SkyRenderer` photographs the sky into a small
+cubemap (`reflectionSize` in `SkySO`, halved on Mobile) with a hidden camera whenever the day has moved on a little, and sets
+that as the scene's default reflection. The water samples it, so it mirrors the sunset. `DayLighting` gives the sun's
+direction even once the light is switched off, because the sky is lit for a while after sunset.
+
+Everything tunable is in `Content/Environment/Sky/Config/Sky` (`SkySO`). The haze gradient is by day progress, like the sun's
+colour, so retime the day and it needs retiming too. `Cloud Style` in that asset sets the style at start; the console command
+`Cloud Style` changes it while playing, and the shader keyword `_CQ_CLOUDS_STYLIZED` is what it switches. There are two
+step budgets, **High** and **Low**; Low is used on the Mobile quality level, picked the same way as the water's simple mode
+(`PipelineCapabilities`). The clouds use two tiling 3D noise textures in `Content/Environment/Sky/Textures/`. **Cat-Quarium >
+Generate Cloud Noise** rebuilds them identically; run it only if the generator changes.
+
+The scene's skybox must be the `Sky` material (`SkyRenderer` logs an error otherwise). In the Editor outside Play the sky
+shows the material's own defaults, not the time of day. The moon is a mesh at 700 m, so clouds always pass behind it.
 
 Keep **Light Layers** off in the pipeline assets: with it on, point and spot lights gave no direct light in this
 project. Materials are matte (smoothness 0, with specular highlights and environment reflections off); only the water is shiny.

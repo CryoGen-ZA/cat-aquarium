@@ -165,6 +165,10 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`ReserveWalkability`](CatQuarium.Editor.Water.md#reservewalkability): A coarse grid model of where a player on foot can go in the nature reserve, built from the saved terrain and water meshes: the walking rules (slope, wading depth, tree and rock colliders) are the character's, so a search over it says whether a place can be reached without relying on any painted trail.
 - [`ReserveWalkability.Body`](CatQuarium.Editor.Water.md#reservewalkabilitybody): The water bodies of the reserve.
 
+## [CatQuarium.Environment](CatQuarium.Environment.md)
+
+- [`PipelineCapabilities`](CatQuarium.Environment.md#pipelinecapabilities): What the active render pipeline asset provides, for shaders that have a cheaper fallback.
+
 ## [CatQuarium.Environment.Audio](CatQuarium.Environment.Audio.md)
 
 - [`Music`](CatQuarium.Environment.Audio.md#music): Plays the game's music from anywhere.
@@ -174,7 +178,7 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 
 - [`DayCycle`](CatQuarium.Environment.Day.md#daycycle): The shared clock.
 - [`DayEventReached`](CatQuarium.Environment.Day.md#dayeventreached): A time listed in the day config was reached.
-- [`DayLighting`](CatQuarium.Environment.Day.md#daylighting): Moves the sun and the moon, and dims the sky and ambient light to match the time of day.
+- [`DayLighting`](CatQuarium.Environment.Day.md#daylighting): Moves the sun and the moon, and sets the sky and ambient light to match the time of day.
 - [`DayPhase`](CatQuarium.Environment.Day.md#dayphase): The parts of a day, in order.
 - [`DayPhaseChanged`](CatQuarium.Environment.Day.md#dayphasechanged): A part of the day began, or was already under way when this machine joined.
 - [`DaySO`](CatQuarium.Environment.Day.md#dayso): How long a day lasts, what happens during it and how it is lit.
@@ -197,6 +201,13 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`ShopNpcSO`](CatQuarium.Environment.Npc.md#shopnpcso): Who stands in a town shop and what they say.
 - [`TownNpc`](CatQuarium.Environment.Npc.md#townnpc): A cat that walks to a spot in the town, pauses, and picks another.
 - [`TownNpcSO`](CatQuarium.Environment.Npc.md#townnpcso): The townsfolk and how they wander.
+
+## [CatQuarium.Environment.Sky](CatQuarium.Environment.Sky.md)
+
+- [`CloudStyle`](CatQuarium.Environment.Sky.md#cloudstyle): How the clouds are drawn.
+- [`SkyDetail`](CatQuarium.Environment.Sky.md#skydetail): How many samples the sky takes.
+- [`SkyRenderer`](CatQuarium.Environment.Sky.md#skyrenderer): Drives the scene's sky material: where the sun and moon are, the clouds' drift and style, and the haze, which is also set as the scene's fog.
+- [`SkySO`](CatQuarium.Environment.Sky.md#skyso): How the sky looks: its air, the haze on the horizon and its clouds.
 
 ## [CatQuarium.Environment.Vehicles](CatQuarium.Environment.Vehicles.md)
 

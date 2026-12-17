@@ -137,6 +137,12 @@ public const float MaxWade = 0.8f
 Deepest water the character wades (m).
 
 ```csharp
+public const float WadeMargin = 0.1f
+```
+
+Wading depth kept in hand (m): the grid is coarse, so a cell's depth can read a little low.
+
+```csharp
 public const float PlayerRadius = 0.4f
 ```
 
@@ -210,7 +216,7 @@ True when something solid (tree trunk, rock) stands on the cell.
 public bool IsWalkable(Vector2Int c)
 ```
 
-True when the character can stand on the cell: no collider and water no deeper than it wades.
+True when the character can stand on the cell: no collider and water no deeper than it wades (less the margin).
 
 ```csharp
 public float SlopeBetween(Vector2Int a, Vector2Int b)
@@ -223,6 +229,12 @@ public bool[,] Flood(IEnumerable<Vector2Int> starts, Func<Vector2Int, bool> allo
 ```
 
 Cells reachable from the start cells by walking. `allow` narrows where the walk may go.
+
+```csharp
+public List<Vector2Int> FindPath(Vector2Int from, Vector2Int to, Func<Vector2Int, bool> allow = null)
+```
+
+A walk from one cell to another as the cells passed through (fewest steps), or null when there is none.
 
 ```csharp
 public bool TryNearestWalkable(float x, float z, float radius, out Vector2Int found, Func<Vector2Int, bool> allow = null)

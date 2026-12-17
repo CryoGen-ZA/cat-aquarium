@@ -58,6 +58,14 @@ namespace CatQuarium.Environment.Day
             return ((int)phase + (progress < 1f ? progress : 1f)) / 3f;
         }
 
+        /// The time at which <see cref="ProgressAt"/> gives a progress from 0 to 1; the same mapping the other way.
+        public float ElapsedAt(float progress)
+        {
+            float scaled = progress <= 0f ? 0f : progress >= 1f ? 3f : progress * 3f;
+            int part = scaled < 3f ? (int)scaled : 2;
+            return TimeOf((DayPhase)part, scaled - part);
+        }
+
         /// <summary>
         /// Publishes everything reached since the last observation.
         /// </summary>
