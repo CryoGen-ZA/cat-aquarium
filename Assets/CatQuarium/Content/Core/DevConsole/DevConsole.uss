@@ -51,3 +51,15 @@
 .dev-console__line--error {
     color: rgb(255, 120, 110);
 }
+
+/* Top right; never takes the pointer, and stays visible while the console is closed. */
+.dev-fps {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 4px 8px;
+    font-size: 16px;
+    color: rgb(255, 255, 255);
+    background-color: rgba(10, 12, 16, 0.7);
+    -unity-text-align: upper-right;
+}

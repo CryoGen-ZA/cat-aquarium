@@ -56,6 +56,8 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Fade_End: 100100
+    - _Fade_Start: 100000
     - _QueueControl: 0
     - _QueueOffset: 0
     - _ScreenSpaceReflections: 1

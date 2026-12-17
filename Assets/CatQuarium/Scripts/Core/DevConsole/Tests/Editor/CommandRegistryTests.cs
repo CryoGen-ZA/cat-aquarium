@@ -104,7 +104,7 @@ namespace CatQuarium.Core.DevConsole.Tests.Editor
 
             registry.DiscoverIn(new[] { typeof(CommandRegistry).Assembly, typeof(CommandRegistryTests).Assembly });
 
-            CollectionAssert.AreEqual(new[] { "Clear", "Help" }, registry.Commands.Select(c => c.Name).ToArray());
+            CollectionAssert.AreEqual(new[] { "Clear", "FPS", "Help" }, registry.Commands.Select(c => c.Name).ToArray());
         }
 
         private void Add(string name, string method)

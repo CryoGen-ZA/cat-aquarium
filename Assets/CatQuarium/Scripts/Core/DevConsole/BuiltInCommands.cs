@@ -19,6 +19,13 @@ namespace CatQuarium.Core.DevConsole
             return text.ToString();
         }
 
+        [ConsoleCommand("FPS", "Shows or hides the frame rate counter (current, average, 1% low). On or off sets it, nothing toggles.")]
+        private static string Fps(bool? show = null)
+        {
+            DevConsole.SetFpsVisible(show ?? !DevConsole.FpsVisible);
+            return DevConsole.FpsVisible ? "FPS counter on." : "FPS counter off.";
+        }
+
         [ConsoleCommand("Clear", "Clears the console.")]
         private static void Clear() => DevConsole.Clear();
     }

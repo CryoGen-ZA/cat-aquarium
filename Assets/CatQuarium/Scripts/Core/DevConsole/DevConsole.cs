@@ -20,10 +20,15 @@ namespace CatQuarium.Core.DevConsole
 
         internal static event Action ClearRequested;
 
+        /// Raised when the frame rate counter is shown (true) or hidden (false).
+        internal static event Action<bool> FpsVisibleChanged;
+
         /// False in release builds, where the window is never created and nothing runs.
         public static bool IsAvailable => Debug.isDebugBuild;
 
         public static bool IsOpen { get; private set; }
+
+        internal static bool FpsVisible { get; private set; }
 
         /// The commands, discovered on first use.
         public static CommandRegistry Registry
@@ -44,6 +49,13 @@ namespace CatQuarium.Core.DevConsole
             if (!IsAvailable || open == IsOpen) return;
             IsOpen = open;
             OpenChanged?.Invoke(open);
+        }
+
+        internal static void SetFpsVisible(bool visible)
+        {
+            if (!IsAvailable || visible == FpsVisible) return;
+            FpsVisible = visible;
+            FpsVisibleChanged?.Invoke(visible);
         }
 
         public static CommandResult Execute(string line)

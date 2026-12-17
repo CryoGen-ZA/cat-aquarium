@@ -261,9 +261,69 @@ public int HistoryLength { get; }
 ```
 
 ```csharp
+public int FpsSampleFrames { get; }
+```
+
+```csharp
+public float FpsRefreshSeconds { get; }
+```
+
+```csharp
 public PanelSettings PanelSettings { get; }
 ```
 
 ```csharp
 public StyleSheet StyleSheet { get; }
 ```
+
+## FrameStats
+
+```csharp
+public sealed class FrameStats
+```
+
+Source: [FrameStats.cs](../../Assets/CatQuarium/Scripts/Core/DevConsole/FrameStats.cs)
+
+Rolling record of the most recent frame times, for the average and the 1% low frame rate.
+
+**Constructors**
+
+```csharp
+public FrameStats(int capacity)
+```
+
+How many of the most recent frames are kept.
+
+**Properties**
+
+```csharp
+public int Count { get; }
+```
+
+How many frames are recorded now.
+
+```csharp
+public float AverageFps { get; }
+```
+
+Frames per second over all recorded frames; zero when there are none.
+
+```csharp
+public float OnePercentLowFps { get; }
+```
+
+Frames per second over the slowest 1% of the recorded frames (at least one frame); zero when there are none.
+
+**Methods**
+
+```csharp
+public void Add(float seconds)
+```
+
+Records one frame's duration in seconds, replacing the oldest once full.
+
+```csharp
+public void Clear()
+```
+
+Forgets every recorded frame.

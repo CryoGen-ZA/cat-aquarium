@@ -246,6 +246,9 @@ them and Esc closes. While it is open the cat ignores input.
 `Time Scale [scale]` (host only) speeds up or slows down the game, from 0 to 20; `Time Scale 1` is normal. It drives
 the day clock for everyone, but other players' movement stays at normal speed. It resets when the host stops.
 
+`FPS [on|off]` shows a counter in the top right corner with the current frame rate (over the last half second), the
+average and the 1% low over the last 1,000 frames; with no argument it toggles. It is off at the start of every session.
+
 Adding commands is described in `Content/Core/DevConsole/README.md`; this game's own are in `Scripts/Core/DevCommands/`.
 
 ## Tests

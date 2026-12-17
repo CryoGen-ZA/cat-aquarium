@@ -35,6 +35,7 @@ namespace CatQuarium.Core.DevConsole
             DontDestroyOnLoad(host);
             host.AddComponent<UIDocument>().panelSettings = settings.PanelSettings;
             host.AddComponent<DevConsoleView>().Build(settings);
+            host.AddComponent<FpsCounterView>().Build(settings);
         }
 
         private void OnDestroy()

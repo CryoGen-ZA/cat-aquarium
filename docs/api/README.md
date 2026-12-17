@@ -87,6 +87,7 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`ConsoleCommandAttribute`](CatQuarium.Core.DevConsole.md#consolecommandattribute): Makes a static method a developer console command; it is found automatically.
 - [`DevConsole`](CatQuarium.Core.DevConsole.md#devconsole): The developer console: runs commands and tracks whether its window is open.
 - [`DevConsoleSettingsSO`](CatQuarium.Core.DevConsole.md#devconsolesettingsso): Setup of the developer console window.
+- [`FrameStats`](CatQuarium.Core.DevConsole.md#framestats): Rolling record of the most recent frame times, for the average and the 1% low frame rate.
 
 ## [CatQuarium.Core.Events](CatQuarium.Core.Events.md)
 

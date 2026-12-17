@@ -25,6 +25,9 @@ private static string GiveFuel(float litres, bool silent = false)
 - A returned string is printed. Throw `CommandException` to report a failure.
 - This module must not reference game code. Game commands live with the game (`CatQuarium/Scripts/Core/DevCommands/`).
 
-`Resources/DevConsoleSettings` holds the toggle binding, log and history length and the window assets.
+`FPS` toggles a frame rate counter (current, average and 1% low) in the top right corner.
+
+`Resources/DevConsoleSettings` holds the toggle binding, log and history length, the FPS counter's sample count and
+refresh rate, and the window assets.
 
 The code is in `Scripts/Core/DevConsole/`, with its tests in `Tests/Editor/` there.
