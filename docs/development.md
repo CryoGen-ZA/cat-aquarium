@@ -130,12 +130,35 @@ door panes. Leave transparent panes on their own material, such as the fish shop
 `Content/Environment/World/StreetFurniture/Promenade.fbx` supplies the shared meshes for the benches, lamps,
 bins and fountain. The solid parts sample `Aquarium_Palette.png` through `MAT_Aquarium`. Keep the mesh names
 and palette UVs when re-exporting. Move the scene roots so their colliders, lantern glass and lights stay aligned.
-The green shop bin belongs to `PFB_Aquarium` and keeps its solid collider for the dustpan and empty crates.
+The dumpster in the rear recess belongs to `PFB_Aquarium` and uses `World/Meshes/ShopDumpster.asset`.
+Keep its solid box collider under `DustBin` so players can empty dustpans and discard empty crates.
 
 The three pools use `FountainWater`, a shallow version of the reserve water with map flow disabled.
 `FountainCascade` uses the same foam texture and colours. On the streams, UV0.x wraps around the stream
 and UV0.y increases from 0 to 1 along its path. Splash discs use a unit circle centred at (4, 2) in UV0.
 Adjust **Flow speed** on `Water/Materials/FountainCascade` to change the animation.
+
+### Town and reserve details
+
+In FishingReserve, expand `Town and reserve details` to move props and ambient effects by location.
+Duplicate a whole object to keep its distance cutoff (`LODGroup`) and any simple colliders together.
+Leave the ends of both fishing platforms clear for casting. Only the larger props need solid colliders.
+
+Most town props under `Content/Environment/World/Details/Meshes` share `HarbourPaint`. Their UVs select
+colours from `HarbourPalette`. The tents, timber and camp gear use the `TrailCraft` atlas for bark,
+moss, canvas and fabric. Stone clusters share the MegaKit rock material. Keep the oyster mushrooms
+in the nearest LOD on each log and the path through each tent's separate wall colliders open.
+
+The meshes under `Details/Effects` share the `HarbourMotes` material
+and sprite sheet. Each particle stores its centre in the vertex positions, corner in UV0, motion
+parameters in UV1, dimensions and travel and fade distances in UV2, and tint in vertex colour.
+Keep the mesh bounds large enough to contain the full motion, since the vertex shader moves the quads.
+If moving park trees, move their `Breeze` objects with them. Centre each over the visible canopy
+in X and Z, about four metres above the tree base. Street markers called `Tree` can have no renderer.
+
+`DayLighting.Apply` supplies day progress and darkness in `_CQAmbientTime.xy` for haze, pollen and insects.
+Keep the `Fireflies and lamp moths` group inactive in the saved scene. The existing `StreetLamps`
+night effects list enables it alongside the beacon.
 
 ### Beacon pier
 

@@ -23,6 +23,7 @@ namespace CatQuarium.Environment.Day
         private const float MoonDistance = 700f;
         // The water would glow after dark at full strength.
         private const float NightReflections = 0.15f;
+        private static readonly int AmbientTime = Shader.PropertyToID("_CQAmbientTime");
 
         [SerializeField] private DaySO config;
         [SerializeField] private SkySO sky;
@@ -71,6 +72,7 @@ namespace CatQuarium.Environment.Day
 
         private void OnDestroy()
         {
+            Shader.SetGlobalVector(AmbientTime, Vector4.zero);
             _skyRenderer.Dispose();
         }
 
@@ -100,6 +102,7 @@ namespace CatQuarium.Environment.Day
             _skyRenderer.Apply(progress, pitch, -sun.transform.forward, -moon.transform.forward, moonLight,
                 RenderSettings.ambientSkyColor);
             float daylight = Mathf.InverseLerp(ReflectionsLeastAt, ReflectionsFullAt, pitch);
+            Shader.SetGlobalVector(AmbientTime, new Vector4(progress, 1f - daylight, 0f, 0f));
             RenderSettings.reflectionIntensity = Mathf.Lerp(NightReflections, 1f, daylight);
 
             BlendBounceLight(progress);
