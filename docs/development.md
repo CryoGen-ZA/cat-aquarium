@@ -42,7 +42,7 @@ settings are under the same path in `Content/` as its code is in `Scripts/`. Nam
 | `Core/Save/` | Saving and loading |
 | `Core/UI/` | The shared scrolling list and other UI pieces |
 | `Editor/` | The road tool, the NavMesh and lighting bakes, and finding content by name |
-| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, free placing, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, running cost, aquascaping, reputation, computer pointing, shop expansion and breeding rules |
+| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, free placing, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, running cost, aquascaping, reputation, computer pointing, shop expansion, breeding rules and falling leaf numbering |
 
 Layouts are the `.uxml` files in each feature's `UI/` folder under `Content/` (the HUD's is in `Content/Core/UI/`);
 change colours and sizes in `Game.uss` (screens) and `WorldText.uss` (signs and crate labels). Scripts find elements by
@@ -152,6 +152,8 @@ in the nearest LOD on each log and the path through each tent's separate wall co
 The meshes under `Details/Effects` share the `HarbourMotes` material
 and sprite sheet. Each particle stores its centre in the vertex positions, corner in UV0, motion
 parameters in UV1, dimensions and travel and fade distances in UV2, and tint in vertex colour.
+`Breeze` also stores each leaf's number (from zero) in the third component of UV0. It needs as many leaves as the
+material's **Leaf Density** slider allows.
 Keep the mesh bounds large enough to contain the full motion, since the vertex shader moves the quads.
 If moving park trees, move their `Breeze` objects with them. Centre each over the visible canopy
 in X and Z, about four metres above the tree base. Street markers called `Tree` can have no renderer.

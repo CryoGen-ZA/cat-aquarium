@@ -44,6 +44,8 @@ Material:
     m_Ints: []
     m_Floats:
     - _Emissive_Intensity: 0.08
+    - _Fade_End: 100100
+    - _Fade_Start: 100000
     - _QueueControl: 0
     - _QueueOffset: 0
     - _ScreenSpaceReflections: 1
