@@ -402,4 +402,6 @@ Leave `version` blank to get the tag `release-<run>-<sha>`.
 
 - To update what gets built, merge or fast-forward `main` into `release` and push it.
 - Set the repo secrets `UNITY_EMAIL`, `UNITY_PASSWORD` and `UNITY_LICENSE` (see the game-ci activation docs).
-- game-ci needs a published Docker image for the Editor version in `ProjectSettings/ProjectVersion.txt`.
+- The workflow pins `unityci/editor:ubuntu-<version>-<module>-4` images through `EDITOR_VERSION` at the top of the
+  file. When you upgrade Unity, update `EDITOR_VERSION` to match `ProjectSettings/ProjectVersion.txt`, and check the
+  tags exist at hub.docker.com/r/unityci/editor.
