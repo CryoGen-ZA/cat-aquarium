@@ -21,7 +21,8 @@ namespace CatQuarium.Shop.Customers
         NothingForMe,
         NotEnoughChange,
         WaitedTooLong,
-        Thanks
+        Thanks,
+        Reserved
     }
 
     /// How a step of a visit is going.

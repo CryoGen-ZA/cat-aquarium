@@ -29,7 +29,6 @@ One nature reserve with an ocean, a river and a lake, next to a town with the Fi
 Parts of the vision that the game does not have yet:
 
 - More than one nature reserve.
-- Fixing filters and feeding fish.
-- Netting and bagging a fish as an action: a fish is handed over from your bucket.
+- Fixing filters.
 - Going to sleep: a day is ended with **End of Day** on the computer.
 - The pawn shop. For now, selling a placed item refunds its full price.

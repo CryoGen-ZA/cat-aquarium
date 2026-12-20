@@ -23,6 +23,16 @@ namespace CatQuarium.Aquatics.Fishing
         [SerializeField] private Vector2 biteDelay = new Vector2(2f, 7f);
         [SerializeField] private float hookWindow = 1f;
 
+        [Header("Hotspots")]
+        [SerializeField] private float hotspotRadius = 2.2f;
+        [SerializeField] private float hotspotSeconds = 90f;
+        [SerializeField] private int hotspotCatches = 3;
+        [SerializeField] private float hotspotSearchSeconds = 2f;
+        [SerializeField, Range(0f, 1f)] private float goldenChance = 0.15f;
+        [SerializeField, Range(0.1f, 1f)] private float hotspotWait = 0.45f;
+        [SerializeField, Range(0f, 1f)] private float centreQuality = 0.25f;
+        [SerializeField, Range(0f, 1f)] private float goldenMutationBonus = 0.2f;
+
         [Header("Reel")]
         [SerializeField] private float startTension = 0.3f;
         [Tooltip("The fish is landed once the bobber is this many metres from the player.")]
@@ -84,6 +94,15 @@ namespace CatQuarium.Aquatics.Fishing
         [SerializeField] private FishSO[] fish = Array.Empty<FishSO>();
         [Header("In tanks")]
         [SerializeField] private FishSwimming swimming = new FishSwimming();
+
+        internal float HotspotRadius => hotspotRadius;
+        internal float HotspotSeconds => hotspotSeconds;
+        internal int HotspotCatches => hotspotCatches;
+        internal float HotspotSearchSeconds => hotspotSearchSeconds;
+        internal float GoldenChance => goldenChance;
+        internal float HotspotWait => hotspotWait;
+        internal float CentreQuality => centreQuality;
+        internal float GoldenMutationBonus => goldenMutationBonus;
 
         public float MinCastSpeed => minCastSpeed;
         public float MaxCastSpeed => maxCastSpeed;
@@ -178,6 +197,12 @@ namespace CatQuarium.Aquatics.Fishing
 
         private void OnValidate()
         {
+            if (hotspotRadius <= 0f || hotspotSeconds <= 0f || hotspotSearchSeconds <= 0f || hotspotCatches < 1
+                || minCastDistance + 2f * hotspotRadius >= maxLineLength || hotspotWait <= 0f)
+            {
+                Debug.LogError($"{name}: check hotspot size, catches, duration, search and bite times.", this);
+            }
+
             if (minCastSpeed <= 0f || maxCastSpeed < minCastSpeed || chargeTime <= 0f || maxLineLength <= 0f)
             {
                 Debug.LogError($"{name}: cast values must be positive and ordered.", this);

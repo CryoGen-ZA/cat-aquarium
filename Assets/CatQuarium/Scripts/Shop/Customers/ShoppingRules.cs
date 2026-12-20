@@ -1,13 +1,72 @@
+using CatQuarium.Aquatics.Fishing;
 using System;
 using System.Collections.Generic;
 using CatQuarium.Shop.Economy;
 
 namespace CatQuarium.Shop.Customers
 {
+    /// What matters to a customer asking for advice.
+    public enum FishPreference : byte
+    {
+        None,
+        Small,
+        Large,
+        Uncommon,
+        Common,
+        Marine,
+        Freshwater
+    }
+
     /// A customer's decisions, apart from the walking about.
     public static class ShoppingRules
     {
+        internal const int TraitCount = 3;
         private static readonly int[] RoundUps = { 5, 10, 20, 50, 100, 200, 500 };
+
+        /// Uses a reserved species so the shop always has at least one answer when the request is made.
+        public static FishPreference PreferenceFor(FishSO species, int trait)
+        {
+            switch (trait)
+            {
+                case 0: return species.TankSpace <= 2 ? FishPreference.Small : FishPreference.Large;
+                case 1: return species.Rarity == FishRarity.Common ? FishPreference.Common : FishPreference.Uncommon;
+                default: return species.IsSaltwater ? FishPreference.Marine : FishPreference.Freshwater;
+            }
+        }
+
+        /// A named request expects an exact match. Advice can be satisfied by another suitable species.
+        public static bool Accepts(FishPreference preference, FishSO reserved, FishSO suggested)
+        {
+            if (preference == FishPreference.None) return reserved == suggested;
+
+            for (int trait = 0; trait < TraitCount; trait++)
+            {
+                if (PreferenceFor(suggested, trait) == preference) return true;
+            }
+
+            return false;
+        }
+
+        internal static string Request(FishPreference preference, FishSO species)
+        {
+            switch (preference)
+            {
+                case FishPreference.Small: return "A little fish (1 or 2 spaces)?";
+                case FishPreference.Large: return "A big fish (3+ spaces)?";
+                case FishPreference.Common: return "A common fish for a beginner?";
+                case FishPreference.Uncommon: return "Something rare or better?";
+                case FishPreference.Marine: return "A saltwater fish?";
+                case FishPreference.Freshwater: return "A freshwater fish?";
+                default: return species.DisplayName;
+            }
+        }
+
+        /// One tip each for advice, a clean first scoop and releasing inside the fill band.
+        public static int Tip(CustomerSO config, bool advice, bool firstScoop, float fill)
+        {
+            int count = (advice ? 1 : 0) + (firstScoop ? 1 : 0) + (config.IsPerfect(fill) ? 1 : 0);
+            return Money.FromFins(config.TipFins * count);
+        }
 
         /// <summary>
         /// The chance of buying at a price: certain up to the default, falling evenly to none at

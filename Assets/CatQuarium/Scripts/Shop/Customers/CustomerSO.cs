@@ -20,6 +20,14 @@ namespace CatQuarium.Shop.Customers
         [Tooltip("At this many times the default price nobody buys. At or below the default, everybody does.")]
         [SerializeField] private float refusalPriceFactor = 2f;
 
+        [Header("Fish service")]
+        [SerializeField, Range(0f, 1f)] private float recommendationChance = 0.35f;
+        [Tooltip("Net radius as a fraction of screen height.")]
+        [SerializeField, Range(0.02f, 0.12f)] private float netRadius = 0.065f;
+        [SerializeField] private float bagSeconds = 2.2f;
+        [SerializeField] private Vector2 perfectFill = new Vector2(0.55f, 0.8f);
+        [SerializeField, Min(0)] private int tipFins = 1;
+
         [Header("Patience")]
         [SerializeField] private float fishPatience = 90f;
         [SerializeField] private float queuePatience = 120f;
@@ -44,8 +52,25 @@ namespace CatQuarium.Shop.Customers
         public float ShortChangeSeconds => shortChangeSeconds;
         public float ExactCashChance => exactCashChance;
 
+        internal float RecommendationChance => recommendationChance;
+        internal float NetRadius => netRadius;
+        internal float BagSeconds => bagSeconds;
+        internal Vector2 PerfectFill => perfectFill;
+        internal int TipFins => tipFins;
+
+        internal bool IsPerfect(float fill)
+        {
+            return fill >= perfectFill.x && fill <= perfectFill.y;
+        }
+
         private void OnValidate()
         {
+            if (bagSeconds <= 0f || perfectFill.x <= 0f || perfectFill.y >= 1f || perfectFill.x >= perfectFill.y
+                || tipFins < 0 || netRadius <= 0f)
+            {
+                Debug.LogError($"{name}: check net radius, bag time, fill band and tips.", this);
+            }
+
             if (maxAtOnce < 0 || arrivalSeconds.x < 0f || arrivalSeconds.y < arrivalSeconds.x || walkSpeed <= 0f)
             {
                 Debug.LogError($"{name}: arrivals cannot be negative or backwards, and speed must be positive.", this);

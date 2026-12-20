@@ -26,10 +26,12 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`FishdexEntry`](CatQuarium.Aquatics.Fishing.md#fishdexentry): What one player knows of a species they have caught.
 - [`FishdexRecord`](CatQuarium.Aquatics.Fishing.md#fishdexrecord): A Fishdex entry as sent over the network, with the species by its position in the fish list.
 - [`FishingController`](CatQuarium.Aquatics.Fishing.md#fishingcontroller): One player's fishing.
+- [`FishingHotspot`](CatQuarium.Aquatics.Fishing.md#fishinghotspot): A shared patch on one water surface.
 - [`FishingHud`](CatQuarium.Aquatics.Fishing.md#fishinghud): Shows prompts, cast power, line tension and catch results.
 - [`FishingSO`](CatQuarium.Aquatics.Fishing.md#fishingso): Tuning for casting, biting and reeling.
 - [`FishingSession`](CatQuarium.Aquatics.Fishing.md#fishingsession): Rules of one angler's fishing, independent of input and scene objects.
 - [`FishingState`](CatQuarium.Aquatics.Fishing.md#fishingstate): Stage of a fishing attempt.
+- [`HotspotHit`](CatQuarium.Aquatics.Fishing.md#hotspothit): Rewards locked in at splashdown.
 - [`LossReason`](CatQuarium.Aquatics.Fishing.md#lossreason): Why a fishing attempt ended without a catch.
 - [`PlayerFishBucket`](CatQuarium.Aquatics.Fishing.md#playerfishbucket): One player's fish and Fishdex.
 - [`RodBender`](CatQuarium.Aquatics.Fishing.md#rodbender): Moves a rod's base as if held in paws, and bends its bone chain so its tip points at a target.
@@ -227,7 +229,7 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 
 - [`Road`](CatQuarium.Environment.World.md#road): A road or path drawn along the splines beside it.
 - [`RoadKind`](CatQuarium.Environment.World.md#roadkind)
-- [`StreetLamps`](CatQuarium.Environment.World.md#streetlamps): Lights the town's street lamps at night.
+- [`StreetLamps`](CatQuarium.Environment.World.md#streetlamps): Switches outdoor lighting at night.
 - [`WaterBody`](CatQuarium.Environment.World.md#waterbody): Marks a water surface collider on the Water layer with the kind of water it is.
 - [`WaterFlowSpline`](CatQuarium.Environment.World.md#waterflowspline): Authoring data for the flow-map baker: a spline that follows a stretch of moving water, downstream first.
 - [`WaterProbe`](CatQuarium.Environment.World.md#waterprobe): Measures how deep the water is at a point.
@@ -333,9 +335,10 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`CustomerSO`](CatQuarium.Shop.Customers.md#customerso): Who comes shopping, how often, and how much they will put up with.
 - [`CustomerSpawner`](CatQuarium.Shop.Customers.md#customerspawner): Sends customers up the street while the shop is open, with a register and something to sell.
 - [`CustomerStep`](CatQuarium.Shop.Customers.md#customerstep): What a customer is doing, as far as other players need to know.
+- [`FishPreference`](CatQuarium.Shop.Customers.md#fishpreference): What matters to a customer asking for advice.
 - [`Goods`](CatQuarium.Shop.Customers.md#goods): Something a customer has taken but not yet paid for.
 - [`GoodsStage`](CatQuarium.Shop.Customers.md#goodsstage): Where an item a customer has chosen is on its way through the till.
-- [`HandOverPanel`](CatQuarium.Shop.Customers.md#handoverpanel): Screen for choosing which fish from the bucket to give a customer.
+- [`HandOverPanel`](CatQuarium.Shop.Customers.md#handoverpanel): Serves a waiting customer at the glass.
 - [`Progress`](CatQuarium.Shop.Customers.md#progress): How a step of a visit is going.
 - [`Remark`](CatQuarium.Shop.Customers.md#remark): Something a customer has to say.
 - [`ShopWares`](CatQuarium.Shop.Customers.md#shopwares): What stands on the shop floor, as a customer finds it.

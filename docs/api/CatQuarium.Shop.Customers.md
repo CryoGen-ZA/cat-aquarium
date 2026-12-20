@@ -242,10 +242,15 @@ public Progress TickLeave()
 
 ```csharp
 [ServerRpc]
-public void RequestHandOver(int bucketIndex, FishRecord expected, NetworkConnection sender = null)
+public void RequestHandOver(int order, bool fromTank, int index, FishRecord expected, float fill, bool firstScoop, NetworkConnection sender = null)
 ```
 
-Asks the host to give this customer a fish from the sender's bucket.
+Completes a bag from the assigned tank or the serving player's bucket. Only the first bag counts.
+
+```csharp
+[TargetRpc]
+private void ConfirmBag(NetworkConnection connection, int order, int tip)
+```
 
 ```csharp
 [ServerRpc]
@@ -396,6 +401,46 @@ Paying
 Leaving
 ```
 
+## FishPreference
+
+```csharp
+public enum FishPreference : byte
+```
+
+Source: [ShoppingRules.cs](../../Assets/CatQuarium/Scripts/Shop/Customers/ShoppingRules.cs)
+
+What matters to a customer asking for advice.
+
+**Values**
+
+```csharp
+None
+```
+
+```csharp
+Small
+```
+
+```csharp
+Large
+```
+
+```csharp
+Uncommon
+```
+
+```csharp
+Common
+```
+
+```csharp
+Marine
+```
+
+```csharp
+Freshwater
+```
+
 ## Goods
 
 ```csharp
@@ -468,7 +513,7 @@ public class HandOverPanel : InteractionPanel
 
 Source: [HandOverPanel.cs](../../Assets/CatQuarium/Scripts/Shop/Customers/HandOverPanel.cs)
 
-Screen for choosing which fish from the bucket to give a customer.
+Serves a waiting customer at the glass. Keeps the fish in stock until the bag is sealed.
 
 **Properties**
 
@@ -482,7 +527,7 @@ protected override string PanelName { get; }
 public void Open(Customer customer)
 ```
 
-Shows the fish that would do, unless another screen is open.
+Goes straight to the net unless there is also a choice of fish in the bucket.
 
 ```csharp
 protected override void OnClosed()
@@ -550,6 +595,10 @@ WaitedTooLong
 
 ```csharp
 Thanks
+```
+
+```csharp
+Reserved
 ```
 
 ## ShopWares
@@ -621,6 +670,24 @@ A customer's decisions, apart from the walking about.
 **Methods**
 
 ```csharp
+public static FishPreference PreferenceFor(FishSO species, int trait)
+```
+
+Uses a reserved species so the shop always has at least one answer when the request is made.
+
+```csharp
+public static bool Accepts(FishPreference preference, FishSO reserved, FishSO suggested)
+```
+
+A named request expects an exact match. Advice can be satisfied by another suitable species.
+
+```csharp
+public static int Tip(CustomerSO config, bool advice, bool firstScoop, float fill)
+```
+
+One tip each for advice, a clean first scoop and releasing inside the fill band.
+
+```csharp
 public static float BuyChance(int price, int defaultPrice, float refusalFactor)
 ```
 
@@ -667,6 +734,12 @@ public int Item
 ```csharp
 public WantState State
 ```
+
+```csharp
+public FishPreference Preference
+```
+
+A preference in place of a named fish. Item still reserves a matching species.
 
 **Constructors**
 

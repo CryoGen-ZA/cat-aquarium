@@ -20,6 +20,11 @@ MonoBehaviour:
   mostWants: 4
   browseSeconds: 2
   refusalPriceFactor: 2
+  recommendationChance: 0.35
+  netRadius: 0.065
+  bagSeconds: 2.2
+  perfectFill: {x: 0.55, y: 0.8}
+  tipFins: 1
   fishPatience: 90
   queuePatience: 120
   tillPatience: 60

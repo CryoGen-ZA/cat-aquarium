@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using FishNet.Object.Synchronizing;
+using CatQuarium.Core.Items;
 
 namespace CatQuarium.Aquatics.Fishing
 {
@@ -22,6 +23,21 @@ namespace CatQuarium.Aquatics.Fishing
                 ConditionLost = fishCatch.ConditionLost,
                 Mutated = fishCatch.Mutated
             };
+        }
+
+        internal bool IsAt(Inventory<FishCatch> store, int index, FishingSO config)
+        {
+            return index >= 0 && index < store.Count && From(store.Items[index], config).Matches(this);
+        }
+
+        internal bool TryTake(Inventory<FishCatch> store, int index, FishingSO config, out FishCatch fish)
+        {
+            fish = default;
+            if (!IsAt(store, index, config)) return false;
+
+            fish = store.Items[index];
+            store.RemoveAt(index);
+            return true;
         }
 
         /// Replaces a synced list with the contents of a host-side one.

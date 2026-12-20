@@ -146,10 +146,26 @@
         </ui:VisualElement>
 
         <ui:VisualElement name="handOverPanel" class="overlay hidden">
-            <ui:VisualElement class="panel panel--narrow">
+            <ui:VisualElement name="fishSources" class="panel panel--narrow">
                 <ui:Label name="handOverTitle" class="panel__title" />
                 <ui:VisualElement name="handOverList" class="panel__body" />
                 <ui:Label text="E to close" class="panel__close" />
+            </ui:VisualElement>
+            <ui:VisualElement name="fishService" class="aqua hidden" picking-mode="Ignore">
+                <ui:VisualElement name="scoop" class="scoop" picking-mode="Ignore">
+                    <ui:VisualElement class="scraper__handle" />
+                    <ui:VisualElement class="scoop__mesh" />
+                </ui:VisualElement>
+                <ui:VisualElement name="bagStage" class="overlay bag-stage">
+                    <ui:VisualElement class="bag">
+                        <ui:VisualElement name="bagWater" class="bag__water" />
+                        <ui:VisualElement name="bagBand" class="bag__band" />
+                        <ui:VisualElement name="bagFish" class="bag__fish" />
+                        <ui:VisualElement class="bag__shine" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="serviceRequest" class="line cleaning-status service-label" />
+                <ui:Label name="serviceHint" class="line cleaning-hint service-label" />
             </ui:VisualElement>
         </ui:VisualElement>
 

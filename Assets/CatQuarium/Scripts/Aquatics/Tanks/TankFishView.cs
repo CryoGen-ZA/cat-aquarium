@@ -30,6 +30,31 @@ namespace CatQuarium.Aquatics.Tanks
         private readonly List<float> _beats = new List<float>();
         private MaterialPropertyBlock _properties;
         private int _shown;
+        private int _startled = -1;
+
+        // Local to the player moving a net through this tank.
+        internal int AimNet(Camera view, Vector2 point, float radius)
+        {
+            float closest = radius * radius;
+            int target = -1;
+            for (int i = 0; i < _shown; i++)
+            {
+                Vector3 screen = view.WorldToScreenPoint(_fish[i].position);
+                float distance = ((Vector2)screen - point).sqrMagnitude;
+                if (screen.z <= 0f || distance > closest) continue;
+
+                closest = distance;
+                target = i;
+            }
+
+            _startled = target;
+            return target;
+        }
+
+        internal void LiftNet()
+        {
+            _startled = -1;
+        }
 
         private void Awake()
         {
@@ -54,6 +79,11 @@ namespace CatQuarium.Aquatics.Tanks
                 // Offsets by an irrational-looking step keep fish from moving in lockstep.
                 float phase = i * 2.4f;
                 float sprint = swimming.Sprint(Time.time, i);
+                if (i == _startled)
+                {
+                    FishSO species = tank.Contents[i].Species;
+                    sprint = Mathf.Max(sprint, Mathf.Clamp01(species.Strength / (1f + species.Strength)));
+                }
                 _angles[i] = Mathf.Repeat(_angles[i] + swimming.Speed(sprint) * Time.deltaTime, FullLoop);
                 float angle = _angles[i];
                 Beat(i, sprint);

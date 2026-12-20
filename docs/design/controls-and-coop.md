@@ -12,6 +12,9 @@
 | In your menu or the build menu: change tab | Click the tab | D-pad left, right |
 | At a tank: open its screen / choose from its wheel | Tap E / hold E, move the mouse, let go | Tap / hold Y, right stick |
 | Use the computer, pick up a rod, pick up or put down a crate | E | Y |
+| At a waiting cat, start fish service or cancel | E | Y |
+| Aim the net and scoop | Mouse, left click | Left stick, A |
+| Fill the bag and seal it | Hold and release left click | Hold and release A |
 | At a till: pick up money, give change, press Done / leave | Left click / E or Escape | Left stick moves the pointer, south button / Y |
 | Choose a hotbar slot | 1-9, mouse wheel | D-pad left, right |
 | Drop the selected item | G | D-pad down |
@@ -36,6 +39,8 @@ host leaves everyone is returned to the menu.
 | --- | --- |
 | Movement and look | Each player's machine (`NetworkTransform`) |
 | Casting, bobber, bites, reeling | Each player's machine (`FishingController` runs `FishingSession`). The host passes the line on to the others and puts each catch in the bucket |
+| Hotspots | Host places and retires shared rings. Each angler scores their own landing |
+| Fish orders | Host checks the requested traits and stock and pays tips at checkout. The serving player controls the net and fill timing |
 | Fish buckets | Host (`FishBucketStore`); only the owner receives their contents |
 | Upgrades | Host (`BusinessUpgrades` for the shop, `PlayerUpgrades` for each cat) |
 | Who is on the computer | Host (`ComputerTerminal`), one player at a time |

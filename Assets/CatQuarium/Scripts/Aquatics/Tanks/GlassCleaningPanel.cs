@@ -142,18 +142,7 @@ namespace CatQuarium.Aquatics.Tanks
 
         private void Point()
         {
-            Vector2 move = Gamepad.current != null ? Gamepad.current.leftStick.ReadValue() : Vector2.zero;
-            if (move != Vector2.zero)
-            {
-                _stick = true;
-                _pointer += move * (StickSpeed * Screen.height * Time.deltaTime);
-                _pointer = Vector2.Max(Vector2.zero, Vector2.Min(_pointer, new Vector2(Screen.width, Screen.height)));
-            }
-            else if (Mouse.current != null && (!_stick || Mouse.current.delta.ReadValue() != Vector2.zero))
-            {
-                _stick = false;
-                _pointer = Mouse.current.position.ReadValue();
-            }
+            TankPointer.Move(ref _pointer, ref _stick, StickSpeed);
         }
 
         private void Scrape()
@@ -169,9 +158,7 @@ namespace CatQuarium.Aquatics.Tanks
                 Mathf.Clamp(Vector3.Dot(from, _pane.Right), 0f, size.x),
                 Mathf.Clamp(Vector3.Dot(from, _pane.Up), 0f, size.y));
 
-            bool held = Time.frameCount != _openedFrame
-                && (Mouse.current != null && Mouse.current.leftButton.isPressed
-                    || Gamepad.current != null && Gamepad.current.buttonSouth.isPressed);
+            bool held = Time.frameCount != _openedFrame && TankPointer.Held;
             ShowScraper(spot, held);
             if (!held)
             {

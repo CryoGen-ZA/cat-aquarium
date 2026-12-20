@@ -86,7 +86,7 @@ public class StreetLamps : MonoBehaviour
 
 Source: [StreetLamps.cs](../../Assets/CatQuarium/Scripts/Environment/World/StreetLamps.cs)
 
-Lights the town's street lamps at night. Each machine does its own from the shared clock.
+Switches outdoor lighting at night. Each machine follows the shared clock.
 
 **Methods**
 
@@ -94,7 +94,7 @@ Lights the town's street lamps at night. Each machine does its own from the shar
 public void Switch(bool on)
 ```
 
-Turns every lamp and bulb on or off. The lighting bake also uses this.
+Switches lamps, opaque window glow and night effects together. The lighting bake also uses this.
 
 ## WaterBody
 

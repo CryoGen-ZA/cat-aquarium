@@ -281,7 +281,7 @@ namespace CatQuarium.Shop.Checkout
             }
 
             // Extra change comes out of the shop's pocket.
-            _account.Add(customer.Cash - change);
+            _account.Add(customer.Cash - change + customer.Tips);
             customer.Settle();
         }
 

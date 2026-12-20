@@ -14,6 +14,7 @@ namespace CatQuarium.Aquatics.Fishing
         private readonly Func<float> _random;
 
         private WaterType _water;
+        internal HotspotHit Hit { get; private set; }
         private FishSO _fish;
         private float _timer;
         private float _fightTime;
@@ -86,7 +87,8 @@ namespace CatQuarium.Aquatics.Fishing
         /// </summary>
         /// <param name="water">The water it landed in.</param>
         /// <param name="distance">Metres from the player to the bobber.</param>
-        public void Land(WaterType water, float distance)
+        /// <param name="hit">Bonuses earned where the bobber touched down, retained until the catch.</param>
+        public void Land(WaterType water, float distance, HotspotHit hit = HotspotHit.None)
         {
             if (State != FishingState.Casting) return;
 
@@ -97,8 +99,9 @@ namespace CatQuarium.Aquatics.Fishing
             }
 
             _water = water;
+            Hit = hit;
             Distance = distance;
-            _timer = Roll(_config.BiteDelay) / RodSpeed;
+            _timer = BiteWait();
             SetState(FishingState.Waiting);
         }
 
@@ -133,6 +136,7 @@ namespace CatQuarium.Aquatics.Fishing
             if (State == FishingState.Idle) return;
 
             IsFishPulling = false;
+            Hit = HotspotHit.None;
             SetState(FishingState.Idle);
         }
 
@@ -175,6 +179,12 @@ namespace CatQuarium.Aquatics.Fishing
             }
         }
 
+        private float BiteWait()
+        {
+            float wait = Roll(_config.BiteDelay) / RodSpeed;
+            return Hit == HotspotHit.None ? wait : wait * _config.HotspotWait;
+        }
+
         private void TickWaiting(float deltaTime)
         {
             _timer -= deltaTime;
@@ -183,7 +193,7 @@ namespace CatQuarium.Aquatics.Fishing
             _fish = _config.PickFish(_water, _random(), BestRarity, RodLevel);
             if (_fish == null)
             {
-                _timer = Roll(_config.BiteDelay) / RodSpeed;
+                _timer = BiteWait();
                 return;
             }
 
@@ -323,7 +333,19 @@ namespace CatQuarium.Aquatics.Fishing
 
         private void CatchFish()
         {
-            FishCatch fishCatch = new FishCatch(_fish, _random(), _random() < _config.MutationChance);
+            float quality = _random();
+            float mutation = _config.MutationChance;
+            if ((Hit & HotspotHit.Centre) != 0)
+            {
+                quality = Mathf.Lerp(_config.CentreQuality, 1f, quality);
+            }
+
+            if ((Hit & HotspotHit.Golden) != 0)
+            {
+                mutation += _config.GoldenMutationBonus;
+            }
+
+            FishCatch fishCatch = new FishCatch(_fish, quality, _random() < mutation);
             Cancel();
             Caught?.Invoke(fishCatch);
         }

@@ -177,8 +177,8 @@ Customers come while the shop is open, a **cash register** is placed and there i
 its arrow faces where customers should stand; you serve from the other side.
 
 1. A cream cat walks in. The bubble over its head lists what it wants.
-2. It takes products from shelves itself. For a fish it waits by the tank: put a matching fish in your bucket (from the
-   tank or the lake), look at the cat, press **E** and choose one.
+2. It takes products from shelves itself. For fish it waits by a tank. Look at the cat and press **E** to
+   [net and bag a fish](#netting-and-bagging).
 3. It queues at the register and puts its things on the counter. Press **E** on each to scan it, and again to bag it.
 4. The cat lays its notes and coins on the counter. Press **E** at the register: the view moves over the till and the
    drawer opens. Click each note and coin to put it away.
@@ -197,6 +197,25 @@ After closing, cats holding something may still pay. A register cannot be sold w
 
 Numbers, timings and tolerance are in `Content/Shop/Customers/Config/Customers`. The host can send one with `Spawn Customer` in the developer
 console.
+
+### Netting and bagging
+
+Press **E** on the waiting cat (**Y** on gamepad). If you have a suitable fish in your bucket you can choose it
+instead of netting one. Otherwise the camera moves straight to the glass. The net comes with the interaction.
+
+* **Net.** Move the mouse or left stick over a swimming fish. The rim turns green over a fish and the hint shows
+  its species, rarity, water and space. Fish speed up under the net. Click or press **A** to scoop. A miss or the
+  wrong fish costs no stock. Try again.
+* **Recommend.** About 35% of fish requests ask a question in place of naming a species. Choose a fish that fits
+  the customer's clue about water, rarity or space. The customer reserves one suitable species and can accept
+  a different one if the price suits them and it is free of other claims.
+* **Bag.** Hold left click or **A** and release when the water reaches the green band. The bag fills in 2.2 seconds.
+  The perfect range is 55–80%. Early or late releases still work and the bag corrects the level automatically.
+
+A successful recommendation, a correct first scoop and a perfect fill each earn a 1 Fin tip at checkout.
+Tips are separate from change. **E**, **Y** or **Esc** before sealing cancels without moving a fish. The host checks
+the order and the original fish before transferring it to the customer, so only one player can complete each order.
+The **Fish service** section of `Content/Shop/Customers/Config/Customers` controls frequency, net size, timing and tips.
 
 ### How they decide
 `Content/Shop/Customers/Config/CustomerVisit` is a Unity Behavior graph holding the order of a visit; double-click it to view or edit it, and

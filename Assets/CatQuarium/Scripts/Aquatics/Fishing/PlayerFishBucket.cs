@@ -133,13 +133,7 @@ namespace CatQuarium.Aquatics.Fishing
         [Server]
         public bool TryRemove(int index, FishRecord expected, out FishCatch fishCatch)
         {
-            fishCatch = default;
-            if (index < 0 || index >= _store.Count) return false;
-            if (!FishRecord.From(_store.Items[index], config).Matches(expected)) return false;
-
-            fishCatch = _store.Items[index];
-            _store.RemoveAt(index);
-            return true;
+            return expected.TryTake(_store, index, config, out fishCatch);
         }
 
         /// Asks the host to release the fish at a position.

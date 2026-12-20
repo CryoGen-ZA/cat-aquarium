@@ -178,13 +178,18 @@ namespace CatQuarium.Aquatics.Tanks
         public void RequestWithdraw(int tankIndex, FishRecord expected, NetworkConnection sender = null)
         {
             if (!TryGetBucket(sender, out PlayerFishBucket bucket)) return;
-            if (tankIndex < 0 || tankIndex >= _store.Count) return;
-            if (!FishRecord.From(_store.Items[tankIndex], fishing).Matches(expected)) return;
+            if (!expected.IsAt(_store, tankIndex, fishing)) return;
 
             if (bucket.TryAdd(_store.Items[tankIndex]))
             {
                 _store.RemoveAt(tankIndex);
             }
+        }
+
+        internal bool TryNet(int index, FishRecord expected, out FishCatch fish)
+        {
+            fish = default;
+            return IsServerInitialized && tank.ForSale && expected.TryTake(_store, index, fishing, out fish);
         }
 
         private bool TryGetBucket(NetworkConnection sender, out PlayerFishBucket bucket)

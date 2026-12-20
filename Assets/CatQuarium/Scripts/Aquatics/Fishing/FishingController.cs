@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CatQuarium.Player.Equipment;
 using CatQuarium.Player;
 using CatQuarium.Shop.Upgrades;
@@ -50,6 +51,19 @@ namespace CatQuarium.Aquatics.Fishing
         private readonly SyncVar<Vector2> _remoteFight = new SyncVar<Vector2>(ViewSettings());
         private readonly SyncVar<Vector3> _remoteBobber = new SyncVar<Vector3>(ViewSettings());
 
+        // One nearby school per angler. A patch belongs to the water and anybody can fish it.
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+        private static readonly List<FishingController> Anglers = new List<FishingController>();
+        private readonly SyncVar<FishingHotspot> _spot = new SyncVar<FishingHotspot>();
+        private RippleView _ripples;
+        private float _nextSearch;
+        private float _expires;
+        private int _remaining;
+        private FishingController _hitSource;
+        private Vector3 _hitPosition;
+
+        internal HotspotHit Hit => _session.Hit;
+
         // Owner only.
         private FishingSession _session;
         private Vector3 _bobberPosition;
@@ -92,6 +106,7 @@ namespace CatQuarium.Aquatics.Fishing
 
         private void Awake()
         {
+            _spot.OnChange += OnSpotChanged;
             _session = new FishingSession(config, () => Random.value);
             _session.StateChanged += OnStateChanged;
             _session.PullChanged += OnPullChanged;
@@ -107,6 +122,16 @@ namespace CatQuarium.Aquatics.Fishing
 
         private void Update()
         {
+            if (IsServerInitialized && Time.time >= _nextSearch)
+            {
+                RefreshSpot();
+            }
+
+            if (_spot.Value.Water != 0)
+            {
+                _ripples?.Animate(config.HotspotRadius);
+            }
+
             if (!IsOwner) return;
 
             ReadInput();
@@ -187,8 +212,21 @@ namespace CatQuarium.Aquatics.Fishing
             }
         }
 
+        /// Registers this rod for shared hotspot placement and cast scoring.
+        public override void OnStartNetwork()
+        {
+            Anglers.Add(this);
+        }
+
+        /// Stops other rods from considering this player's patch.
+        public override void OnStopNetwork()
+        {
+            Anglers.Remove(this);
+        }
+
         public override void OnStartClient()
         {
+            ShowSpot(_spot.Value);
             if (!IsOwner) return;
 
             cast.action.Enable();
@@ -198,6 +236,91 @@ namespace CatQuarium.Aquatics.Fishing
         public override void OnStopClient()
         {
             TimeManager.OnTick -= SendView;
+            _ripples?.Dispose();
+            _ripples = null;
+        }
+
+        private void OnSpotChanged(FishingHotspot previous, FishingHotspot next, bool asServer)
+        {
+            if (!asServer)
+            {
+                ShowSpot(next);
+            }
+        }
+
+        private void ShowSpot(FishingHotspot spot)
+        {
+            if (spot.Water != 0)
+            {
+                _ripples ??= new RippleView(line.sharedMaterial);
+            }
+
+            _ripples?.Show(spot, config.HotspotRadius);
+        }
+
+        // Probe in front of the angler occasionally, never scanning the entire reserve.
+        private void RefreshSpot()
+        {
+            _nextSearch = Time.time + config.HotspotSearchSeconds;
+            if (_spot.Value.Water != 0)
+            {
+                float range = config.MaxLineLength;
+                if (Time.time < _expires && (_spot.Value.Position - transform.position).sqrMagnitude < range * range)
+                {
+                    return;
+                }
+
+                _spot.Value = default;
+                return;
+            }
+
+            if (!CanFish) return;
+
+            float radius = config.HotspotRadius;
+            float near = config.MinCastDistance + radius;
+            float far = Mathf.Min(config.MaxLineLength - radius, near * 1.5f);
+            Vector3 direction = Quaternion.AngleAxis(Random.Range(-35f, 35f), Vector3.up) * transform.forward;
+            Vector3 centre = transform.position + direction * Random.Range(near, far);
+            if (!TryWater(centre, out RaycastHit hit, out WaterBody body)) return;
+            foreach (FishingController angler in Anglers)
+            {
+                FishingHotspot other = angler._spot.Value;
+                if (other.Water != 0 && (hit.point - other.Position).sqrMagnitude < 4f * radius * radius) return;
+            }
+
+            // Avoid rings straddling the bank, especially on the narrow river.
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 axis = i < 2 ? Vector3.forward : Vector3.right;
+                Vector3 edge = hit.point + axis * (i % 2 == 0 ? radius : -radius);
+                if (!TryWater(edge, out _, out WaterBody water) || water.Type != body.Type) return;
+            }
+
+            _remaining = config.HotspotCatches;
+            _expires = Time.time + config.HotspotSeconds;
+            _spot.Value = new FishingHotspot
+            {
+                Water = body.Type,
+                Position = hit.point,
+                Golden = Random.value < config.GoldenChance
+            };
+        }
+
+        private HotspotHit ScoreLanding(WaterType water)
+        {
+            _hitSource = null;
+            foreach (FishingController angler in Anglers)
+            {
+                FishingHotspot spot = angler._spot.Value;
+                HotspotHit hit = spot.Score(_landingPoint, water, config.HotspotRadius);
+                if (hit == HotspotHit.None) continue;
+
+                _hitSource = angler;
+                _hitPosition = spot.Position;
+                return hit;
+            }
+
+            return HotspotHit.None;
         }
 
         // Putting the rod away, whatever the reason, brings the line in.
@@ -351,7 +474,7 @@ namespace CatQuarium.Aquatics.Fishing
             float step = Vector3.Dot(pull, across) * speed * Time.deltaTime;
             float next = Mathf.Clamp(_swimSideways + step, -config.SwimRadius, config.SwimRadius);
             bool blocked = Mathf.Abs(_swimSideways + step) > config.SwimRadius
-                           || !IsOverWater(position + across * (next * fade));
+                           || !TryWater(position + across * (next * fade), out _, out _);
             if (blocked)
             {
                 // At the edge of its range, or of the water, the fish turns and pulls the other way.
@@ -375,11 +498,12 @@ namespace CatQuarium.Aquatics.Fishing
             return flat.magnitude;
         }
 
-        private bool IsOverWater(Vector3 point)
+        private bool TryWater(Vector3 point, out RaycastHit hit, out WaterBody water)
         {
+            water = null;
             Vector3 from = point + Vector3.up * SwimProbeHeight;
-            return Physics.Raycast(from, Vector3.down, out RaycastHit hit, SwimProbeHeight * 2f, castMask)
-                   && hit.collider.TryGetComponent(out WaterBody _);
+            return Physics.Raycast(from, Vector3.down, out hit, SwimProbeHeight * 2f, castMask)
+                   && hit.collider.TryGetComponent(out water);
         }
 
         private void Fly(float deltaTime)
@@ -394,7 +518,7 @@ namespace CatQuarium.Aquatics.Fishing
                 if (hit.collider.TryGetComponent(out WaterBody water))
                 {
                     _landingPoint = hit.point;
-                    _session.Land(water.Type, PlanarDistance(hit.point));
+                    _session.Land(water.Type, PlanarDistance(hit.point), ScoreLanding(water.Type));
                 }
                 else
                 {
@@ -428,7 +552,7 @@ namespace CatQuarium.Aquatics.Fishing
 
         private void OnCaught(FishCatch fishCatch)
         {
-            StoreCatch(FishRecord.From(fishCatch, config));
+            StoreCatch(FishRecord.From(fishCatch, config), _hitSource != null ? _hitSource : null, _hitPosition);
             Caught?.Invoke(fishCatch);
         }
 
@@ -439,11 +563,20 @@ namespace CatQuarium.Aquatics.Fishing
 
         // The host owns the bucket, as it keeps the fish for a player who reconnects.
         [ServerRpc]
-        private void StoreCatch(FishRecord record)
+        private void StoreCatch(FishRecord record, FishingController source, Vector3 spotPosition)
         {
             FishCatch fishCatch = record.ToCatch(config);
             bucket.Record(fishCatch);
-            bucket.TryAdd(fishCatch);
+            if (!bucket.TryAdd(fishCatch) || source == null) return;
+
+            // A long fight can outlast the patch. Never deplete its replacement.
+            FishingHotspot spot = source._spot.Value;
+            if (spot.Water != fishCatch.Species.Water || spot.Position != spotPosition) return;
+            if (--source._remaining <= 0)
+            {
+                source._spot.Value = default;
+                source._nextSearch = Time.time + config.HotspotSearchSeconds;
+            }
         }
 
         private static SyncTypeSettings ViewSettings()

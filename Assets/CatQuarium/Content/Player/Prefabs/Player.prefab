@@ -605,6 +605,7 @@ MonoBehaviour:
   document: {fileID: 1960285610803788654}
   interactor: {fileID: 1788388536459108767}
   bucket: {fileID: 7785739233069183812}
+  view: {fileID: 6140761360386526017}
 --- !u!114 &4304226374866688824
 MonoBehaviour:
   m_ObjectHideFlags: 0

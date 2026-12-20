@@ -27,6 +27,7 @@ namespace CatQuarium.Shop.Customers
         [SerializeField] private ProductCatalogSO products;
         [SerializeField] private FishingSO fishing;
         [SerializeField] private Transform carryPoint;
+        [SerializeField] private GameObject body;
         [Tooltip("A fish in a bag. Its part called Fish takes the species' colour.")]
         [SerializeField] private GameObject fishBag;
         [SerializeField] private GameObject bubble;
@@ -37,6 +38,23 @@ namespace CatQuarium.Shop.Customers
         private readonly StringBuilder _text = new StringBuilder();
 
         private bool _dirty;
+        private bool _atGlass;
+
+        internal void MakeRoom(bool atGlass)
+        {
+            _atGlass = atGlass;
+            body.SetActive(!atGlass);
+            carryPoint.gameObject.SetActive(!atGlass);
+            _dirty = true;
+        }
+
+        private void OnValidate()
+        {
+            if (body == null || carryPoint == null)
+            {
+                Debug.LogError($"{name}: needs a body and carry point to clear the view at the glass.", this);
+            }
+        }
 
         private void OnEnable()
         {
@@ -171,6 +189,11 @@ namespace CatQuarium.Shop.Customers
             {
                 Want want = customer.GetWant(i);
                 string name = customer.NameOf(want.IsFish, want.Item);
+                if (want.State == WantState.Pending && want.Preference != FishPreference.None)
+                {
+                    name = ShoppingRules.Request(want.Preference, fishing.Fish[want.Item]);
+                }
+
                 if (want.State == WantState.Got)
                 {
                     AddLine($"<color=#8CE08C><s>{name}</s></color>");
@@ -209,7 +232,7 @@ namespace CatQuarium.Shop.Customers
                 AddLine("<i>It's filthy in here!</i>");
             }
 
-            bool show = _text.Length > 0;
+            bool show = !_atGlass && _text.Length > 0;
             bubble.SetActive(show);
             if (!show) return;
 
@@ -242,6 +265,7 @@ namespace CatQuarium.Shop.Customers
                 case Remark.NothingForMe: return "Nothing for me today";
                 case Remark.NotEnoughChange: return "That's not enough!";
                 case Remark.WaitedTooLong: return "I've waited too long!";
+                case Remark.Reserved: return "That one's reserved. Another one?";
                 case Remark.Thanks: return "Thank you!";
                 default: return null;
             }

@@ -339,15 +339,57 @@ namespace CatQuarium.Tests.EditMode
         [Test]
         public void TiringTheFishThenReelingCatchesIt()
         {
-            Hook();
+            WaitForBite();
+            LandFish();
+            Assert.IsNull(_lost);
+            Assert.AreSame(_lakeFish, _caught?.Species);
+            Assert.AreEqual(FishingState.Idle, _session.State);
+        }
+
+        [Test]
+        public void RipplesRespectWaterRadiusAndGoldenCentre()
+        {
+            FishingHotspot spot = new FishingHotspot { Water = WaterType.Lake, Golden = true };
+            Assert.AreEqual(HotspotHit.None, spot.Score(Vector3.zero, WaterType.River, 2f));
+            Assert.AreEqual(HotspotHit.None, spot.Score(Vector3.right * 2.1f, WaterType.Lake, 2f));
+            Assert.AreEqual(HotspotHit.Ring | HotspotHit.Golden,
+                spot.Score(Vector3.right * 2f, WaterType.Lake, 2f));
+            Assert.AreEqual(HotspotHit.Ring | HotspotHit.Golden | HotspotHit.Centre,
+                spot.Score(Vector3.up, WaterType.Lake, 2f));
+        }
+
+        [Test]
+        public void HotspotShortensWaitAndBonusesDoNotLeakToNextCast()
+        {
+            SetField(_config, "goldenMutationBonus", 0.6f);
+            _session.BeginCharge();
+            _session.ReleaseCast();
+            _session.Land(WaterType.Lake, CastDistance, HotspotHit.Ring | HotspotHit.Centre | HotspotHit.Golden);
+            Advance(2.2f, Vector2.zero, false);
+            Assert.AreEqual(FishingState.Bite, _session.State);
+            LandFish();
+            Assert.IsTrue(_caught.Value.Mutated);
+            Assert.Greater(_caught.Value.BaseQuality, 0.5f);
+
+            Cast();
+            Advance(2.2f, Vector2.zero, false);
+            Assert.AreEqual(FishingState.Waiting, _session.State);
+            Advance(2.5f, Vector2.zero, false);
+            LandFish();
+            Assert.IsFalse(_caught.Value.Mutated);
+            Assert.AreEqual(0.5f, _caught.Value.BaseQuality);
+        }
+
+        private void LandFish()
+        {
+            _caught = null;
+            _session.Hook(CastDistance);
             for (int i = 0; i < 4000 && _session.State == FishingState.Reeling; i++)
             {
                 _session.Tick(Step, CounterLean(1f), _session.IsTired);
             }
 
-            Assert.IsNull(_lost);
-            Assert.AreSame(_lakeFish, _caught?.Species);
-            Assert.AreEqual(FishingState.Idle, _session.State);
+            Assert.IsTrue(_caught.HasValue);
         }
 
         private void Cast()

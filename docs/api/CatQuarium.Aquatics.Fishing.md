@@ -694,6 +694,18 @@ Raised when `CanFish` may have changed.
 **Methods**
 
 ```csharp
+public override void OnStartNetwork()
+```
+
+Registers this rod for shared hotspot placement and cast scoring.
+
+```csharp
+public override void OnStopNetwork()
+```
+
+Stops other rods from considering this player's patch.
+
+```csharp
 public override void OnStartClient()
 ```
 
@@ -710,8 +722,46 @@ private void ReportView(FishingState state, bool pulling, Vector3 bobberPosition
 
 ```csharp
 [ServerRpc]
-private void StoreCatch(FishRecord record)
+private void StoreCatch(FishRecord record, FishingController source, Vector3 spotPosition)
 ```
+
+## FishingHotspot
+
+```csharp
+public struct FishingHotspot
+```
+
+Source: [FishingHotspot.cs](../../Assets/CatQuarium/Scripts/Aquatics/Fishing/FishingHotspot.cs)
+
+A shared patch on one water surface. Zero water means no active patch.
+
+**Fields**
+
+```csharp
+public Vector3 Position
+```
+
+World position at the surface.
+
+```csharp
+public WaterType Water
+```
+
+Which water the cast must land in.
+
+```csharp
+public bool Golden
+```
+
+Whether mutation odds are increased.
+
+**Methods**
+
+```csharp
+public HotspotHit Score(Vector3 point, WaterType water, float radius)
+```
+
+Scores the horizontal landing distance, independent of the surface swell.
 
 ## FishingHud
 
@@ -1043,13 +1093,14 @@ public float ReleaseCast()
 Ends charging and returns the launch speed of the bobber.
 
 ```csharp
-public void Land(WaterType water, float distance)
+public void Land(WaterType water, float distance, HotspotHit hit = HotspotHit.None)
 ```
 
 Reports that the bobber landed in water. A cast that lands too close to the player fails.
 
 - `water`: The water it landed in.
 - `distance`: Metres from the player to the bobber.
+- `hit`: Bonuses earned where the bobber touched down, retained until the catch.
 
 ```csharp
 public void Hook(float distance)
@@ -1121,6 +1172,34 @@ Bite
 
 ```csharp
 Reeling
+```
+
+## HotspotHit
+
+```csharp
+public enum HotspotHit : byte
+```
+
+Source: [FishingHotspot.cs](../../Assets/CatQuarium/Scripts/Aquatics/Fishing/FishingHotspot.cs)
+
+Rewards locked in at splashdown. A golden centre earns both bonuses.
+
+**Values**
+
+```csharp
+None = 0
+```
+
+```csharp
+Ring = 1
+```
+
+```csharp
+Centre = 2
+```
+
+```csharp
+Golden = 4
 ```
 
 ## LossReason

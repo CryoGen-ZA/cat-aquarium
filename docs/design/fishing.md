@@ -27,6 +27,18 @@ The fight values are under **Fight** in `Content/Aquatics/Fishing/Config/Fishing
 
 A catch is announced by a banner with the fish turning beside its name and quality (`CatchBanner`).
 
+## Fishing hotspots
+
+With a rod equipped, face open water and look for two concentric rings and a moving ripple. Cast into the outer
+ring to cut the bite wait to 45% of normal. Land inside the small centre ring to also roll base quality between
+0.25 and 1. Gold rings add 20 percentage points to the mutation chance anywhere inside, including the centre.
+The usual minimum cast distance, water and rod rules still apply. The fishing prompt confirms a hit.
+
+The host looks for clear water ahead of each angler every two seconds and shares the rings with everyone.
+Anyone can use them. A patch moves on after three successful catches, about 90 seconds, or when its angler goes
+out of range or leaves. A cast keeps its bonuses even if the rings vanish during the fight.
+Tune the **Hotspots** fields in `Content/Aquatics/Fishing/Config/Fishing`.
+
 ## Bucket
 Each player has their own bucket (`PlayerFishBucket`). Your [menu](shop.md#player-menu) shows each fish in it. A full bucket
 stops you casting. A save holding more fish than the bucket takes keeps them all; you cannot cast until there is room. The host keeps it across scene loads and drops it when you disconnect. Opening the menu does not

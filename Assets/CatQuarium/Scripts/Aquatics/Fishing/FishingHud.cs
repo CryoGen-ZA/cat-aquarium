@@ -115,8 +115,17 @@ namespace CatQuarium.Aquatics.Fishing
                     return bucket.IsFull
                         ? "Bucket full! Press Tab to release a fish"
                         : "Hold left click to cast   (Tab: bucket)";
-                case FishingState.Charging: return "Release to cast";
-                case FishingState.Waiting: return "Waiting for a bite... (click to reel in)";
+                case FishingState.Charging: return "Release to cast    •    Aim for ripples for a faster bite";
+                case FishingState.Waiting:
+                    HotspotHit hit = fishing.Hit;
+                    if (hit == HotspotHit.None) return "Waiting for a bite... (click to reel in)";
+                    bool centre = (hit & HotspotHit.Centre) != 0;
+                    if ((hit & HotspotHit.Golden) != 0)
+                    {
+                        return centre ? "Golden bullseye! Quality and mutation boost" : "Gold! Better mutation chance";
+                    }
+
+                    return centre ? "Bullseye! Higher quality" : "In the ripples! Faster bite";
                 case FishingState.Bite: return "BITE! Click now!";
                 case FishingState.Reeling:
                     return fishing.IsFishTired

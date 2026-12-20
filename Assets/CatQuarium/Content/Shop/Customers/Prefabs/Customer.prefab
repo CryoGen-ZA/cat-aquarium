@@ -940,6 +940,7 @@ MonoBehaviour:
   products: {fileID: 11400000, guid: 909629154938c13cc84c39488753c505, type: 2}
   fishing: {fileID: 11400000, guid: a01837c387befcff89b412b64bce1e59, type: 2}
   carryPoint: {fileID: 3196379512719548558}
+  body: {fileID: 2975839504743847632}
   fishBag: {fileID: 4450537405094621807, guid: cd46399b3f4fa081f8713a6875c6e10c, type: 3}
   bubble: {fileID: 3202406961548814306}
   bubbleDocument: {fileID: 7025727065016761263}

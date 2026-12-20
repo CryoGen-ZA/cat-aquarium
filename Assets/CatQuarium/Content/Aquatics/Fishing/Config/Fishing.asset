@@ -21,6 +21,14 @@ MonoBehaviour:
   minCastDistance: 12
   biteDelay: {x: 2, y: 7}
   hookWindow: 1
+  hotspotRadius: 2.2
+  hotspotSeconds: 90
+  hotspotCatches: 3
+  hotspotSearchSeconds: 2
+  goldenChance: 0.15
+  hotspotWait: 0.45
+  centreQuality: 0.25
+  goldenMutationBonus: 0.2
   startTension: 0.3
   catchDistance: 3
   dragLimit: 3

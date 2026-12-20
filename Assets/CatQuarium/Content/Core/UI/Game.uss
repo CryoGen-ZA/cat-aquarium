@@ -995,6 +995,89 @@ Label {
     background-color: rgba(225, 235, 240, 0.45);
 }
 
+.service-label {
+    left: auto;
+    right: auto;
+    max-width: 95%;
+    background-color: rgba(16, 39, 49, 0.90);
+    border-radius: 16px;
+    padding: 12px 20px;
+    align-self: center;
+}
+
+.scoop {
+    position: absolute;
+    align-items: center;
+    border-width: 6px;
+    border-radius: 50%;
+    border-color: rgb(255, 178, 79);
+    background-color: rgba(150, 227, 255, 0.18);
+}
+
+.scoop--ready {
+    border-color: rgb(111, 255, 192);
+}
+
+.scoop__mesh {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 8%;
+    bottom: 8%;
+    border-width: 2px;
+    border-radius: 50%;
+    border-color: rgba(255, 255, 255, 0.7);
+}
+
+.bag-stage {
+    background-color: rgba(11, 33, 47, 0.6);
+}
+
+.bag {
+    width: 290px;
+    height: 410px;
+    background-color: rgba(186, 221, 231, 0.23);
+    border-color: rgb(227, 251, 255);
+    border-width: 5px;
+    border-top-width: 14px;
+    border-radius: 12px 12px 68px 68px;
+    overflow: hidden;
+}
+
+.bag__water, .bag__band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-top-width: 5px;
+    border-color: rgb(170, 245, 255);
+    background-color: rgba(51, 177, 234, 0.84);
+}
+
+.bag__band {
+    border-bottom-width: 5px;
+    border-color: rgb(144, 255, 185);
+    background-color: rgba(119, 255, 155, 0.34);
+}
+
+.bag__fish {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    left: 40px;
+    bottom: 0;
+}
+
+.bag__shine {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    width: 12px;
+    height: 78%;
+    background-color: rgba(255, 255, 255, 0.48);
+    border-radius: 6px;
+}
+
 .feeding-meter {
     position: absolute;
     bottom: 110px;

@@ -48,6 +48,7 @@ namespace CatQuarium.Shop.Customers
         private readonly SyncVar<Remark> _remark = new SyncVar<Remark>();
         private readonly SyncVar<float> _patience = new SyncVar<float>();
         private readonly SyncVar<int> _cash = new SyncVar<int>();
+        private readonly SyncVar<FishTank> _fishTank = new SyncVar<FishTank>();
         private readonly SyncVar<Till> _till = new SyncVar<Till>();
         private readonly SyncVar<bool> _grumbling = new SyncVar<bool>();
 
@@ -83,6 +84,11 @@ namespace CatQuarium.Shop.Customers
 
         /// Raised after anything other players can see changes.
         public event Action Changed;
+        internal event Action<int, int> BagAccepted;
+
+        internal CustomerSO Config => config;
+        internal FishTank ServingTank => _fishTank.Value;
+        internal int Tips { get; private set; }
 
         public int WantCount => _wants.Count;
         public int GoodsCount => _goods.Count;
@@ -166,6 +172,7 @@ namespace CatQuarium.Shop.Customers
         public override void OnStartServer()
         {
             _current.Value = -1;
+            Tips = 0;
             agent.enabled = true;
             agent.speed = config.WalkSpeed;
             // The back room is for staff.
@@ -203,7 +210,9 @@ namespace CatQuarium.Shop.Customers
             species = null;
             if (Step != CustomerStep.WaitingForFish || CurrentWant < 0 || CurrentWant >= _wants.Count) return false;
 
-            species = fishing.Fish[_wants[CurrentWant].Item];
+            Want want = _wants[CurrentWant];
+            if (!want.IsFish || want.State != WantState.Pending) return false;
+            species = fishing.Fish[want.Item];
             return true;
         }
 
@@ -214,7 +223,9 @@ namespace CatQuarium.Shop.Customers
             // Built when the wish changes, as this is read every frame.
             if (_prompt == null)
             {
-                _prompt = $"E: hand over a {species.DisplayName}";
+                _prompt = _wants[CurrentWant].Preference == FishPreference.None
+                    ? $"E: net and bag a {species.DisplayName}"
+                    : "E: recommend a fish";
             }
 
             return _prompt;
@@ -225,17 +236,38 @@ namespace CatQuarium.Shop.Customers
             who.GetComponent<HandOverPanel>().Open(this);
         }
 
-        /// Asks the host to give this customer a fish from the sender's bucket.
+        /// Completes a bag from the assigned tank or the serving player's bucket. Only the first bag counts.
         [ServerRpc(RequireOwnership = false)]
-        public void RequestHandOver(int bucketIndex, FishRecord expected, NetworkConnection sender = null)
+        public void RequestHandOver(int order, bool fromTank, int index, FishRecord expected, float fill,
+            bool firstScoop, NetworkConnection sender = null)
         {
-            if (_handedOver || !TryGetFishWanted(out FishSO species)) return;
-            if (expected.Species != fishing.IndexOf(species)) return;
+            if (_handedOver || !TryGetFishWanted(out FishSO reserved) || order != CurrentWant) return;
+            if (!(fill > 0f && fill <= 1f) || expected.Species < 0 || expected.Species >= fishing.Fish.Count) return;
             NetworkObject player = sender?.FirstObject;
             if (player == null || !building.IsWithinReach(player.transform.position, transform.position)) return;
-            if (!player.TryGetComponent(out PlayerFishBucket bucket)) return;
-            if (!bucket.TryRemove(bucketIndex, expected, out FishCatch fishCatch)) return;
 
+            Want want = _wants[order];
+            FishSO species = fishing.Fish[expected.Species];
+            if (!ShoppingRules.Accepts(want.Preference, reserved, species)) return;
+            FishCatch fishCatch;
+            if (fromTank)
+            {
+                FishTank tank = ServingTank;
+                if (tank == null || !building.IsWithinReach(player.transform.position, tank.transform.position)) return;
+                if (species != reserved && !CanSubstitute(expected.Species)) return;
+                if (!tank.TryNet(index, expected, out fishCatch)) return;
+            }
+            else
+            {
+                if (!player.TryGetComponent(out PlayerFishBucket bucket)) return;
+                if (species != reserved && RefusesPrice(species)) return;
+                if (!bucket.TryRemove(index, expected, out fishCatch)) return;
+            }
+
+            int tip = ShoppingRules.Tip(config, want.Preference != FishPreference.None, fromTank && firstScoop, fill);
+            Tips += tip;
+            want.Item = expected.Species;
+            _wants[order] = want;
             _goods.Add(new Goods
             {
                 IsFish = true,
@@ -245,6 +277,28 @@ namespace CatQuarium.Shop.Customers
             });
             _handedOver = true;
             _remark.Value = Remark.Thanks;
+            ConfirmBag(sender, order, tip);
+        }
+
+        [TargetRpc]
+        private void ConfirmBag(NetworkConnection connection, int order, int tip)
+        {
+            BagAccepted?.Invoke(order, tip);
+        }
+
+        // Keep other shoppers' reservations and this cat's later orders intact.
+        private bool CanSubstitute(int item)
+        {
+            ShopWares.List(_shop, agent, _path, fishing, _wares);
+            ShoppingRules.RemoveClaimed(_wares, OthersWants());
+            ShoppingRules.RemoveClaimed(_wares, _wants.Collection);
+            foreach (Want ware in _wares)
+            {
+                if (ware.IsFish && ware.Item == item) return !RefusesPrice(fishing.Fish[item]);
+            }
+
+            _remark.Value = Remark.Reserved;
+            return false;
         }
 
         /// Asks the host to scan an item on the counter, or bag one already scanned.
@@ -314,7 +368,14 @@ namespace CatQuarium.Shop.Customers
             _wants.Clear();
             foreach (Want want in _chosen)
             {
-                _wants.Add(want);
+                Want request = want;
+                if (want.IsFish && _random.NextDouble() < config.RecommendationChance)
+                {
+                    int trait = _random.Next(ShoppingRules.TraitCount);
+                    request.Preference = ShoppingRules.PreferenceFor(fishing.Fish[want.Item], trait);
+                }
+
+                _wants.Add(request);
             }
 
             if (_chosen.Count > 0) return Progress.Done;
@@ -327,6 +388,7 @@ namespace CatQuarium.Shop.Customers
         public Progress NextWant()
         {
             _prompt = null;
+            _fishTank.Value = null;
             _current.Value = -1;
             if (!_sign.IsOpen)
             {
@@ -421,6 +483,7 @@ namespace CatQuarium.Shop.Customers
                 return Progress.Done;
             }
 
+            _fishTank.Value = _target != null ? _target.GetComponent<FishTank>() : null;
             _step.Value = CustomerStep.WaitingForFish;
             Wait(config.FishPatience);
             return Progress.Running;

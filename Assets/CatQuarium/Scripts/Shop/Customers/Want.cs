@@ -17,12 +17,15 @@ namespace CatQuarium.Shop.Customers
         public bool IsFish;
         public int Item;
         public WantState State;
+        /// A preference in place of a named fish. Item still reserves a matching species.
+        public FishPreference Preference;
 
         public Want(bool isFish, int item)
         {
             IsFish = isFish;
             Item = item;
             State = WantState.Pending;
+            Preference = FishPreference.None;
         }
     }
 }
