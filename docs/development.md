@@ -393,3 +393,13 @@ Adding commands is described in `Content/Core/DevConsole/README.md`; this game's
 
 ## Tests
 Test Runner window (EditMode), or with the Editor open: `unity command test run --mode editor`.
+
+## Releases
+`.github/workflows/release-win-linux.yml` builds the `release` branch for win-x86, win-x64 and linux-x64 with
+game-ci, then publishes a GitHub Release with the three archives attached. It only runs when started by hand: use
+Actions > Build Release (Windows & Linux) > Run workflow, or `gh workflow run release-win-linux.yml -f version=v0.1.0`.
+Leave `version` blank to get the tag `release-<run>-<sha>`.
+
+- To update what gets built, merge or fast-forward `main` into `release` and push it.
+- Set the repo secrets `UNITY_EMAIL`, `UNITY_PASSWORD` and `UNITY_LICENSE` (see the game-ci activation docs).
+- game-ci needs a published Docker image for the Editor version in `ProjectSettings/ProjectVersion.txt`.
