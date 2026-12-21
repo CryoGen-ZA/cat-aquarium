@@ -9,9 +9,9 @@ settings are under the same path in `Content/` as its code is in `Scripts/`. Nam
 
 | Folder | Contents |
 | --- | --- |
-| `Player/` | `FirstPersonController` and the bases for screens, with and without tabs |
+| `Player/` | `FirstPersonController`, the bases for screens, with and without tabs, and the pointer a stick moves |
 | `Player/Equipment/` | Hotbar, equipment pick-ups and the rod rack |
-| `Player/Interaction/` | The interact button and the screens it opens |
+| `Player/Interaction/` | The interact button and the screens it opens, including the dialogue box |
 | `Player/Menu/` | The player's own screen: inventory and store status |
 | `Shop/` | The open/closed sign |
 | `Shop/Building/` | Build mode, free placing on the shop floor and tank shelves |
@@ -31,26 +31,61 @@ settings are under the same path in `Content/` as its code is in `Scripts/`. Nam
 | `Environment/Audio/` | The music |
 | `Environment/Day/` | The shared clock, its events, lighting, HUD timeline and End of Day button |
 | `Environment/Sky/` | The sky config, and the renderer that drives the sky material, haze and fog |
-| `Environment/Npc/` | The wandering townsfolk and their settings |
+| `Environment/Npc/` | The wandering townsfolk, the shopkeepers, the Fish Collector and their settings |
 | `Environment/Vehicles/` | Bicycles: motor, wheels, lean, chase camera, the networked bike, the stand, the rider and no-riding zones |
 | `Environment/World/` | `Road`, street lamps, `WaterBody`, water depth probe |
+| `Core/Controls/` | Which device the player is using, and the names of its controls for prompts |
 | `Core/DevCommands/` | This game's console commands and input blocking |
 | `Core/DevConsole/` | The developer console, with no game code, and its tests |
+| `Core/Dialogue/` | Dialogue characters, the dialogues built from graphs, and the rules for running through one |
 | `Core/Events/` | `EventBus<T>` |
 | `Core/Items/` | `Inventory<T>`, a generic size-limited list |
-| `Core/Net/` | Co-op settings and the host/join menu |
+| `Core/Net/` | Co-op settings and the title menu |
 | `Core/Save/` | Saving and loading |
-| `Core/UI/` | The shared scrolling list and other UI pieces |
+| `Core/UI/` | Video settings, the shared scrolling list and other UI pieces |
+| `Editor/Dialogue/` | The dialogue graph, its checks and its importer |
 | `Editor/` | The road tool, the NavMesh and lighting bakes, and finding content by name |
-| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, free placing, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, running cost, aquascaping, reputation, computer pointing, shop expansion, breeding rules and falling leaf numbering |
+| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, free placing, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, running cost, aquascaping, reputation, computer pointing, shop expansion, breeding rules, dialogue rules and graphs, and falling leaf numbering |
 
 Layouts are the `.uxml` files in each feature's `UI/` folder under `Content/` (the HUD's is in `Content/Core/UI/`);
-change colours and sizes in `Game.uss` (screens) and `WorldText.uss` (signs and crate labels). Scripts find elements by
-name, so keep the names when editing a layout. The developer console keeps its own styles in `Content/Core/DevConsole/`.
+the shared colours and button states live in `Content/Core/UI/Palette.uss`. Edit `Game.uss` for the HUD,
+`ConnectionMenu.uss` for title menus, `Computer.uss` for Cat-OS and `WorldText.uss` for signs, bubbles and
+the 560 × 360 register. Keep the register Done button aligned with its collider. The developer console
+keeps its own styles in `Content/Core/DevConsole/`.
 
-Sign and crate-label text (`.sign`, `.crate-label`) is lit: `WorldText.uss` gives it the `WorldTextLit` material
+Scripts find elements by name. Use `HudHint` for prompts that disappear when their text clears.
+Modal panels hide sibling HUD elements during use. The day and bucket share the top left, while the
+balance and reputation share the top right. Each pair wraps within its corner to leave room for
+delivery text. The hotbar centres itself around the configured slot count. Each slot uses the
+equipment sprite, with the equipment name as a fallback. Check screen layouts
+at 1920 × 1080 and 1280 × 800, and Cat-OS on its own 1200 × 800 render texture.
+
+Keep signs and crate labels transparent so the artwork on the prop stays visible. `DocumentLabel` applies
+the configured text on enable in Edit Mode and Play Mode. `FittedLabel` scales standard text to fit the
+surface when the text or layout changes. `WorldText.uss` gives the lettering the `WorldTextLit` material
 (`Content/Core/UI/Shaders/`), a UI Shader Graph that applies the sun, lamps, shadows and ambient light to the text.
 Speech bubbles and the register screen stay unlit on purpose so they remain readable at night.
+
+## Title screen and video settings
+
+`ConnectionMenu` uses the live aquarium exterior for the main, play and save pages. Settings has separate
+town and reserve previews. The three views use terrain-relative positions in
+`Content/Core/UI/Resources/GraphicsPresets.asset`. Menu layouts live in `Content/Core/Net/UI`.
+
+The graphics asset also defines the five fidelity presets. The first is the initial Ultra preset. Each preset defines
+a Shadows level (distance, sun map resolution and cascade count) and a Vegetation View Distance level
+(detail and tree distances). Keep each group's values distinct so the menu can identify its level. Older
+combinations retain their individual values and display as Custom. Model Quality adjusts LOD bias.
+Clouds defaults to off for Low and Steam Deck. The global `_CQ_CloudsDisabled` skips cloud ray marching
+in the menu, gameplay and sky reflections. Display controls are independent, so choosing Steam Deck
+leaves the player's resolution and FPS limit intact. Start with 1280 × 800 and 30 FPS for Deck testing.
+`VideoSettingsPanel` stages edits and `VideoOptions` stores applied values under `CatQuarium.Video.v1` in
+PlayerPrefs. The tests in `VideoOptionsTests` parse preferences without writing to the player's profile.
+
+`VideoRuntime` clones URP settings for the local machine and adds a global volume. It adjusts terrain detail
+fades to fit the cutoff, restores the original material values on teardown and sets both FishNet frame
+limits. `LocalPlayerSetup` enables colour processing for the owning camera when brightness or contrast
+differs from neutral. See [the menu controls](design/controls-and-coop.md#main-menu) for joining behaviour.
 
 ## Tuning
 Each feature keeps its settings in a `Config/` folder under `Content/`: `TownNpc` (how the townsfolk wander),
@@ -58,6 +93,40 @@ Each feature keeps its settings in a `Config/` folder under `Content/`: `TownNpc
 species in `Content/Aquatics/Fishing/Config/Fish/`.
 
 To add a fish, use **Create > Cat-Quarium > Fish**, give it one water type, and add it to the list in `Fishing`.
+
+## Prompts and gamepads
+Never write a key into a prompt. Write the action in braces, as in `"{Interact}: talk"`, and show it in a `PromptLabel` or
+`HudHint`, which fills in the name for the device in use and changes it when the player picks up another. The names are
+in `ControlNames`; a new action needs a line there. `ControlsTests` checks that the names match the bindings, and that no
+two actions used at the same time share a button.
+
+A new screen derives from `PlayerMenu`, which closes it with Escape or B and scrolls its list with the right stick. If the
+player works it by pointing rather than by moving a selection, use a `StickPointer`.
+
+## Writing dialogues
+Dialogues are node graphs, made with Unity's Graph Toolkit and saved as `.dialogue` files. The townsfolk's are in
+`Content/Environment/Npc/Dialogues/`.
+
+1. **Create > Cat-Quarium > Dialogue Character** makes a speaker: name, role and **Portrait**. The portrait is a sprite
+   (Texture Type *Sprite (2D and UI)*), square with a transparent background. A cat icon stands in while it is empty.
+2. **Create > Cat-Quarium > Dialogue** makes a graph. Double-click it to open it, and press Space to add nodes.
+3. Connect the nodes, save, and drag the file into a field that takes a dialogue, such as the one on a shop NPC's settings.
+
+| Node | Use |
+| --- | --- |
+| **Start** | Where the conversation begins. One per graph. |
+| **Line** | Who speaks, what they say and up to three choices. Each filled-in choice gets its own output, A, B or C. With none there is one **Next** output. |
+| **Event** | Sends a named event to the character's script, then goes on. |
+
+An output that leads nowhere ends the conversation. Mistakes are marked on their node, and are errors in the Console when
+the file is saved. A graph with errors imports as an empty dialogue.
+
+**In code**, whoever talks implements `IDialogueHost` and calls `Open` on the player's `DialoguePanel`:
+- `Resolve` supplies words written in braces. The Fish Collector knows `{species}`, `{days}`, `{dueDay}` and `{multiplier}`.
+- `OnDialogueEvent` acts on events. The Fish Collector knows `Accept` and `HandOver`; shopkeepers know none, and log a
+  warning. Events run on the talking player's machine only, after the box has moved on or closed. Use an RPC for anything
+  the host must decide.
+- `CanTalk` closes the dialogue when it turns false.
 
 ## Editing items
 
@@ -231,7 +300,7 @@ step overwrites the reserve texture maps, so use the Terrain tools' brush to pai
 **Plants.** The terrain's tree and detail palettes hold the MegaKit plants as prefabs in `Content/Environment/World/Reserve/Prefabs`
 (`RT_` trees, bushes and rocks, `RD_` details). Their colliders are on the prefab root, because terrain trees ignore
 child colliders, and the terrain must have **Enable Tree Colliders** on. Their materials have GPU instancing switched
-on. The MegaKit meshes have no LODs, so a view over the whole forest is heavy. Adjust tree and detail distance in
+on. Nineteen tree prefabs use explicit LOD groups. Other MegaKit FBXs request Mesh LOD generation on import. Adjust tree and detail distance in
 **Terrain Settings**. Keep colliders off the waterline: a fishing cast stops at the first solid thing.
 
 `ReserveBuilder.TownVegetation` filled the gap between the original reserve planting and the town. It reads the
@@ -393,3 +462,15 @@ Adding commands is described in `Content/Core/DevConsole/README.md`; this game's
 
 ## Tests
 Test Runner window (EditMode), or with the Editor open: `unity command test run --mode editor`.
+
+## Releases
+`.github/workflows/release-win-linux.yml` builds the `release` branch for win-x86, win-x64 and linux-x64 with
+game-ci, then publishes a GitHub Release with the three archives attached. It only runs when started by hand: use
+Actions > Build Release (Windows & Linux) > Run workflow, or `gh workflow run release-win-linux.yml -f version=v0.1.0`.
+Leave `version` blank to get the tag `release-<run>-<sha>`.
+
+- To update what gets built, merge or fast-forward `main` into `release` and push it.
+- Set the repo secrets `UNITY_EMAIL`, `UNITY_PASSWORD` and `UNITY_LICENSE` (see the game-ci activation docs).
+- The workflow pins `unityci/editor:ubuntu-<version>-<module>-4` images through `EDITOR_VERSION` at the top of the
+  file. When you upgrade Unity, update `EDITOR_VERSION` to match `ProjectSettings/ProjectVersion.txt`, and check the
+  tags exist at hub.docker.com/r/unityci/editor.

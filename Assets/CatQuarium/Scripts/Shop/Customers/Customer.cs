@@ -224,8 +224,8 @@ namespace CatQuarium.Shop.Customers
             if (_prompt == null)
             {
                 _prompt = _wants[CurrentWant].Preference == FishPreference.None
-                    ? $"E: net and bag a {species.DisplayName}"
-                    : "E: recommend a fish";
+                    ? $"{{Interact}}: net and bag a {species.DisplayName}"
+                    : "{Interact}: recommend a fish";
             }
 
             return _prompt;

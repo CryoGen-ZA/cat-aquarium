@@ -581,6 +581,10 @@ public override void OnStartServer()
 ```
 
 ```csharp
+public override void OnStartClient()
+```
+
+```csharp
 public override void OnStopServer()
 ```
 

@@ -142,7 +142,7 @@ namespace CatQuarium.Shop.Deliveries
                 DeliveryStop stop = DeliveryStop.Get(_stop.Value);
                 string where = stop != null ? stop.StopName : "?";
                 text = $"Deliver to {where}   {DeliveryRules.Clock(_secondsLeft.Value)}   pay {Money.Format(_pay.Value)}"
-                    + "   Carry the parcel or load it on a bicycle";
+                    + "\nCarry the parcel or load it on a bicycle";
             }
             else if (Time.time < _shownUntil)
             {

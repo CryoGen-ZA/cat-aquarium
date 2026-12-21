@@ -3,10 +3,10 @@ using UnityEngine.UIElements;
 
 namespace CatQuarium.Shop.Reputation
 {
-    /// The shop's reputation as stars, under its money in the corner of the screen.
+    /// The shop's reputation as stars beside its balance.
     public class ReputationHud : MonoBehaviour
     {
-        private const float StarSize = 26f;
+        private const float StarSize = 21f;
 
         [SerializeField] private UIDocument document;
 

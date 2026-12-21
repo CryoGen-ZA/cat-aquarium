@@ -6,7 +6,6 @@ using CatQuarium.Player;
 using CatQuarium.Player.Interaction;
 using CatQuarium.Shop.Economy;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace CatQuarium.Shop.Customers
@@ -46,8 +45,7 @@ namespace CatQuarium.Shop.Customers
         private int _order;
         private int _index;
         private FishRecord _record;
-        private Vector2 _pointer;
-        private bool _stick;
+        private readonly StickPointer _pointer = new StickPointer();
         private bool _waitForRelease;
         private bool _fromTank;
         private bool _first;
@@ -92,11 +90,6 @@ namespace CatQuarium.Shop.Customers
         {
             _glide.Update(_pose, GlideSeconds);
             if (ReferenceEquals(_customer, null)) return;
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            {
-                Close();
-                return;
-            }
 
             if (_finished > 0f)
             {
@@ -118,7 +111,7 @@ namespace CatQuarium.Shop.Customers
 
             if (_waitForRelease)
             {
-                _waitForRelease = TankPointer.Held;
+                _waitForRelease = StickPointer.Held;
                 return;
             }
 
@@ -146,6 +139,7 @@ namespace CatQuarium.Shop.Customers
         {
             if (!customer.TryGetFishWanted(out FishSO reserved) || !TryOpenPanel()) return;
 
+            CoverHud(true);
             _customer = customer;
             _customer.BagAccepted += OnAccepted;
             _sent = false;
@@ -249,8 +243,7 @@ namespace CatQuarium.Shop.Customers
             _service.RemoveFromClassList("hidden");
             _bag.AddToClassList("hidden");
             _net.RemoveFromClassList("hidden");
-            CoverHud(true);
-            UnityEngine.Cursor.visible = false;
+            Player.CursorHidden = true;
             if (!_fromTank)
             {
                 StartBag(index, bucket.GetRecord(index));
@@ -269,8 +262,7 @@ namespace CatQuarium.Shop.Customers
             _pose = glass.Facing(Player.transform.position).ViewFrom(view, ViewFill);
             _glide.Begin();
             _request.text = _want.Preference == FishPreference.None ? $"Net a {_goal}" : _goal;
-            _pointer = new Vector2(Screen.width, Screen.height) * 0.5f;
-            _stick = false;
+            _pointer.Reset(0.5f, 0.5f);
             _waitForRelease = true;
             _hover = -2;
             _hint.text = string.Empty;
@@ -299,25 +291,25 @@ namespace CatQuarium.Shop.Customers
 
         private void Aim()
         {
-            TankPointer.Move(ref _pointer, ref _stick, StickSpeed);
+            _pointer.Move(StickSpeed);
             float radius = Screen.height * _customer.Config.NetRadius;
-            Vector2 point = new Vector2(_pointer.x, Screen.height - _pointer.y);
+            Vector2 point = new Vector2(_pointer.Position.x, Screen.height - _pointer.Position.y);
             Vector2 centre = RuntimePanelUtils.ScreenToPanel(_net.panel, point);
             float size = centre.x - RuntimePanelUtils.ScreenToPanel(_net.panel, point - Vector2.right * radius).x;
             _net.style.left = centre.x - size;
             _net.style.top = centre.y - size;
             _net.style.width = size * 2f;
             _net.style.height = size * 2f;
-            int hit = _fish.AimNet(view, _pointer, radius);
+            int hit = _fish.AimNet(view, _pointer.Position, radius);
             if (_hover != hit)
             {
                 _hover = hit;
                 _net.EnableInClassList("scoop--ready", hit >= 0);
-                _hint.text = hit < 0 ? "Point at a fish    •    Click or A to scoop    •    E to exit"
+                _hint.text = hit < 0 ? "Point at a fish    •    {Press} to scoop    •    {Interact} to exit"
                     : Describe(_tank.Contents[hit].Species);
             }
 
-            if (!TankPointer.Held) return;
+            if (!StickPointer.Held) return;
 
             _waitForRelease = true;
             if (hit < 0 || !Matches(_tank.Contents[hit].Species))
@@ -335,7 +327,7 @@ namespace CatQuarium.Shop.Customers
         {
             string water = species.IsSaltwater ? "Saltwater" : "Freshwater";
             return $"{species.DisplayName}    •    {species.Rarity}    •    {water}    •    Space {species.TankSpace}"
-                + "    •    Click or A to scoop";
+                + "    •    {Press} to scoop";
         }
 
         private void StartBag(int index, FishRecord record)
@@ -355,13 +347,13 @@ namespace CatQuarium.Shop.Customers
             FishSO species = bucket.Config.Fish[record.Species];
             _preview.Show(species, record.Mutated);
             _request.text = $"Bag the {species.DisplayName}";
-            _hint.text = "Hold left click or A to fill    •    Release in the green band    •    E to exit";
+            _hint.text = "Hold {press} to fill    •    Release in the green band    •    {Interact} to exit";
         }
 
         private void FillBag()
         {
             _preview.Tick(Time.deltaTime);
-            if (TankPointer.Held)
+            if (StickPointer.Held)
             {
                 _fill = Mathf.Min(1f, _fill + Time.deltaTime / _customer.Config.BagSeconds);
                 _water.style.height = Length.Percent(_fill * 100f);

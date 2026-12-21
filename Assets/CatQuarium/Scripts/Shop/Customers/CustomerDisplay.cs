@@ -196,15 +196,15 @@ namespace CatQuarium.Shop.Customers
 
                 if (want.State == WantState.Got)
                 {
-                    AddLine($"<color=#8CE08C><s>{name}</s></color>");
+                    AddLine($"<color=#206658><s>{name}</s></color>");
                 }
                 else if (want.State == WantState.GivenUp)
                 {
-                    AddLine($"<color=#888888><s>{name}</s></color>");
+                    AddLine($"<color=#746455><s>{name}</s></color>");
                 }
                 else
                 {
-                    AddLine(i == customer.CurrentWant ? $"<color=#FFDE5A>> {name}</color>" : name);
+                    AddLine(i == customer.CurrentWant ? $"<color=#913F28>> {name}</color>" : name);
                 }
             }
 

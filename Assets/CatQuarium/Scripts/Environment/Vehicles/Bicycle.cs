@@ -116,7 +116,7 @@ namespace CatQuarium.Environment.Vehicles
         public string GetPrompt(PlayerInteractor who)
         {
             if (IsFull || !who.Hands.IsFree) return null;
-            return HasDriver ? "E: ride on the back" : "E: ride bicycle";
+            return HasDriver ? "{Interact}: ride on the back" : "{Interact}: ride bicycle";
         }
 
         public void Interact(PlayerInteractor who)

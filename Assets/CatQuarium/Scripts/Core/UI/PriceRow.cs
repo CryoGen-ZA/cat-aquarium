@@ -31,6 +31,7 @@ namespace CatQuarium.Core.UI
                 Button button = new Button(() => Stepped?.Invoke(step)) { text = (step / 100m).ToString("+0.##;-0.##", CultureInfo.InvariantCulture) };
                 button.AddToClassList("button");
                 button.AddToClassList("price__button");
+                if (step < 0) button.AddToClassList("decrease");
                 Element.Add(button);
                 if (step == 5)
                 {

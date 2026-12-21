@@ -1,7 +1,6 @@
 using CatQuarium.Player;
 using CatQuarium.Player.Interaction;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace CatQuarium.Aquatics.Tanks
@@ -36,8 +35,7 @@ namespace CatQuarium.Aquatics.Tanks
         private TankAlgaeView.Pane _pane;
         private AlgaeSheet _sheet;
         private Vector2 _blade;
-        private Vector2 _pointer;
-        private bool _stick;
+        private readonly StickPointer _pointer = new StickPointer();
         private int _openedFrame;
         private bool _scraping;
         private Vector2 _last;
@@ -54,12 +52,6 @@ namespace CatQuarium.Aquatics.Tanks
 
         private void LateUpdate()
         {
-            // Here, after the controller's update, so that the same press does not also free the cursor.
-            if (_tank != null && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            {
-                Close();
-            }
-
             if (_tank == null)
             {
                 _glide.Update(null, glideSeconds);
@@ -67,7 +59,7 @@ namespace CatQuarium.Aquatics.Tanks
             }
 
             _glide.Update(ViewPose(), glideSeconds);
-            Point();
+            _pointer.Move(StickSpeed);
             Scrape();
         }
 
@@ -98,8 +90,7 @@ namespace CatQuarium.Aquatics.Tanks
             _sheet = new AlgaeSheet(_pane.Size);
             algae.Scrape(_pane, _sheet);
             _openedFrame = Time.frameCount;
-            _pointer = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-            _stick = false;
+            _pointer.Reset(0.5f, 0.5f);
             _scraping = false;
             _glide.Begin();
             CoverHud(true);
@@ -140,15 +131,10 @@ namespace CatQuarium.Aquatics.Tanks
             return _pane.ViewFrom(view, ViewFill);
         }
 
-        private void Point()
-        {
-            TankPointer.Move(ref _pointer, ref _stick, StickSpeed);
-        }
-
         private void Scrape()
         {
             Plane glass = new Plane(_pane.Out, _pane.Corner);
-            Ray ray = view.ScreenPointToRay(_pointer);
+            Ray ray = view.ScreenPointToRay(_pointer.Position);
             if (!glass.Raycast(ray, out float along)) return;
 
             Vector3 from = ray.GetPoint(along) - _pane.Corner;
@@ -158,7 +144,7 @@ namespace CatQuarium.Aquatics.Tanks
                 Mathf.Clamp(Vector3.Dot(from, _pane.Right), 0f, size.x),
                 Mathf.Clamp(Vector3.Dot(from, _pane.Up), 0f, size.y));
 
-            bool held = Time.frameCount != _openedFrame && TankPointer.Held;
+            bool held = Time.frameCount != _openedFrame && StickPointer.Held;
             ShowScraper(spot, held);
             if (!held)
             {

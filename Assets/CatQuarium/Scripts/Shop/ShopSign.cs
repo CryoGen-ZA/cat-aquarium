@@ -52,7 +52,7 @@ namespace CatQuarium.Shop
         {
             if (cycle.IsNight) return "Closed until morning";
 
-            return IsOpen ? "E: close the shop" : "E: open the shop";
+            return IsOpen ? "{Interact}: close the shop" : "{Interact}: open the shop";
         }
 
         public void Interact(PlayerInteractor who)

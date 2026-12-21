@@ -12,9 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 116aeeb1509054fa78701b0750992071, type: 3}
   m_Name: Florist
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Environment.Npc.ShopNpcSO
-  npcName: Petal
-  role: Florist cat
-  lines:
-  - Fresh cut this morning. The cacti too, somehow.
-  - A plant in the shop brings customers in, you know.
-  - Mind the ferns. They bite.
+  character: {fileID: 11400000, guid: df9fb13c8ce874d36923a438848f088b, type: 2}
+  dialogue: {fileID: 2757037704936936944, guid: 896d4620a6636a701a1d04c49c38a10f, type: 3}

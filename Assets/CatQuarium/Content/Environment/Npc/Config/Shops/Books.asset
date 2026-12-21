@@ -12,9 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 116aeeb1509054fa78701b0750992071, type: 3}
   m_Name: Books
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Environment.Npc.ShopNpcSO
-  npcName: Page
-  role: Bookseller
-  lines:
-  - Shh. Well, quietly. Welcome to the bookshop.
-  - Fifty guides to fishing. Forty-nine are wrong.
-  - Rare fish like calm water, the old books say.
+  character: {fileID: 11400000, guid: 43de7ce3d04183a1781d9f04837b53a3, type: 2}
+  dialogue: {fileID: 2757037704936936944, guid: d3b2262e36e848edf8b92018cbb822ae, type: 3}

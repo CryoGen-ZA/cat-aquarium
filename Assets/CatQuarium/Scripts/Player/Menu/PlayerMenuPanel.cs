@@ -187,7 +187,7 @@ namespace CatQuarium.Player.Menu
                 EquipmentSO item = hotbar.GetItem(slot);
                 if (item != null)
                 {
-                    _keyItems.Add(item.DisplayName);
+                    _keyItems.Add(item.DisplayName, icon: item.Icon);
                 }
             }
 

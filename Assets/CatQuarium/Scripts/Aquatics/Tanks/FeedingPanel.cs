@@ -64,12 +64,6 @@ namespace CatQuarium.Aquatics.Tanks
 
         private void LateUpdate()
         {
-            // Here, after the controller's update, so that the same press does not also free the cursor.
-            if (_tank != null && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            {
-                Close();
-            }
-
             if (_tank == null)
             {
                 _glide.Update(null, glideSeconds);

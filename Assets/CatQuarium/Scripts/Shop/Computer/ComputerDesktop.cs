@@ -1,4 +1,5 @@
 using CatQuarium.Environment.Day;
+using CatQuarium.Player;
 using CatQuarium.Shop.Economy;
 using CatQuarium.Shop.Expenses;
 using CatQuarium.Shop.Staff;
@@ -31,12 +32,14 @@ namespace CatQuarium.Shop.Computer
         private VisualElement _screensaver;
         private VisualElement _window;
         private Label _windowTitle;
+        private Button _openIcon;
         private Label _screensaverText;
         private Label _balanceLabel;
         private Label _clock;
 
         // Set only while the local player is at the computer.
         private Camera _viewer;
+        private StickPointer _pointer;
         private BusinessAccount _account;
         private DayCycle _cycle;
         private int _shownBalance;
@@ -45,6 +48,9 @@ namespace CatQuarium.Shop.Computer
         private bool _stale;
 
         public Transform Screen => screen;
+
+        /// Everything drawn on the monitor.
+        internal VisualElement Root => document.rootVisualElement;
 
         private void OnEnable()
         {
@@ -146,10 +152,23 @@ namespace CatQuarium.Shop.Computer
             _stale = true;
         }
 
+        /// Works the desktop with a pointer. Call once a frame while the local player is at the computer.
+        public void Work(StickPointer pointer)
+        {
+            if (_pointer != pointer)
+            {
+                _pointer = pointer;
+                pointer.TakeOver(Root);
+            }
+
+            pointer.Work(Root.panel, OnMonitor(pointer.Position));
+        }
+
         /// Puts up the screensaver.
         public void ShowIdle(bool inUse)
         {
             _viewer = null;
+            _pointer = null;
             _upgrades?.Unbind();
             StopWatchingHiring();
             _desktop?.AddToClassList("hidden");
@@ -162,31 +181,35 @@ namespace CatQuarium.Shop.Computer
 
         public void OpenStock()
         {
-            Show("Stock", "stockApp");
+            Show("Stock", "stock");
         }
 
         public void OpenUpgrades()
         {
-            Show("Upgrades", "upgradesApp");
+            Show("Upgrades", "upgrades");
         }
 
         public void OpenBills()
         {
-            Show("Bills", "billsApp");
+            Show("Bills", "bills");
         }
 
         public void OpenHiring()
         {
-            Show("Hiring", "hiringApp");
+            Show("Hiring", "hiring");
         }
 
         private void Show(string title, string app)
         {
+            _openIcon?.RemoveFromClassList("icon--open");
+            _openIcon = _desktop.Q<Button>(app + "Icon");
+            _openIcon.AddToClassList("icon--open");
             _windowTitle.text = title;
             _window.RemoveFromClassList("hidden");
+            string appName = app + "App";
             foreach (VisualElement each in _window.Q(className: "window__body").Children())
             {
-                each.EnableInClassList("hidden", each.name != app);
+                each.EnableInClassList("hidden", each.name != appName);
             }
 
             _stale = true;
@@ -194,6 +217,8 @@ namespace CatQuarium.Shop.Computer
 
         private void CloseWindow()
         {
+            _openIcon?.RemoveFromClassList("icon--open");
+            _openIcon = null;
             _window.AddToClassList("hidden");
         }
 
@@ -232,11 +257,17 @@ namespace CatQuarium.Shop.Computer
         // Nowhere unless the local player is using the computer.
         private Vector2 ToPanel(Vector2 ignored)
         {
-            if (_viewer == null || Mouse.current == null) return new Vector2(float.NaN, float.NaN);
+            // The stick's pointer works the desktop itself, so the mouse must not light anything up meanwhile.
+            bool mouse = Mouse.current != null && (_pointer == null || !_pointer.UsingStick);
+            return _viewer == null || !mouse
+                ? new Vector2(float.NaN, float.NaN)
+                : OnMonitor(Mouse.current.position.ReadValue());
+        }
 
+        private Vector2 OnMonitor(Vector2 point)
+        {
             RenderTexture texture = document.panelSettings.targetTexture;
-            return PanelPoint(_viewer.ScreenPointToRay(Mouse.current.position.ReadValue()), screen,
-                new Vector2(texture.width, texture.height));
+            return PanelPoint(_viewer.ScreenPointToRay(point), screen, new Vector2(texture.width, texture.height));
         }
     }
 }

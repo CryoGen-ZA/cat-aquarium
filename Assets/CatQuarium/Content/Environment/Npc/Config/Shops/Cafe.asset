@@ -12,9 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 116aeeb1509054fa78701b0750992071, type: 3}
   m_Name: Cafe
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Environment.Npc.ShopNpcSO
-  npcName: Latte Lou
-  role: Barista cat
-  lines:
-  - One milk, no fish. House rule.
-  - The tuna toastie is on the board. The board is empty. It always is.
-  - Tired? A good fisher runs on warm milk.
+  character: {fileID: 11400000, guid: 39d702dc92edcdc96a9c52573c4fd8b2, type: 2}
+  dialogue: {fileID: 2757037704936936944, guid: 92c3900cc31c4cc3e83b3b3047d3b925, type: 3}

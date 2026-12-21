@@ -107,7 +107,7 @@ namespace CatQuarium.Player.Equipment
 
             _lookedAtBy = who;
             _hotbar = who.Player.GetComponent<PlayerHotbar>();
-            _prompt = $"E: pick up {item.DisplayName}";
+            _prompt = $"{{Interact}}: pick up {item.DisplayName}";
         }
     }
 }

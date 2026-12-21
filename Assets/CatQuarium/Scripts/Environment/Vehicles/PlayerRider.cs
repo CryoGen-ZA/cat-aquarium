@@ -24,9 +24,14 @@ namespace CatQuarium.Environment.Vehicles
         [SerializeField] private GameObject model;
         [SerializeField] private VehicleFollowCamera view;
         [SerializeField] private InputActionReference move;
+        [Tooltip("For a gamepad, whose stick only steers. On the keyboard, move also pedals and reverses.")]
+        [SerializeField] private InputActionReference pedal;
         [SerializeField] private InputActionReference brake;
         [SerializeField] private InputActionReference sprint;
 
+        private readonly SprintInput _sprint = new SprintInput();
+        // Read every frame, as the bicycle asks on physics steps, which can miss a press.
+        private bool _sprinting;
         private BikeSeat _seat;
         private Vector3 _eyePosition;
         private Quaternion _eyeRotation;
@@ -41,6 +46,7 @@ namespace CatQuarium.Environment.Vehicles
         {
             if (!IsOwner || Mounted == null) return;
 
+            _sprinting = _sprint.Read(sprint.action, Throttle() != 0f);
             transform.SetPositionAndRotation(Mounted.transform.position,
                 Quaternion.Euler(0f, Mounted.transform.eulerAngles.y, 0f));
             if (_seat == BikeSeat.Passenger)
@@ -60,6 +66,14 @@ namespace CatQuarium.Environment.Vehicles
             }
         }
 
+        public override void OnStartClient()
+        {
+            if (!IsOwner) return;
+
+            pedal.action.Enable();
+            brake.action.Enable();
+        }
+
         // A player who leaves frees their seat, and takes a bicycle's worth with them.
         public override void OnStopServer()
         {
@@ -77,11 +91,19 @@ namespace CatQuarium.Environment.Vehicles
         /// What the driver is asking of the bicycle.
         public void ReadControls(out float throttle, out float steer, out float brakeAmount, out bool hard)
         {
-            Vector2 input = player.MenuOpen ? Vector2.zero : move.action.ReadValue<Vector2>();
-            throttle = input.y;
-            steer = input.x;
-            brakeAmount = !player.MenuOpen && brake.action.IsPressed() ? 1f : 0f;
-            hard = sprint.action.IsPressed();
+            throttle = Throttle();
+            steer = player.MenuOpen ? 0f : move.action.ReadValue<Vector2>().x;
+            brakeAmount = player.MenuOpen ? 0f : brake.action.ReadValue<float>();
+            hard = _sprinting;
+        }
+
+        private float Throttle()
+        {
+            if (player.MenuOpen) return 0f;
+
+            float pedalled = pedal.action.ReadValue<float>();
+            bool stick = move.action.activeControl?.device is Gamepad;
+            return pedalled > 0f || stick ? pedalled : move.action.ReadValue<Vector2>().y;
         }
 
         // The riding hint covers getting off, keeping the middle of the view clear.
@@ -127,6 +149,7 @@ namespace CatQuarium.Environment.Vehicles
             model.SetActive(false);
             if (!IsOwner) return;
 
+            _sprint.Stop();
             interactor.Override = this;
             _eyePosition = view.transform.localPosition;
             _eyeRotation = view.transform.localRotation;
@@ -134,8 +157,8 @@ namespace CatQuarium.Environment.Vehicles
             view.Orbit = seat == BikeSeat.Passenger;
             view.Follow(bicycle.transform, bicycle.Config);
             hint.Text = seat == BikeSeat.Driver
-                ? "W/S drive   A/D steer   Space brake   Shift pedal hard   E get off"
-                : "Riding on the back   Mouse look   E get off";
+                ? "{Pedal} pedal   {Steer} steer   {Brake} brake   {Sprint} pedal hard   {Interact} get off"
+                : "Riding on the back   {Look} look   {Interact} get off";
         }
 
         /// Called by a bicycle this player has left, on every machine.

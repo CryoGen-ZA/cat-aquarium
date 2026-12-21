@@ -1,0 +1,124 @@
+name: Build Release (Windows & Linux)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version tag (leave blank to auto-generate)'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+env:
+  EDITOR_VERSION: 6000.7.0f1
+
+jobs:
+  build:
+    name: Build (${{ matrix.label }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: win-x64
+            targetPlatform: StandaloneWindows64
+            image: windows-mono
+            archive_ext: zip
+          - label: linux-x64
+            targetPlatform: StandaloneLinux64
+            image: linux-il2cpp
+            archive_ext: tar.gz
+
+    steps:
+      - name: Checkout release branch
+        uses: actions/checkout@v4
+        with:
+          ref: release
+          lfs: true
+
+      # Must run after checkout, which cleans the workspace.
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-${{ matrix.targetPlatform }}-${{ env.EDITOR_VERSION }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-${{ matrix.targetPlatform }}-${{ env.EDITOR_VERSION }}-
+
+      # unity-builder@v4 defaults to "-3" images, which are not published for Unity 6000.7.
+      # Keep EDITOR_VERSION in sync with ProjectSettings/ProjectVersion.txt.
+      - name: Build Unity project
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          targetPlatform: ${{ matrix.targetPlatform }}
+          unityVersion: ${{ env.EDITOR_VERSION }}
+          customImage: unityci/editor:ubuntu-${{ env.EDITOR_VERSION }}-${{ matrix.image }}-4
+
+      - name: Package build archive
+        run: |
+          mkdir -p packaged
+          BUILD_DIR="build/${{ matrix.targetPlatform }}"
+          OUT_NAME="cat-quarium-${{ matrix.label }}.${{ matrix.archive_ext }}"
+          if [ "${{ matrix.archive_ext }}" = "zip" ]; then
+            (cd "$BUILD_DIR" && zip -r "../../packaged/$OUT_NAME" .)
+          else
+            tar -czvf "packaged/$OUT_NAME" -C "$BUILD_DIR" .
+          fi
+
+      - name: Upload packaged build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.label }}
+          path: packaged/*
+          retention-days: 3
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release branch commit
+        uses: actions/checkout@v4
+        with:
+          ref: release
+
+      - name: Download all packaged builds
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      # The tag targets the checked-out release commit; github.sha is the commit the run was dispatched from.
+      - name: Determine release tag
+        id: tag
+        env:
+          VERSION: ${{ inputs.version }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          SHA="$(git rev-parse HEAD)"
+          SHORT_SHA="${SHA::7}"
+          if [ -n "$VERSION" ]; then
+            TAG="$VERSION"
+          else
+            TAG="release-${RUN_NUMBER}-${SHORT_SHA}"
+          fi
+          echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "name=Release ${TAG} (${SHORT_SHA})" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release and upload assets
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: ${{ steps.tag.outputs.name }}
+          target_commitish: ${{ steps.tag.outputs.sha }}
+          files: release-assets/*
+          fail_on_unmatched_files: true
+          generate_release_notes: true

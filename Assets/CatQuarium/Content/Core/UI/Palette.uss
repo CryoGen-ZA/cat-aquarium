@@ -1,0 +1,105 @@
+/* Each independent UI document needs its own palette root. */
+.screen, .monitor, .till, .bubble {
+    --paper: #f7e8c8;
+    --cream: #fff6de;
+    --ink: #103f43;
+    --deep: #082d34;
+    --teal: #13585b;
+    --sea: #207771;
+    --mint: #74c9b1;
+    --foam: #c6e8d9;
+    --gold: #ffc252;
+    --honey: #ca702c;
+    --sand: #d8bf93;
+    --muted: #53685f;
+    --peach: #ffd2af;
+    --rust: #913f28;
+    color: var(--ink);
+}
+
+.menu-sheet, .panel, .aqua__side, .window, .catch-banner, .hotbar, .day-card, .fins, .meter, .cleaning-status {
+    background-color: var(--paper);
+    border-color: var(--ink);
+    border-width: 3px;
+    border-bottom-width: 6px;
+    border-radius: 36px;
+    color: var(--ink);
+}
+
+.button, .os-button, .window__close, .menu-button.back {
+    background-image: none;
+    background-color: var(--teal);
+    color: var(--cream);
+    border-color: #5ca99d;
+    border-bottom-color: var(--deep);
+    border-width: 2px;
+    border-bottom-width: 4px;
+    border-radius: 36px;
+    -unity-font-style: bold;
+    margin: 0;
+    padding: 0;
+}
+
+.button.secondary, .button.aqua__choice, .button.aqua__tab, .button.decrease, .menu-button {
+    background-color: var(--cream);
+    color: var(--ink);
+    border-color: #ddb675;
+    border-bottom-color: #c09052;
+}
+
+.button.primary, .button.button--chosen, .os-button.primary, .menu-button.primary {
+    background-color: var(--gold);
+    color: var(--ink);
+    border-color: #ffe69a;
+    border-bottom-color: var(--honey);
+}
+
+.button.danger, .os-button.danger, .menu-button.delete {
+    background-color: var(--peach);
+    color: var(--rust);
+    border-color: #eb9869;
+    border-bottom-color: #c06e40;
+}
+
+/* "pointed" is under a gamepad's pointer, which does not hover. */
+.button:hover, .button:focus, .button.pointed, .os-button:hover, .os-button:focus, .os-button.pointed,
+.window__close:hover, .window__close.pointed,
+.menu-button:hover, .menu-button:focus {
+    color: var(--ink);
+    background-color: #ffe79b;
+    border-color: var(--ink);
+    border-bottom-color: var(--honey);
+}
+
+.button:active, .os-button:active, .menu-button:active {
+    background-color: var(--gold);
+}
+
+.button:disabled, .button.button--refused, .os-button:disabled, .menu-button:disabled {
+    color: #6b614c;
+    border-color: #cfbd98;
+    border-bottom-color: #b7a483;
+    background-color: #e4d8bc;
+    opacity: 1;
+}
+
+.button--refused:focus {
+    border-color: var(--ink);
+}
+
+.unity-scroller--vertical {
+    width: 16px;
+    margin-left: 6px;
+}
+
+.unity-scroller--vertical .unity-base-slider__tracker {
+    background-color: var(--sand);
+    border-width: 0;
+    border-radius: 8px;
+}
+
+.unity-scroller--vertical .unity-base-slider__dragger {
+    background-color: var(--sea);
+    border-width: 0;
+    border-radius: 8px;
+}

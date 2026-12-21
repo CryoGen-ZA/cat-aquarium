@@ -60,7 +60,7 @@ namespace CatQuarium.Shop.Computer
             AddItems();
 
             _total.Clear();
-            AddRow(_total, "Total", _bills.Current(), "stock-header");
+            AddRow(_total, "Total", _bills.Current(), "stock-total");
             ShowToday();
         }
 

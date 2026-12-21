@@ -12,9 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 116aeeb1509054fa78701b0750992071, type: 3}
   m_Name: Hardware
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Environment.Npc.ShopNpcSO
-  npcName: Gruff Gus
-  role: Hardware cat
-  lines:
-  - Nails, hinges, buckets. Nothing here swims, mind you.
-  - A sturdy bucket keeps fish fresh. Or so they tell me.
-  - Fixing a tank? Come back when it is fixed, I will sell you the sealant.
+  character: {fileID: 11400000, guid: a62603b87c0cced27b4973eefade28b6, type: 2}
+  dialogue: {fileID: 2757037704936936944, guid: 0030dadb46ae362bbb60a9b3472beda2, type: 3}

@@ -89,9 +89,9 @@ better rod can no longer hook it. **Moonlit Loach** (Lake, Rare, limit 0) is the
 
 The **Fish Collector** asks for one such fish at a time (state in `FishRequestLedger`; dev console: Call Collector). When a
 request is due to be made, `CollectorSpawner` rolls `visitChance` every `checkSeconds` while the shop is open, and they walk
-in like a customer. Talk to them and **Accept**: they leave, and come back on the due day, `deadlineDays` (2) later, whether
-or not the shop is open, waiting until that day ends. Hand the fish over from your bucket (then, or at once if you already
-have one) and they pay `rewardMultiplier` (4x) its worth, quality included. An offer nobody accepts within `visitSeconds`,
+in like a customer. Talk to them and agree to find one: they leave, and come back on the due day, `deadlineDays` (2) later, whether
+or not the shop is open, waiting until that day ends. Talk to them again to hand the fish over from your bucket (then, or once you have accepted, if
+you already have one) and they pay `rewardMultiplier` (4x) its worth, quality included. An offer nobody accepts within `visitSeconds`,
 or before the shop closes, is dropped. A request with no fish by the end of its due day lapses. Either way a new one is
 offered after `cooldownDays`. Only fish the weakest rod among the players can still catch are
 asked for, so nothing unfillable is requested (if every player has upgraded past the limit, no request is made).

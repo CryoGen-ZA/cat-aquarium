@@ -3,17 +3,19 @@ using UnityEngine;
 
 namespace CatQuarium.Player.Interaction
 {
-    /// A screen opened by interacting with something, and closed by pressing the button again.
+    /// A screen opened by interacting with something, and closed by pressing the button again unless overridden.
     public abstract class InteractionPanel : PlayerMenu, IInteractable
     {
         [SerializeField] private PlayerInteractor interactor;
+
+        protected PlayerInteractor Interactor => interactor;
 
         public string GetPrompt(PlayerInteractor who)
         {
             return null;
         }
 
-        public void Interact(PlayerInteractor who)
+        public virtual void Interact(PlayerInteractor who)
         {
             Close();
         }

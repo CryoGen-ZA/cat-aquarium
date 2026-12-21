@@ -8,9 +8,9 @@ day closes it. It also closes by itself when night falls, and cannot be opened a
 only come while it is open.
 
 ## Fish Shop and tanks
-Walk into the Fish Shop and press **B** for the build menu, which has a tab for each category (gamepad: d-pad left and
-right). Choose an item to place it: **left click** places it and keeps it selected, **right click** stops. A see-through copy of the item shows where it will go, green if it fits and red if not. For things
-placed on the floor, an arrow in front points the way they face. Floor items go anywhere that is clear, at any angle (**R** turns 15 degrees, Shift+R 5): nothing
+Walk into the Fish Shop and press **B** for the build menu, which has a tab for each category (gamepad: D-pad up,
+then the shoulder buttons). Choose an item to place it: **left click** places it and keeps it selected, **right click** stops. A see-through copy of the item shows where it will go, green if it fits and red if not. For things
+placed on the floor, an arrow in front points the way they face. Floor items go anywhere that is clear, at any angle (**R** turns 15 degrees, Shift+R 5; on a gamepad, the right and left shoulder): nothing
 snaps, but a spot touching a wall, other furniture, dirt or a doorway is refused. Tank shelves hold four tanks. Tanks go only into shelf slots.  Product shelves and the cash register (where customers pay) also go on the floor.
 
 The **Decoration** tab holds potted plants, posters and a [display tank](#display-tank) on its own stand. Posters hang
@@ -46,7 +46,7 @@ A new shop's 500 Fins buy a tank shelf, a cash register and two small tanks, wit
 Looking at a tank puts a circle on the crosshair with its name, water, space used and dirt. Tap **E** to open its
 screen, where you move fish between it and your bucket, clean it (see Cleaning a tank) and price its fish. Or hold **E** for two choices
 around the circle: **i** (the screen) and a sponge (clean it). The view stays still while they show; move the mouse or
-right stick towards one and let go, or let go in the middle to do nothing.
+left stick towards one and let go, or let go in the middle to do nothing.
 
 ### Cleaning a tank
 As a tank gets dirty, an even green film grows over its glass. To scrape it off, choose the sponge, or press **Clean
@@ -86,13 +86,13 @@ back, clean it), then press **Decorate**. The camera moves up to the glass, with
 | --- | --- | --- |
 | Sculpt, place or select | Left click (hold to sculpt) | South button |
 | Move a piece | Drag it | Hold south on it, move the stick |
-| Rotate with the gimbal | Drag a ring (Shift: snap) | Hold south on a ring, move the stick |
-| Next look of the chosen plant | V | East button |
+| Rotate with the gimbal | Drag a ring (Shift: snap) | Hold south on a ring, move the stick (left trigger: snap) |
+| Next look of the chosen plant | V | D-pad left, right |
 | Remove the piece pointed at, or put down the chosen one | Right click | West button |
 | Turn a piece | R | Shoulders |
 | Brush or piece size | Mouse wheel | D-pad up, down |
 | Move the pointer | Mouse | Left stick |
-| Done | E or Escape | Y |
+| Done | E or Escape | Y or B |
 
 Decorating is free. Its fish are not for sale: customers ignore them. They need the same cleaning as in any tank. It
 costs nothing to run, and can be sold once it holds no fish and no pieces.
@@ -101,7 +101,7 @@ Choices and limits are in `Content/Aquatics/Tanks/Config/Aquascape`. To add a ro
 base and no colliders, and add it to the list there; more looks go in its **Variants**. Each entry's `id` is what saves record, so do not change it.
 
 ## Computer
-Press **E** at the backroom computer: the view moves up to the monitor and the mouse works its desktop. **E** or **Esc**
+Press **E** at the backroom computer: the view moves up to the monitor and the mouse works its desktop, or a pointer moved with the left stick and clicked with A. **E** or **Esc**
 leaves. One player uses it at a time. The taskbar shows the Fins and the day, and holds **End of Day**.
 
 - **Stock** lists each product's count on shelves and in crates, and orders crates.

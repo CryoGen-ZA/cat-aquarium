@@ -12,9 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 116aeeb1509054fa78701b0750992071, type: 3}
   m_Name: Pawn Shop
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Environment.Npc.ShopNpcSO
-  npcName: Slick Nick
-  role: Pawnbroker
-  lines:
-  - Everything here has a story. Most of them are lies.
-  - I buy, I sell. I do not buy fish. Too smelly.
-  - Ever lose a rod? Somebody always sells it back to me.
+  character: {fileID: 11400000, guid: dad8c378c04cc6918b09a3128a5cd63c, type: 2}
+  dialogue: {fileID: 2757037704936936944, guid: 1af76e8c669c3636380b7f0db9fe03b3, type: 3}

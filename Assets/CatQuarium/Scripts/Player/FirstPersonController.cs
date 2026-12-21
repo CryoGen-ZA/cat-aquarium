@@ -1,3 +1,4 @@
+using CatQuarium.Core.Controls;
 using CatQuarium.Environment.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -5,8 +6,8 @@ using UnityEngine.InputSystem;
 namespace CatQuarium.Player
 {
     /// <summary>
-    /// First-person movement and look. Escape frees the cursor and a click captures it again. While seated, looking only
-    /// records the direction, for whatever is filming the seat.
+    /// First-person movement and look. Escape frees the cursor; a click or the south button captures it again. While
+    /// seated, looking only records the direction, for whatever is filming the seat.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class FirstPersonController : MonoBehaviour
@@ -20,14 +21,17 @@ namespace CatQuarium.Player
         [SerializeField] private InputActionReference look;
         [SerializeField] private InputActionReference jump;
         [SerializeField] private InputActionReference sprint;
+        [SerializeField] private InputActionReference back;
         [SerializeField] private LayerMask groundMask;
         [SerializeField] private LayerMask waterMask;
 
+        private readonly SprintInput _sprint = new SprintInput();
         private CharacterController _body;
         private float _pitch;
         private float _verticalSpeed;
         private int _capturedFrame;
         private bool _menuOpen;
+        private bool _cursorHidden;
         private bool _seated;
         private float _lookYaw;
 
@@ -41,7 +45,21 @@ namespace CatQuarium.Player
             set
             {
                 _menuOpen = value;
+                _cursorHidden = false;
                 CaptureCursor(!value);
+            }
+        }
+
+        /// The screen that is open, which the back button and the right stick work. Null for none.
+        public PlayerMenu Menu { get; set; }
+
+        /// Hides the mouse cursor on the open screen, until it closes.
+        public bool CursorHidden
+        {
+            set
+            {
+                _cursorHidden = value;
+                ShowCursor();
             }
         }
 
@@ -69,12 +87,22 @@ namespace CatQuarium.Player
             look.action.Enable();
             jump.action.Enable();
             sprint.action.Enable();
+            back.action.Enable();
+            back.action.started += OnBack;
+            ActiveDevice.Changed += ShowCursor;
             CaptureCursor(!_menuOpen);
         }
 
         private void Update()
         {
-            if (!_menuOpen)
+            if (_menuOpen)
+            {
+                if (Menu != null)
+                {
+                    Menu.ScrollWithStick();
+                }
+            }
+            else
             {
                 UpdateCursor();
                 if (Cursor.lockState == CursorLockMode.Locked && !LookLocked)
@@ -91,6 +119,8 @@ namespace CatQuarium.Player
 
         private void OnDisable()
         {
+            back.action.started -= OnBack;
+            ActiveDevice.Changed -= ShowCursor;
             CaptureCursor(false);
         }
 
@@ -98,6 +128,7 @@ namespace CatQuarium.Player
         public void Sit(float yaw)
         {
             _seated = true;
+            _sprint.Stop();
             _lookYaw = yaw;
             _pitch = 0f;
             _body.enabled = false;
@@ -128,14 +159,24 @@ namespace CatQuarium.Player
                 feet + Vector3.up * (_body.height - radius), radius, groundMask, QueryTriggerInteraction.Ignore);
         }
 
+        private void OnBack(InputAction.CallbackContext context)
+        {
+            if (Menu != null)
+            {
+                Menu.OnBack();
+            }
+        }
+
         private void UpdateCursor()
         {
+            // The press that closed a screen this frame does nothing more.
+            if (Time.frameCount == _capturedFrame) return;
+
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 CaptureCursor(false);
             }
-            else if (Cursor.lockState != CursorLockMode.Locked && Mouse.current != null
-                     && Mouse.current.leftButton.wasPressedThisFrame)
+            else if (Cursor.lockState != CursorLockMode.Locked && StickPointer.Pressed)
             {
                 CaptureCursor(true);
             }
@@ -144,8 +185,15 @@ namespace CatQuarium.Player
         private void CaptureCursor(bool capture)
         {
             Cursor.lockState = capture ? CursorLockMode.Locked : CursorLockMode.None;
-            Cursor.visible = !capture;
             _capturedFrame = Time.frameCount;
+            ShowCursor();
+        }
+
+        // A gamepad has no use for it, but it stays when freed from play, to show that the game is not listening.
+        private void ShowCursor()
+        {
+            Cursor.visible = Cursor.lockState != CursorLockMode.Locked && !_cursorHidden
+                && !(_menuOpen && ActiveDevice.IsGamepad);
         }
 
         private void Look()
@@ -173,13 +221,14 @@ namespace CatQuarium.Player
             Vector2 input = _menuOpen || MoveLocked
                 ? Vector2.zero
                 : Vector2.ClampMagnitude(move.action.ReadValue<Vector2>(), 1f);
-            float speed = (sprint.action.IsPressed() ? config.SprintSpeed : config.WalkSpeed) * SpeedMultiplier;
+            bool sprinting = _sprint.Read(sprint.action, input != Vector2.zero);
+            float speed = (sprinting ? config.SprintSpeed : config.WalkSpeed) * SpeedMultiplier;
             Vector3 velocity = (transform.right * input.x + transform.forward * input.y) * speed;
             velocity = LimitToShallows(velocity);
 
             if (_body.isGrounded)
             {
-                _verticalSpeed = !_menuOpen && jump.action.WasPressedThisFrame()
+                _verticalSpeed = !_menuOpen && Time.frameCount > _capturedFrame && jump.action.WasPressedThisFrame()
                     ? Mathf.Sqrt(2f * config.Gravity * config.JumpHeight)
                     : -GroundStickSpeed;
             }

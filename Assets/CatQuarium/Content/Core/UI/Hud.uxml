@@ -11,9 +11,11 @@
                 <ui:VisualElement name="wheelFeedIcon" class="wheel__icon wheel__icon--top" picking-mode="Ignore">
                     <ui:VisualElement class="bottle__cap" picking-mode="Ignore" />
                     <ui:VisualElement class="bottle__body" picking-mode="Ignore" />
+                    <ui:Label text="Feed" class="wheel__caption" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:VisualElement class="wheel__icon wheel__icon--left" picking-mode="Ignore">
                     <ui:Label text="i" class="info-icon" picking-mode="Ignore" />
+                    <ui:Label text="Info" class="wheel__caption" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:VisualElement class="wheel__icon wheel__icon--right" picking-mode="Ignore">
                     <ui:VisualElement class="sponge" picking-mode="Ignore">
@@ -22,6 +24,7 @@
                         <ui:VisualElement class="sponge__hole sponge__hole--second" picking-mode="Ignore" />
                         <ui:VisualElement class="sponge__hole sponge__hole--third" picking-mode="Ignore" />
                     </ui:VisualElement>
+                    <ui:Label text="Clean" class="wheel__caption" picking-mode="Ignore" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="wheel__centre" picking-mode="Ignore">
@@ -33,22 +36,25 @@
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement class="crosshair" picking-mode="Ignore" />
-        <ui:Label name="fishingPrompt" class="line fishing-prompt" picking-mode="Ignore" />
-        <ui:Label name="message" class="line message" picking-mode="Ignore" />
-        <ui:Label name="bucketCount" class="bucket-count" picking-mode="Ignore" />
+        <cq:HudHint name="fishingPrompt" class="line fishing-prompt" picking-mode="Ignore" />
+        <cq:HudHint name="message" class="line message" picking-mode="Ignore" />
         <ui:VisualElement name="catchBanner" class="catch-banner hidden" picking-mode="Ignore">
             <ui:VisualElement class="catch-banner__text" picking-mode="Ignore">
+                <ui:Label text="YOU CAUGHT A" class="panel__header" picking-mode="Ignore" />
                 <ui:Label name="catchTitle" class="catch-banner__title" picking-mode="Ignore" />
                 <ui:Label name="catchDetail" class="catch-banner__detail" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:VisualElement name="catchModel" class="catch-banner__model" picking-mode="Ignore" />
         </ui:VisualElement>
-        <ui:VisualElement name="powerBar" class="bar power-bar hidden">
-            <ui:VisualElement name="powerFill" class="bar__fill power-fill" />
+        <ui:VisualElement name="powerBar" class="meter hidden" picking-mode="Ignore">
+            <ui:Label text="Power" class="bar__label" />
+            <ui:VisualElement class="bar">
+                <ui:VisualElement name="powerFill" class="bar__fill power-fill" />
+            </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="reelBars" class="overlay hidden" picking-mode="Ignore">
-            <ui:Label text="Tension" class="bar__label tension-label" />
-            <ui:VisualElement class="bar tension-bar">
+        <ui:VisualElement name="reelBars" class="meter hidden" picking-mode="Ignore">
+            <ui:Label text="Tension" class="bar__label" />
+            <ui:VisualElement class="bar">
                 <ui:VisualElement name="tensionFill" class="bar__fill" />
             </ui:VisualElement>
         </ui:VisualElement>
@@ -56,23 +62,29 @@
             <ui:Label name="deliveryDistance" class="delivery-marker__label" picking-mode="Ignore" />
             <ui:VisualElement name="deliveryPin" class="delivery-marker__pin" picking-mode="Ignore" />
         </ui:VisualElement>
-        <ui:Label name="buildHint" class="line build-hint" picking-mode="Ignore" />
-        <ui:Label name="deliveryHint" class="line delivery-hint" picking-mode="Ignore" />
-        <ui:Label name="carryHint" class="line carry-hint" picking-mode="Ignore" />
-        <ui:Label name="interactHint" class="line interact-hint" picking-mode="Ignore" />
-        <ui:VisualElement name="dayBar" class="day-bar">
-            <ui:VisualElement name="dayMarker" class="day-marker" />
+        <cq:HudHint name="buildHint" class="line build-hint" picking-mode="Ignore" />
+        <cq:HudHint name="deliveryHint" class="line delivery-hint" picking-mode="Ignore" />
+        <cq:HudHint name="carryHint" class="line carry-hint" picking-mode="Ignore" />
+        <cq:HudHint name="interactHint" class="line interact-hint" picking-mode="Ignore" />
+        <ui:VisualElement class="hud-corner hud-corner--left" picking-mode="Ignore">
+            <ui:VisualElement class="day-card" picking-mode="Ignore">
+                <ui:Label name="dayLabel" class="day-label" picking-mode="Ignore" />
+                <ui:VisualElement name="dayBar" class="day-bar" picking-mode="Ignore">
+                    <ui:VisualElement name="dayMarker" class="day-marker" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="bucketCount" class="bucket-count" picking-mode="Ignore" />
         </ui:VisualElement>
-        <ui:Label name="dayLabel" class="day-label" picking-mode="Ignore" />
         <ui:Label name="dirtWarning" class="dirt-warning hidden" picking-mode="Ignore" />
-        <ui:VisualElement name="finsCounter" class="fins hidden" picking-mode="Ignore">
-            <ui:VisualElement name="finsIcon" class="fins__icon" picking-mode="Ignore" />
-            <ui:Label name="finsAmount" class="fins__amount" picking-mode="Ignore" />
+        <ui:VisualElement class="hud-corner hud-corner--right" picking-mode="Ignore">
+            <ui:VisualElement name="finsCounter" class="fins hidden" picking-mode="Ignore">
+                <ui:VisualElement name="finsIcon" class="fins__icon" picking-mode="Ignore" />
+                <ui:Label name="finsAmount" class="fins__amount" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="reputationCounter" class="reputation-counter hidden" picking-mode="Ignore" />
         </ui:VisualElement>
 
-        <ui:VisualElement name="reputationCounter" class="reputation-counter hidden" picking-mode="Ignore" />
-
-        <ui:VisualElement name="inventoryPanel" class="overlay hidden">
+        <ui:VisualElement name="inventoryPanel" class="overlay modal hidden">
             <ui:VisualElement class="panel panel--menu">
                 <ui:TabView name="menuTabs" class="menu-tabs">
                     <ui:Tab label="Inventory">
@@ -102,23 +114,23 @@
                                 <ui:VisualElement name="dexPicture" class="dex__picture" />
                                 <ui:Label name="dexName" class="dex__name" />
                                 <ui:Label name="dexDescription" class="dex__description" />
-                                <ui:Label name="dexDetails" class="dex__details" />
+                                <ui:VisualElement name="dexDetails" class="dex__details" />
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:Tab>
                 </ui:TabView>
-                <ui:Label text="Tab to close" class="panel__close" />
+                <cq:PromptLabel text="{CloseMenu} to close" class="panel__close" />
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="tankPanel" class="overlay hidden">
+        <ui:VisualElement name="tankPanel" class="overlay modal hidden">
             <ui:VisualElement class="panel panel--tank">
-                <ui:Label name="tankTitle" class="panel__title" />
-                <ui:Label name="tankDetails" class="panel__details" />
                 <ui:VisualElement class="tank-actions">
+                    <ui:Label name="tankTitle" class="panel__title heading--tank" />
+                    <ui:Button name="tankDecorate" text="Decorate" class="button clean-tank primary hidden" />
                     <ui:Button name="tankClean" text="Clean tank" class="button clean-tank" />
-                    <ui:Button name="tankDecorate" text="Decorate" class="button clean-tank hidden" />
                 </ui:VisualElement>
+                <ui:Label name="tankDetails" class="panel__details" />
                 <ui:VisualElement class="panel__body panel__columns">
                     <ui:VisualElement class="panel__column">
                         <ui:Label text="Your bucket" class="panel__header" />
@@ -128,28 +140,30 @@
                         <ui:Label text="In the tank" class="panel__header" />
                         <ui:VisualElement name="tankFishList" class="panel__body" />
                     </ui:VisualElement>
-                    <ui:VisualElement name="tankPriceColumn" class="panel__prices">
-                        <ui:Label text="Prices" class="panel__header" />
-                        <ui:ScrollView name="tankPrices" class="panel__body" />
-                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Label text="E to close" class="panel__close" />
+                <ui:VisualElement name="tankPriceColumn" class="panel__prices">
+                    <ui:Label text="Prices" class="panel__header" />
+                    <ui:ScrollView name="tankPrices" class="panel__body" />
+                </ui:VisualElement>
+                <cq:PromptLabel text="{Interact} to close" class="panel__close" />
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="pricePanel" class="overlay hidden">
+        <ui:VisualElement name="pricePanel" class="overlay modal hidden">
             <ui:VisualElement class="panel panel--price">
-                <ui:Label text="Set price" class="panel__title" />
+                <ui:Label text="Set price" class="panel__title heading--stock" />
                 <ui:VisualElement name="priceList" class="panel__body" />
-                <ui:Label text="E to close" class="panel__close" />
+                <cq:PromptLabel text="{Interact} to close" class="panel__close" />
             </ui:VisualElement>
         </ui:VisualElement>
 
         <ui:VisualElement name="handOverPanel" class="overlay hidden">
-            <ui:VisualElement name="fishSources" class="panel panel--narrow">
-                <ui:Label name="handOverTitle" class="panel__title" />
-                <ui:VisualElement name="handOverList" class="panel__body" />
-                <ui:Label text="E to close" class="panel__close" />
+            <ui:VisualElement name="fishSources" class="overlay modal">
+                <ui:VisualElement class="panel panel--narrow">
+                    <ui:Label name="handOverTitle" class="panel__title heading--cat" />
+                    <ui:VisualElement name="handOverList" class="panel__body" />
+                    <cq:PromptLabel text="{Interact} to close" class="panel__close" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="fishService" class="aqua hidden" picking-mode="Ignore">
                 <ui:VisualElement name="scoop" class="scoop" picking-mode="Ignore">
@@ -164,50 +178,68 @@
                         <ui:VisualElement class="bag__shine" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Label name="serviceRequest" class="line cleaning-status service-label" />
-                <ui:Label name="serviceHint" class="line cleaning-hint service-label" />
+                <ui:Label name="serviceRequest" class="cleaning-status" />
+                <cq:HudHint name="serviceHint" class="line cleaning-hint" />
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="requestPanel" class="overlay hidden">
+        <ui:VisualElement name="requestPanel" class="overlay modal hidden">
             <ui:VisualElement class="panel panel--narrow">
-                <ui:Label name="requestTitle" class="panel__title" />
+                <ui:Label name="requestTitle" class="panel__title heading--cat" />
                 <ui:Label name="requestText" class="request-text" />
-                <ui:Button name="requestAccept" text="Accept" class="button request-accept" />
                 <ui:VisualElement name="requestList" class="panel__body" />
-                <ui:Label text="E to close" class="panel__close" />
+                <cq:PromptLabel text="{Interact} to close" class="panel__close" />
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="deliveryPanel" class="overlay hidden">
+        <ui:VisualElement name="deliveryPanel" class="overlay modal hidden">
             <ui:VisualElement class="panel panel--narrow">
-                <ui:Label text="Delivery jobs" class="panel__title" />
+                <ui:Label text="Delivery jobs" class="panel__title heading--stock" />
                 <ui:Label name="deliveryStatus" class="request-text" />
                 <ui:VisualElement name="deliveryList" class="panel__body" />
-                <ui:Label text="E to close" class="panel__close" />
+                <cq:PromptLabel text="{Interact} to close" class="panel__close" />
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="npcPanel" class="overlay hidden">
-            <ui:VisualElement class="panel panel--narrow">
-                <ui:Label name="npcName" class="panel__title" />
-                <ui:Label name="npcText" class="request-text" />
-                <ui:Label text="E to close" class="panel__close" />
+        <ui:VisualElement name="dialoguePanel" class="overlay modal dialogue hidden">
+            <ui:VisualElement class="dialogue__stack">
+                <ui:VisualElement class="panel dialogue__box">
+                    <ui:Label name="dialogueName" class="dialogue__name" />
+                    <ui:Label name="dialogueText" class="dialogue__text" />
+                    <ui:VisualElement name="dialogueChoices" class="dialogue__choices">
+                        <ui:Button name="dialogueChoiceA" class="button secondary dialogue__choice">
+                            <ui:Label text="A" class="dialogue__letter" picking-mode="Ignore" />
+                            <ui:Label class="dialogue__choice-text" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Button name="dialogueChoiceB" class="button secondary dialogue__choice">
+                            <ui:Label text="B" class="dialogue__letter" picking-mode="Ignore" />
+                            <ui:Label class="dialogue__choice-text" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Button name="dialogueChoiceC" class="button secondary dialogue__choice">
+                            <ui:Label text="C" class="dialogue__letter" picking-mode="Ignore" />
+                            <ui:Label class="dialogue__choice-text" picking-mode="Ignore" />
+                        </ui:Button>
+                    </ui:VisualElement>
+                    <cq:PromptLabel name="dialogueHint" text="{Interact} to continue" class="panel__close dialogue__hint" />
+                </ui:VisualElement>
+                <ui:VisualElement class="dialogue__frame">
+                    <ui:VisualElement name="dialoguePortrait" class="dialogue__portrait" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
         <ui:VisualElement name="tillPanel" class="till-view hidden" picking-mode="Ignore">
-            <ui:Label text="Click money to pick it up, a drawer slot to give change. E or Esc to leave" class="line till-hint" picking-mode="Ignore" />
+            <cq:PromptLabel text="{Press}: pick up money, give change from the drawer      {Interact}: leave" class="line till-hint" picking-mode="Ignore" />
             <ui:VisualElement name="tillPointer" class="till-pointer hidden" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <ui:VisualElement name="aquascapePanel" class="aqua hidden" picking-mode="Ignore">
             <ui:VisualElement name="aquaSide" class="aqua__side">
-                <ui:Label text="Aquascape" class="panel__title" />
+                <ui:Label text="Aquascape" class="panel__title heading--plant" />
                 <ui:VisualElement name="aquaTabs" class="aqua__tabs" />
                 <ui:VisualElement name="aquaContent" class="aqua__content" />
                 <ui:Label name="aquaStatus" class="aqua__status" />
-                <ui:Label name="aquaHint" class="aqua__hint" />
+                <cq:PromptLabel name="aquaHint" class="aqua__hint" />
             </ui:VisualElement>
             <ui:VisualElement name="aquaPointer" class="till-pointer hidden" picking-mode="Ignore" />
         </ui:VisualElement>
@@ -219,27 +251,29 @@
                     <ui:VisualElement class="scraper__blade" picking-mode="Ignore" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Label name="cleaningStatus" class="line cleaning-status" picking-mode="Ignore" />
-            <ui:Label text="Hold left click or A and drag to scrape      E or Esc to stop" class="line cleaning-hint" picking-mode="Ignore" />
+            <ui:Label name="cleaningStatus" class="cleaning-status" picking-mode="Ignore" />
+            <cq:PromptLabel text="Hold {press} and drag to scrape      {Interact} to stop" class="line cleaning-hint" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <ui:VisualElement name="feedingPanel" class="aqua hidden" picking-mode="Ignore">
-            <ui:Label name="feedingStatus" class="line cleaning-status" picking-mode="Ignore" />
+            <ui:Label name="feedingStatus" class="cleaning-status" picking-mode="Ignore" />
             <ui:VisualElement class="feeding-meter" picking-mode="Ignore">
                 <ui:VisualElement name="feedingFill" class="feeding-meter__fill" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:Label text="Jerk the mouse or left stick up and down to shake out flakes      E or Esc to stop" class="line cleaning-hint" picking-mode="Ignore" />
+            <cq:PromptLabel text="Jerk the {pointer} up and down to shake out flakes      {Interact} to stop" class="line cleaning-hint" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <ui:VisualElement name="computerPanel" class="computer-panel hidden" picking-mode="Ignore">
-            <ui:Label text="E or Esc to leave the computer" class="line computer-hint" picking-mode="Ignore" />
+            <cq:PromptLabel text="{Interact} to leave the computer" class="line computer-hint" picking-mode="Ignore" />
+            <ui:VisualElement name="computerPointer" class="till-pointer hidden" picking-mode="Ignore" />
         </ui:VisualElement>
 
-        <ui:VisualElement name="buildMenu" class="overlay hidden">
-            <ui:VisualElement class="panel panel--narrow">
-                <ui:Label text="Build" class="panel__title" />
+        <ui:VisualElement name="buildMenu" class="overlay modal hidden">
+            <ui:VisualElement class="panel panel--build">
+                <ui:Label text="Build" class="panel__title heading--shelf" />
+                <ui:Label name="buildBalance" class="build-balance" />
                 <ui:TabView name="buildTabs" class="menu-tabs" />
-                <ui:Label text="B to close" class="panel__close" />
+                <cq:PromptLabel text="{CloseBuild} to close" class="panel__close" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

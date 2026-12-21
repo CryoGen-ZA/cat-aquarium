@@ -7,29 +7,33 @@ namespace CatQuarium.Environment.Npc
     /// A shopkeeper who stands in a town shop and talks. It is part of the scene on every machine and keeps no state that
     /// others need to see, so it uses no network object.
     /// </summary>
-    public class ShopNpc : MonoBehaviour, IInteractable
+    public class ShopNpc : MonoBehaviour, IInteractable, IDialogueHost
     {
         [SerializeField] private ShopNpcSO config;
 
-        private int _spoken;
+        private string _prompt;
 
         public ShopNpcSO Config => config;
-
-        /// The line to say after <paramref name="previous"/>, going round the list; the first line when none was said.
-        public static int NextLine(int previous, int count)
-        {
-            return count <= 0 ? 0 : (previous + 1) % count;
-        }
+        public bool CanTalk => this != null;
 
         public string GetPrompt(PlayerInteractor who)
         {
-            return $"E: talk to {config.NpcName}";
+            return _prompt ??= $"{{Interact}}: talk to {config.Character.DisplayName}";
         }
 
         public void Interact(PlayerInteractor who)
         {
-            who.GetComponent<ShopNpcPanel>().Open(this, config.Lines[_spoken]);
-            _spoken = NextLine(_spoken, config.Lines.Length);
+            who.GetComponent<DialoguePanel>().Open(config.Dialogue, this);
+        }
+
+        public string Resolve(string token)
+        {
+            return null;
+        }
+
+        public void OnDialogueEvent(string eventName, PlayerInteractor who)
+        {
+            Debug.LogWarning($"{name}: nothing acts on the dialogue event \"{eventName}\".", this);
         }
 
         private void OnValidate()

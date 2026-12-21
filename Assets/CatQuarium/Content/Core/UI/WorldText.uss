@@ -1,22 +1,34 @@
+@import url("Palette.uss");
+
 .world-text {
     flex-grow: 1;
     margin: 0;
     padding: 0;
-    color: white;
     -unity-text-align: middle-center;
-    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
     white-space: normal;
 }
 
-.sign {
+/* The prop supplies the backing. Only the lettering receives scene lighting. */
+.sign, .crate-label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    white-space: nowrap;
+    color: white;
+    -unity-text-generator: standard;
     -unity-material: url("project:///Assets/CatQuarium/Content/Core/UI/Shaders/WorldTextLit.mat");
-    -unity-text-auto-size: best-fit 10px 64px;
+}
+
+.sign {
+    font-size: 64px;
 }
 
 .crate-label {
-    -unity-material: url("project:///Assets/CatQuarium/Content/Core/UI/Shaders/WorldTextLit.mat");
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
     padding: 2px;
-    -unity-text-auto-size: best-fit 6px 40px;
+    font-size: 40px;
 }
 
 .bubble {
@@ -26,31 +38,37 @@
 }
 
 .bubble__card {
-    padding: 6px 10px;
+    padding: 7px 13px;
+    border-width: 2px;
+    border-color: var(--teal);
     border-radius: 14px;
-    background-color: rgba(20, 24, 34, 0.85);
+    background-color: var(--cream);
     align-items: stretch;
 }
 
 .bubble__text {
     flex-grow: 0;
+    color: var(--ink);
+    -unity-font-style: bold;
     font-size: 22px;
     white-space: nowrap;
 }
 
 .patience {
     height: 8px;
+    border-radius: 4px;
     margin-top: 4px;
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: var(--sand);
 }
 
 .patience__fill {
     height: 8px;
-    background-color: rgb(110, 210, 110);
+    border-radius: 4px;
+    background-color: var(--sea);
 }
 
 .patience__fill--low {
-    background-color: rgb(235, 110, 80);
+    background-color: var(--rust);
 }
 
 .hidden {
@@ -60,10 +78,10 @@
 /* The register's screen, 560 by 360. */
 .till {
     flex-grow: 1;
-    background-color: rgb(17, 22, 33);
+    background-color: var(--paper);
     border-radius: 14px;
     overflow: hidden;
-    color: rgb(232, 238, 247);
+    color: var(--ink);
 }
 
 .till Label {
@@ -77,17 +95,22 @@
     justify-content: space-between;
     align-items: center;
     padding: 0 16px;
-    background-color: rgb(28, 120, 160);
+    background-color: var(--paper);
 }
 
-.till__brand {
+.till .till__brand {
+    padding-left: 40px;
+    background-image: url("Icons/Till.png");
+    background-repeat: no-repeat;
+    background-size: 32px 32px;
+    background-position: left center;
     font-size: 22px;
     -unity-font-style: bold;
 }
 
 .till__tag {
     font-size: 16px;
-    color: rgb(190, 228, 242);
+    color: var(--sea);
 }
 
 .till__idle {
@@ -96,7 +119,12 @@
     align-items: center;
 }
 
-.till__welcome {
+.till .till__welcome {
+    padding-top: 140px;
+    background-image: url("Icons/Cat.png");
+    background-position: top center;
+    background-size: 125px 125px;
+    background-repeat: no-repeat;
     font-size: 54px;
 }
 
@@ -116,7 +144,7 @@
     bottom: 80px;
     padding: 8px 10px;
     border-radius: 10px;
-    background-color: rgb(28, 35, 50);
+    background-color: var(--cream);
     overflow: hidden;
 }
 
@@ -145,7 +173,7 @@
 
 .till__caption {
     font-size: 20px;
-    color: rgb(150, 164, 190);
+    color: var(--muted);
 }
 
 .till__value {
@@ -155,21 +183,21 @@
 .till__due {
     flex-grow: 1;
     margin-top: 4px;
-    border-radius: 10px;
-    background-color: rgb(28, 35, 50);
+    border-radius: 16px;
+    background-color: var(--teal);
     align-items: center;
     justify-content: center;
 }
 
 .till__due-caption {
     font-size: 16px;
-    color: rgb(150, 164, 190);
+    color: var(--foam);
 }
 
 .till__due-value {
     font-size: 52px;
     -unity-font-style: bold;
-    color: rgb(255, 206, 84);
+    color: var(--cream);
 }
 
 .till__status {
@@ -180,15 +208,15 @@
     height: 56px;
     -unity-text-align: middle-left;
     font-size: 22px;
-    color: rgb(150, 164, 190);
+    color: var(--muted);
 }
 
 .till__status--bad {
-    color: rgb(255, 112, 96);
+    color: var(--rust);
 }
 
 .till__status--good {
-    color: rgb(110, 226, 140);
+    color: var(--sea);
 }
 
 /* The collider over this button is placed to match. */
@@ -198,20 +226,22 @@
     bottom: 12px;
     width: 200px;
     height: 56px;
-    border-radius: 10px;
+    border-radius: 28px;
     -unity-text-align: middle-center;
     font-size: 26px;
     -unity-font-style: bold;
-    background-color: rgb(52, 62, 84);
-    color: rgb(130, 142, 165);
+    background-color: var(--sand);
+    color: var(--muted);
 }
 
 .till__done--ready {
-    background-color: rgb(46, 160, 92);
-    color: white;
+    background-color: var(--gold);
+    border-bottom-width: 4px;
+    border-color: var(--honey);
+    color: var(--ink);
 }
 
 .till__done--hovered {
     border-width: 4px;
-    border-color: white;
+    border-color: var(--teal);
 }

@@ -3,16 +3,19 @@ using CatQuarium.Player;
 using CatQuarium.Shop.Stock;
 using CatQuarium.Shop.Upgrades;
 using UnityEngine;
-using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 namespace CatQuarium.Shop.Computer
 {
     /// <summary>
     /// The local player sitting at the computer: the camera moves up to the monitor and the cursor works its desktop.
-    /// E or Escape leaves.
+    /// A gamepad moves a pointer with the left stick and clicks with the south button.
     /// </summary>
     public class ComputerPanel : InteractionPanel
     {
+        // Screen heights a second.
+        private const float StickSpeed = 0.6f;
+
         [SerializeField] private Camera view;
         [SerializeField] private PlayerCarrier carrier;
         [SerializeField] private PlayerUpgrades upgrades;
@@ -22,24 +25,26 @@ namespace CatQuarium.Shop.Computer
 
         private ComputerTerminal _terminal;
         private ViewGlide _glide;
+        private readonly StickPointer _pointer = new StickPointer();
+        private VisualElement _reticle;
 
         protected override string PanelName => "computerPanel";
 
         private void OnEnable()
         {
             _glide ??= new ViewGlide(view);
+            _reticle = Panel.Q("computerPointer");
             Hide();
         }
 
         private void LateUpdate()
         {
-            // Here, after the controller's update, so that the same press does not also free the cursor.
-            if (_terminal != null && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            {
-                Close();
-            }
-
             _glide.Update(_terminal != null ? MonitorPose() : (Pose?)null, glideSeconds);
+            if (_terminal == null) return;
+
+            _pointer.Move(StickSpeed);
+            _pointer.Draw(_reticle);
+            _terminal.Desktop.Work(_pointer);
         }
 
         private void OnDisable()
@@ -56,6 +61,7 @@ namespace CatQuarium.Shop.Computer
             if (!isActiveAndEnabled || !TryOpenPanel()) return false;
 
             _terminal = terminal;
+            _pointer.Reset(0.5f, 0.5f);
             _glide.Begin();
             CoverHud(true);
             terminal.Desktop.Open(view, carrier, upgrades);
@@ -68,6 +74,8 @@ namespace CatQuarium.Shop.Computer
             Close();
         }
 
+        protected override VisualElement Scrolled => _terminal != null ? _terminal.Desktop.Root : null;
+
         protected override void OnClosed()
         {
             base.OnClosed();
@@ -75,6 +83,7 @@ namespace CatQuarium.Shop.Computer
             _terminal = null;
             if (terminal == null) return;
 
+            _pointer.Leave();
             _glide.Begin();
             CoverHud(false);
             terminal.Desktop.ShowIdle(false);

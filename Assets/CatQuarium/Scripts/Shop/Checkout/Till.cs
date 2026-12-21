@@ -177,7 +177,7 @@ namespace CatQuarium.Shop.Checkout
         {
             if (Serving == null || Serving.Step != CustomerStep.Paying) return null;
 
-            return HasCashier ? "The till is in use" : "E: take payment";
+            return HasCashier ? "The till is in use" : "{Interact}: take payment";
         }
 
         public void Interact(PlayerInteractor who)

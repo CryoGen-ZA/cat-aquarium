@@ -1,6 +1,8 @@
+using CatQuarium.Core.UI;
 using CatQuarium.Environment.Audio;
 using FishNet.Object;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace CatQuarium.Player
 {
@@ -32,6 +34,7 @@ namespace CatQuarium.Player
 
             if (mine)
             {
+                view.GetUniversalAdditionalCameraData().renderPostProcessing = VideoRuntime.Grading;
                 _playingMusic = true;
                 Music.Play(music);
             }

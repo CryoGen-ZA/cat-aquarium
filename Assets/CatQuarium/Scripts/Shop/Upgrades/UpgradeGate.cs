@@ -72,7 +72,8 @@ namespace CatQuarium.Shop.Upgrades
 
             BusinessUpgrades.AnyChanged += Apply;
             BusinessUpgrades current = BusinessUpgrades.Instance;
-            Apply(current != null && current.IsSpawned ? current : null);
+            // The menu can enable the shop before FishNet has linked the scene object.
+            Apply(current != null && current.NetworkObject != null && current.IsSpawned ? current : null);
         }
 
         private void OnDisable()

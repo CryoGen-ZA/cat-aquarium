@@ -20,6 +20,20 @@ public static T Find<T>(string name) where T : Object
 
 - Returns: The asset of this type with exactly this file name, or null.
 
+## MeshLodAudit
+
+```csharp
+public static class MeshLodAudit
+```
+
+Source: [MeshLodAudit.cs](../../Assets/CatQuarium/Scripts/Editor/MeshLodAudit.cs)
+
+**Methods**
+
+```csharp
+public static void Run()
+```
+
 ## RoadLine
 
 ```csharp
