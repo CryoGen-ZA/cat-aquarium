@@ -1,0 +1,208 @@
+.title-screen {
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    justify-content: center;
+    align-items: center;
+}
+
+.title-actions {
+    position: absolute;
+    left: 10%;
+    top: 43%;
+    width: 26%;
+    height: 43%;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.menu-button {
+    background-image: none;
+    -unity-font-style: bold;
+    border-radius: 40px;
+    border-width: 3px;
+    border-bottom-width: 7px;
+    margin: 0;
+    transition-property: scale, background-color;
+    transition-duration: 0.12s;
+}
+
+.title-actions .menu-button {
+    width: 88%;
+    height: 21%;
+    font-size: 40px;
+    border-radius: 60px;
+}
+
+.menu-button:hover, .menu-button:focus {
+    scale: 1.035 1.035;
+}
+
+.menu-button:active {
+    scale: 0.98 0.98;
+}
+
+.menu-status {
+    position: absolute;
+    bottom: 3%;
+    align-self: center;
+    color: rgb(255, 240, 197);
+    font-size: 26px;
+    padding: 10px 27px;
+    background-color: rgba(5, 43, 49, 0.98);
+    border-radius: 24px;
+}
+
+.save-overlay, .settings-overlay {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(3, 34, 38, 0.54);
+}
+
+.settings-overlay {
+    align-items: flex-start;
+    padding-left: 4%;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.menu-sheet {
+    padding: 28px 40px;
+    max-height: 94%;
+    max-width: 94%;
+}
+
+.sheet-title {
+    color: var(--ink);
+    font-size: 46px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+}
+
+.saves { width: 1080px; }
+.slots { margin: 26px 0; }
+.slots .row {
+    background-color: var(--cream);
+    height: 88px;
+    margin-bottom: 10px;
+    border-radius: 18px;
+    padding: 0 16px;
+}
+.slots .row__label { margin-left: 4px; }
+.slot-button {
+    height: 54px;
+    width: 150px;
+    margin-left: 12px;
+    font-size: 23px;
+    border-width: 2px;
+    border-bottom-width: 4px;
+}
+.invisible { visibility: hidden; }
+.saves .back { width: 200px; height: 64px; font-size: 28px; align-self: center; }
+
+.settings { width: 790px; }
+.settings ScrollView { flex-shrink: 1; }
+.group-heading {
+    margin-top: 16px;
+    margin-bottom: 6px;
+    font-size: 21px;
+    letter-spacing: 3px;
+    color: var(--sea);
+    -unity-text-align: middle-left;
+    -unity-font-style: bold;
+}
+
+.option {
+    flex-direction: row;
+    align-items: center;
+    height: 55px;
+    flex-shrink: 0;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--sand);
+    margin-right: 6px;
+}
+.option-name {
+    flex-grow: 1;
+    -unity-text-align: middle-left;
+    font-size: 25px;
+}
+.choice {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 340px;
+    height: 46px;
+    border-radius: 15px;
+    background-color: var(--teal);
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+}
+.choice:focus, .option SliderInt:focus {
+    border-color: var(--honey);
+}
+.choice Label {
+    color: var(--cream);
+    font-size: 24px;
+    -unity-font-style: bold;
+}
+.choice Button {
+    background-image: none;
+    border-width: 0;
+    border-radius: 12px;
+    background-color: rgba(69, 153, 146, 0.4);
+    font-size: 32px;
+    color: rgb(255, 222, 147);
+    width: 54px;
+    height: 42px;
+    margin: 0;
+    padding-bottom: 5px;
+}
+.choice Button:hover, .choice Button:active {
+    background-color: rgb(47, 143, 137);
+}
+.option SliderInt {
+    margin: 0;
+    width: 272px;
+    height: 42px;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 12px;
+    padding: 0 8px;
+}
+.option .unity-base-slider__tracker {
+    height: 6px;
+    background-color: var(--sea);
+    border-width: 0;
+    border-radius: 4px;
+}
+.option .unity-base-slider__dragger {
+    width: 22px;
+    height: 22px;
+    background-color: var(--gold);
+    border-radius: 12px;
+    border-width: 2px;
+    border-color: var(--ink);
+}
+.slider-value { width: 68px; font-size: 24px; }
+.settings-footer {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 25px;
+    flex-shrink: 0;
+}
+.settings-footer Button { width: 31%; height: 64px; font-size: 27px; }
+
+.view-button {
+    position: absolute;
+    right: 4%;
+    bottom: 4%;
+    height: 64px;
+    width: 232px;
+    font-size: 26px;
+}
+
+.settings .sheet-title {
+    background-image: url("../../UI/Icons/Fish.png");
+    background-position: right center;
+    background-repeat: no-repeat;
+    background-size: 72px 72px;
+}

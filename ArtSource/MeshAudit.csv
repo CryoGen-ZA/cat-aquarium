@@ -1,0 +1,215 @@
+FBX,Mesh,Original triangles,Current triangles,Blender preview 1,Blender preview 2,Unity LOD method
+Assets/CatQuarium/Content/Environment/Vehicles/Delivery_Truck.fbx,07   Parcel   •   Delivery Truck Body,95642,49691,24844,10931,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Delivery_Truck.fbx,07   Parcel   •   Trailer Door,14420,6806,3402,1496,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Delivery_Truck.fbx,07   Parcel   •   Wheel FL,3348,1674,836,368,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Delivery_Truck.fbx,07   Parcel   •   Wheel FR,3348,1674,836,368,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Delivery_Truck.fbx,07   Parcel   •   Wheel RL,3348,1674,836,368,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Delivery_Truck.fbx,07   Parcel   •   Wheel RR,3348,1674,836,368,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/HatchBack_1.fbx,03   Lagoon   •   Hatchback Body,62220,31709,15854,6975,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/HatchBack_1.fbx,03   Lagoon   •   Wheel FL,3160,1260,630,276,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/HatchBack_1.fbx,03   Lagoon   •   Wheel FR,3160,1414,706,310,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/HatchBack_1.fbx,03   Lagoon   •   Wheel RL,3160,1212,606,266,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/HatchBack_1.fbx,03   Lagoon   •   Wheel RR,3160,1356,678,298,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/HatchBack_2.fbx,04   Marigold   •   Hatchback Body,70662,38847,19423,8545,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/HatchBack_2.fbx,04   Marigold   •   Wheel FL,3996,2383,1191,523,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/HatchBack_2.fbx,04   Marigold   •   Wheel FR,3996,2343,1171,515,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/HatchBack_2.fbx,04   Marigold   •   Wheel RL,3996,2388,1194,524,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/HatchBack_2.fbx,04   Marigold   •   Wheel RR,3996,2416,1208,530,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Mini_1.fbx,01   Cherry   •   Mini Body,63036,34715,17357,7637,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Mini_1.fbx,01   Cherry   •   Wheel FL,3160,1684,842,370,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Mini_1.fbx,01   Cherry   •   Wheel FR,3160,1738,868,382,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Mini_1.fbx,01   Cherry   •   Wheel RL,3160,1793,895,393,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Mini_1.fbx,01   Cherry   •   Wheel RR,3160,1705,851,375,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Mini_2.fbx,02   Mochi   •   Mini Body,59106,34616,17308,7614,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Mini_2.fbx,02   Mochi   •   Wheel FL,3728,1719,859,378,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Mini_2.fbx,02   Mochi   •   Wheel FR,3728,1903,951,417,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Mini_2.fbx,02   Mochi   •   Wheel RL,3728,1801,899,395,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Mini_2.fbx,02   Mochi   •   Wheel RR,3728,1763,881,386,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Sedan_1.fbx,05   Bluebird   •   Sedan Body,65284,37356,18678,8218,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Sedan_1.fbx,05   Bluebird   •   Wheel FL,3348,1800,900,396,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Sedan_1.fbx,05   Bluebird   •   Wheel FR,3348,1800,900,396,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Sedan_1.fbx,05   Bluebird   •   Wheel RL,3348,1804,902,396,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Sedan_1.fbx,05   Bluebird   •   Wheel RR,3348,1806,902,396,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Sedan_2.fbx,06   Fig   •   Sedan Body,67464,37643,18820,8281,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Sedan_2.fbx,06   Fig   •   Wheel FL,3996,2373,1185,521,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Sedan_2.fbx,06   Fig   •   Wheel FR,3996,2373,1185,521,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Sedan_2.fbx,06   Fig   •   Wheel RL,3996,2373,1185,521,Generate on import
+Assets/CatQuarium/Content/Environment/Vehicles/Sedan_2.fbx,06   Fig   •   Wheel RR,3996,2373,1185,521,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,BackOffice,384,384,168,82,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Breeding_1_Door,720,720,344,130,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Breeding_2_Partition,300,300,114,58,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Canvas,5364,5364,2616,1074,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,CeilingJoinery,2664,2664,1332,547,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,ExteriorDetails,684,684,290,134,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Fishmonger,1844,1844,922,372,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Masonry,300,300,140,62,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Millwork,5148,5148,2372,1080,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,OakFloor,4428,4428,1750,738,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Pane_1,12,12,4,2,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Pane_2,12,12,4,2,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Pane_3,12,12,4,2,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Pane_4,12,12,4,2,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Pane_5,12,12,4,2,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Parapets,1692,1692,830,316,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Store_1_Partition,492,492,186,92,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Store_1_Shutters,436,436,218,82,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Store_2_Partition,492,492,186,92,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Store_2_Shutters,436,436,218,82,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Store_3_Partition,492,492,186,92,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,Store_3_Shutters,436,436,218,82,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Aquarium/Aquarium.fbx,StreetFacade,1544,1544,646,314,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Houses/House_1.fbx,House,29650,27090,12936,5808,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Houses/House_10.fbx,House,23980,22844,11197,4942,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Houses/House_11.fbx,House,20102,18856,9094,4101,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Houses/House_2.fbx,House,22216,20236,9556,4314,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Houses/House_3.fbx,House,36356,33664,16261,7286,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Houses/House_4.fbx,House,38286,35454,16972,7666,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Houses/House_5.fbx,House,32160,29674,14211,6374,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Houses/House_6.fbx,House,34342,31552,15106,6754,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Houses/House_7.fbx,House,31002,28682,13406,6122,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Houses/House_8.fbx,House,40456,36440,17391,7931,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Houses/House_9.fbx,House,27252,25478,12425,5556,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Industrial/Building_1.fbx,01   Biscuit   |   Apartments,12624,8482,4241,1866,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Industrial/Building_1_1.fbx,01   Biscuit   |   Apartments,12900,8900,4450,1958,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Industrial/Building_2.fbx,01   Biscuit   |   Apartments,2700,2044,1021,449,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Industrial/Building_3.fbx,01   Biscuit   |   Apartments,5820,4344,2172,954,Generate on import
+Assets/CatQuarium/Content/Environment/World/Buildings/Industrial/Building_4.fbx,01   Biscuit   |   Apartments,9000,6104,3052,1342,Generate on import
+Assets/CatQuarium/Content/Environment/World/Reserve/BeaconPier/BeaconPier.fbx,Breakwater,8900,8900,4450,1958,Generate on import
+Assets/CatQuarium/Content/Environment/World/Reserve/BeaconPier/BeaconPier.fbx,Fresnel,380,228,114,50,Generate on import
+Assets/CatQuarium/Content/Environment/World/Reserve/BeaconPier/BeaconPier.fbx,LanternHouse,23128,23128,11329,4930,Generate on import
+Assets/CatQuarium/Content/Environment/World/Reserve/BeaconPier/BeaconPier.fbx,LanternPanes,24,24,16,12,Generate on import
+Assets/CatQuarium/Content/Environment/World/Reserve/BeaconPier/BeaconPier.fbx,LightkeeperTower,572,572,286,124,Generate on import
+Assets/CatQuarium/Content/Environment/World/Reserve/BeaconPier/BeaconPier.fbx,PierDeck,13348,8008,4004,1632,Generate on import
+Assets/CatQuarium/Content/Environment/World/Reserve/BeaconPier/BeaconPier.fbx,RopeRail,21514,13984,6992,3070,Generate on import
+Assets/CatQuarium/Content/Environment/World/Reserve/BeaconPier/BeaconPier.fbx,Sweep,96,96,48,21,Generate on import
+Assets/CatQuarium/Content/Environment/World/Reserve/BeaconPier/BeaconPier.fbx,Trestles,28684,17210,8604,3720,Generate on import
+Assets/CatQuarium/Content/Environment/World/StreetFurniture/Promenade.fbx,Cascade,8168,8168,4084,1796,Generate on import
+Assets/CatQuarium/Content/Environment/World/StreetFurniture/Promenade.fbx,HarbourLamp,1524,1524,762,334,Generate on import
+Assets/CatQuarium/Content/Environment/World/StreetFurniture/Promenade.fbx,LanternGlass,20,20,12,8,Generate on import
+Assets/CatQuarium/Content/Environment/World/StreetFurniture/Promenade.fbx,MarketBin,2484,2484,1242,528,Generate on import
+Assets/CatQuarium/Content/Environment/World/StreetFurniture/Promenade.fbx,Pools,138,138,66,30,Generate on import
+Assets/CatQuarium/Content/Environment/World/StreetFurniture/Promenade.fbx,PromenadeBench,3052,3052,1526,668,Generate on import
+Assets/CatQuarium/Content/Environment/World/StreetFurniture/Promenade.fbx,ShopBin,2484,2484,1242,528,Generate on import
+Assets/CatQuarium/Content/Environment/World/StreetFurniture/Promenade.fbx,TidepoolFountain,12008,12008,5980,2520,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Birch_1.fbx,Birch_1,6378,6378,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Birch_2.fbx,Birch_2,6645,6645,3321,1461,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Birch_3.fbx,Birch_3,5821,5821,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Birch_4.fbx,Birch_4,5784,5784,2891,1272,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Birch_5.fbx,Birch_5,5106,5106,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Bush_Common.fbx,Bush_Common,900,900,450,198,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Bush_Common_Flowers.fbx,Bush_Common_Flowers,1368,1368,684,300,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Bush_Large.fbx,Bush_Large,864,864,432,190,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Bush_Large_Flowers.fbx,Bush_Large_Flowers,1209,1209,604,265,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Bush_Long_1.fbx,Bush_Long_1,522,522,261,114,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Bush_Long_2.fbx,Bush_Long_2,5393,5393,2696,1186,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/CherryBlossom_1.fbx,CherryBlossom_1,12876,12876,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/CherryBlossom_2.fbx,CherryBlossom_2,13172,13172,6585,2897,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/CherryBlossom_3.fbx,CherryBlossom_3,14739,14739,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/CherryBlossom_4.fbx,CherryBlossom_4,12391,12391,6194,2726,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/CherryBlossom_5.fbx,CherryBlossom_5,12590,12590,6294,2769,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Clover_1.fbx,Clover_1,379,379,188,83,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Clover_2.fbx,Clover_2,615,615,306,135,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/CommonTree_1.fbx,CommonTree_1,6265,6265,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/CommonTree_2.fbx,CommonTree_2,5648,5648,2823,1242,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/CommonTree_3.fbx,CommonTree_3,3505,3505,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/CommonTree_4.fbx,CommonTree_4,4066,4066,2032,893,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/CommonTree_5.fbx,CommonTree_5,3182,3182,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/DeadTree_1.fbx,DeadTree_1,6169,6169,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/DeadTree_2.fbx,DeadTree_2,6557,6557,3277,1441,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/DeadTree_3.fbx,DeadTree_3,5802,5802,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/DeadTree_4.fbx,DeadTree_4,5702,5702,2850,1253,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/DeadTree_5.fbx,DeadTree_5,5648,5648,2824,1241,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Fern_1.fbx,Fern_1,288,288,144,63,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Fern_2.fbx,Fern_2,180,180,90,38,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Flower_1_Group.fbx,Flower_1_Group,1571,1571,785,345,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Flower_1_Single.fbx,Flower_1_Single,135,135,67,29,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Flower_2_Group.fbx,Flower_2_Group,942,942,471,206,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Flower_2_Single.fbx,Flower_2_Single,293,293,146,63,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Flower_3_Group.fbx,Flower_3_Group,755,755,377,165,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Flower_3_Single.fbx,Flower_3_Single,285,285,142,62,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Flower_4_Group.fbx,Flower_4_Group,1690,1690,844,371,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Flower_4_Single.fbx,Flower_4_Single,642,642,321,140,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Flower_6.fbx,Flower_6,93,93,46,20,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Flower_6_2.fbx,Flower_6_2,109,109,54,23,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Flower_7_Group.fbx,Flower_7_Group,1078,1078,539,237,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Flower_7_Single.fbx,Flower_7_Single,286,286,143,62,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/GiantPine_1.fbx,GiantPine_1,7482,7482,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/GiantPine_2.fbx,GiantPine_2,7400,7400,3700,1628,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/GiantPine_3.fbx,GiantPine_3,7296,7296,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/GiantPine_4.fbx,GiantPine_4,6794,6794,3397,1493,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/GiantPine_5.fbx,GiantPine_5,6988,6988,3494,1537,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Grass_Common_Short.fbx,Grass_Common_Short,155,155,77,34,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Grass_Common_Tall.fbx,Grass_Common_Tall,326,326,163,71,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Grass_Wheat.fbx,Grass_Wheat,1190,1190,595,261,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Grass_Wide_Short.fbx,Grass_Wide_Short,370,370,185,81,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Grass_Wide_Tall.fbx,Grass_Wide_Tall,506,506,253,111,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Grass_Wispy_Short.fbx,Grass_Wispy_Short,494,494,246,108,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Grass_Wispy_Tall.fbx,Grass_Wispy_Tall,622,622,310,136,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Mushroom_Common.fbx,Mushroom_Common,880,880,440,192,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Mushroom_Laetiporus.fbx,Mushroom_Laetiporus,3216,3216,1608,706,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Mushroom_Oyster.fbx,Mushroom_Oyster,1640,1640,820,360,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Mushroom_RedCap.fbx,Mushroom_RedCap,704,704,352,153,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Pebble_Round_1.fbx,Pebble_Round_1,136,136,68,28,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Pebble_Round_2.fbx,Pebble_Round_2,114,114,56,24,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Pebble_Round_3.fbx,Pebble_Round_3,128,128,64,28,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Pebble_Round_4.fbx,Pebble_Round_4,126,126,62,26,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Pebble_Round_5.fbx,Pebble_Round_5,124,124,62,26,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Pebble_Square_1.fbx,Pebble_Square_1,104,104,52,22,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Pebble_Square_2.fbx,Pebble_Square_2,78,78,38,16,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Pebble_Square_3.fbx,Pebble_Square_3,52,52,26,10,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Pebble_Square_4.fbx,Pebble_Square_4,48,48,24,10,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Pebble_Square_5.fbx,Pebble_Square_5,72,72,36,14,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Pebble_Square_6.fbx,Pebble_Square_6,65,65,31,13,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Petal_1.fbx,Petal_1,13,13,9,6,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Petal_2.fbx,Petal_2,15,15,11,7,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Petal_3.fbx,Petal_3,15,15,11,7,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Petal_4.fbx,Petal_4,30,30,22,15,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Petal_5.fbx,Petal_5,15,15,11,7,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Petal_6.fbx,Petal_6,71,71,35,15,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Pine_1.fbx,Pine_1,3947,3947,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Pine_2.fbx,Pine_2,3648,3648,1824,801,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Pine_3.fbx,Pine_3,4964,4964,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Pine_4.fbx,Pine_4,3370,3370,1684,741,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Pine_5.fbx,Pine_5,1646,1646,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Plant_1.fbx,Plant_1,120,120,60,26,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Plant_1_Big.fbx,Plant_1_Big,360,360,180,79,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Plant_2.fbx,Plant_2,446,446,223,98,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Plant_2_Big.fbx,Plant_2_Big,434,434,216,95,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Plant_3.fbx,Plant_3,560,560,280,123,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Plant_4.fbx,Plant_4,560,560,280,123,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Plant_5.fbx,Plant_5,550,550,274,121,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Plant_6.fbx,Plant_6,180,180,90,39,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Plant_7.fbx,Plant_7,48,48,24,10,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Plant_7_Big.fbx,Plant_7_Big,112,112,56,24,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/RockPath_Round_Small_1.fbx,RockPath_Round_Small_1,998,998,498,218,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/RockPath_Round_Small_2.fbx,RockPath_Round_Small_2,1126,1126,562,246,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/RockPath_Round_Small_3.fbx,RockPath_Round_Small_3,1002,1002,500,220,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/RockPath_Round_Thin.fbx,RockPath_Round_Thin,2254,2254,1126,494,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/RockPath_Round_Wide.fbx,RockPath_Round_Wide,3500,3500,1750,770,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/RockPath_Square_Small_1.fbx,RockPath_Square_Small_1,783,783,391,171,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/RockPath_Square_Small_2.fbx,RockPath_Square_Small_2,559,559,279,121,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/RockPath_Square_Small_3.fbx,RockPath_Square_Small_3,568,568,284,124,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/RockPath_Square_Thin.fbx,RockPath_Square_Thin,1793,1793,895,393,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/RockPath_Square_Wide.fbx,RockPath_Square_Wide,2256,2256,1128,496,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Rock_Big_1.fbx,Rock_Big_1,1736,1736,868,380,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Rock_Big_1_Desert.fbx,Rock_Big_1,1736,1736,868,380,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Rock_Big_2.fbx,Rock_Big_2,1944,1944,972,426,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Rock_Big_2_Desert.fbx,Rock_Big_2,1944,1944,972,426,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Rock_Medium_1.fbx,Rock_Medium_1,342,342,170,74,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Rock_Medium_1_Desert.fbx,Rock_Medium_1,342,342,170,74,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Rock_Medium_2.fbx,Rock_Medium_2,244,244,122,52,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Rock_Medium_2_Desert.fbx,Rock_Medium_2,244,244,122,52,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Rock_Medium_3.fbx,Rock_Medium_3,522,522,260,114,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Rock_Medium_3_Desert.fbx,Rock_Medium_3,522,522,260,114,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Rock_Medium_4.fbx,Rock_Medium_4,400,400,200,88,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/Rock_Medium_4_Desert.fbx,Rock_Medium_4,400,400,200,88,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/TallThick_1.fbx,TallThick_1,7968,7968,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/TallThick_2.fbx,TallThick_2,7129,7129,3563,1568,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/TallThick_3.fbx,TallThick_3,7984,7984,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/TallThick_4.fbx,TallThick_4,7304,7304,3652,1606,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/TallThick_5.fbx,TallThick_5,7202,7202,3600,1584,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/TwistedTree_1.fbx,TwistedTree_1,9564,9564,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/TwistedTree_2.fbx,TwistedTree_2,9134,9134,4567,2009,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/TwistedTree_3.fbx,TwistedTree_3,10089,10089,,,Existing prefab
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/TwistedTree_4.fbx,TwistedTree_4,9600,9600,4799,2112,Generate on import
+Assets/CatQuarium/Content/Environment/World/Stylized Nature MegaKit/Meshes/TwistedTree_5.fbx,TwistedTree_5,10104,10104,5051,2222,Generate on import

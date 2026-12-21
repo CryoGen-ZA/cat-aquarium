@@ -10,7 +10,7 @@ public class ConnectionMenu : MonoBehaviour
 
 Source: [ConnectionMenu.cs](../../Assets/CatQuarium/Scripts/Core/Net/ConnectionMenu.cs)
 
-Host and join screen, shown whenever this machine is not in a game.
+Title screen and session selection, shown while this machine is out of game.
 
 **Methods**
 
@@ -24,7 +24,7 @@ Starts a server on this machine with a save slot, and joins it.
 public void Join()
 ```
 
-Joins the host at the address typed in the menu.
+Opens Steam Friends in a build, or connects to the local test host in the Editor.
 
 ## CoopSO
 

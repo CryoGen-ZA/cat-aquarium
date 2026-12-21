@@ -37,6 +37,11 @@ namespace CatQuarium.Player.Equipment
                 slot.AddToClassList("slot");
                 VisualElement icon = new VisualElement { pickingMode = PickingMode.Ignore };
                 icon.AddToClassList("slot__icon");
+                if (_slots.Count == HotbarSlots.PawsSlot)
+                {
+                    icon.AddToClassList("slot__icon--paws");
+                }
+
                 slot.Add(icon);
                 _icons.Add(icon);
                 _row.Add(slot);
@@ -46,12 +51,17 @@ namespace CatQuarium.Player.Equipment
             for (int i = 0; i < _slots.Count; i++)
             {
                 EquipmentSO item = hotbar.GetItem(i);
-                string name = i == HotbarSlots.PawsSlot ? "Paws" : item != null ? item.DisplayName : string.Empty;
+                bool paws = i == HotbarSlots.PawsSlot;
                 Sprite picture = item != null ? item.Icon : null;
-                // The picture takes the name's place.
-                _slots[i].text = picture != null ? $"{i + 1}\n " : $"{i + 1}\n{name}";
-                _icons[i].style.backgroundImage = new StyleBackground(picture);
-                _icons[i].EnableInClassList("hidden", picture == null);
+                bool fallback = item != null && picture == null;
+                _slots[i].text = fallback ? $"{i + 1}\n{item.DisplayName}" : (i + 1).ToString();
+                _slots[i].EnableInClassList("slot--text", fallback);
+                if (!paws)
+                {
+                    _icons[i].style.backgroundImage = new StyleBackground(picture);
+                }
+
+                _icons[i].EnableInClassList("hidden", !paws && picture == null);
                 _slots[i].EnableInClassList("slot--selected", i == hotbar.Selected);
             }
         }

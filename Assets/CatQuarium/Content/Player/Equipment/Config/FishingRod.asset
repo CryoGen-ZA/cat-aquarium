@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: FishingRod
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Equipment.EquipmentSO
   displayName: Fishing rod
+  icon: {fileID: 21300000, guid: a2f53007249244f85b6bc1a217435207, type: 3}
   worldPrefab: {fileID: 6483511222803585321, guid: b23bafde7db95d80a9b56ce112b6dd97, type: 3}

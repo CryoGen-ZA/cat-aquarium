@@ -9,8 +9,8 @@ namespace CatQuarium.Shop.Reputation
         private const int Stars = 5;
         private const int Points = 10;
         private const float InnerRadius = 0.45f;
-        private static readonly Color Filled = new Color32(255, 222, 90, 255);
-        private static readonly Color Empty = new Color(1f, 1f, 1f, 0.25f);
+        private static readonly Color Filled = new Color32(255, 194, 82, 255);
+        private static readonly Color Empty = new Color32(126, 150, 141, 255);
 
         private readonly VisualElement _filled = new VisualElement();
         private readonly float _size;

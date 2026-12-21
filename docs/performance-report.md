@@ -1,5 +1,124 @@
 # Performance report: nature reserve and town streets
 
+## PC frame rate review · 2026-12-20
+
+**Start with an optional 85 m detail distance and two shadow cascades out to 35 m.** This gained 20.4 FPS
+on average across four fixed views. An 80 m version gained 26.5 FPS, but the shorter grass range was noticeable
+in earlier playtests. Keep the current 110 m option for players who prefer the longer view. This review left
+the game settings unchanged.
+
+| View | Current FPS | 90 m FPS | 85 m FPS | 80 m FPS | Gain at 85 m |
+|---|---:|---:|---:|---:|---:|
+| Reserve overlook (S1) | 123.0 | 138.2 | 149.2 | 159.9 | +26.3 |
+| Reserve trail (S2) | 104.9 | 121.9 | 130.1 | 138.1 | +25.3 |
+| Town street (S4) | 101.0 | 112.9 | 112.0 | 114.0 | +11.0 |
+| Shop approach | 82.0 | 99.0 | 101.1 | 105.0 | +19.1 |
+| **Equal time per view** | **102.7** | **118.0** | **123.1** | **129.3** | **+20.4** |
+
+Current settings use 110 m for terrain details and four cascades at 50 m. All three alternatives use two
+cascades at 35 m. The last row averages the four view rates with equal weight. With equal **frame counts**
+instead, average frame time fell from 9.94 ms to 8.30 ms at 85 m and 7.95 ms at 80 m, equivalent to
+100.6, 120.5 and 125.8 FPS. Actual gains depend on where players spend time. In particular, the street
+still falls short of a 20 FPS gain.
+
+### Visual trade-offs and rollout
+
+1. Test the Terrain's **Detail Distance** in `FishingReserve` alongside **Shadow Distance** and **Cascade Count**
+   in `Assets/Settings/PC_RPAsset.asset`. Shorter shadows mainly affect the town. Check building edges and
+   parked cars while moving along the street.
+2. The eight materials in `World/Reserve/DetailMaterials` still fade from 60 to 100 m. At the shorter cutoffs,
+   partially visible patches may disappear. For an 85 m preset, try ending the fade around 80 m and check
+   the transition in motion. The measurements used the original fade. Keep the original fade for 110 m.
+3. Validate the gain on a moving route in a standalone player, including night lighting and a stocked shop.
+   For the street, measure occlusion culling behind buildings before reducing resolution or vegetation further.
+
+With time frozen, the mean absolute pixel difference at 85 m on a 0–255 scale was 0.48 at the overlook,
+0.14 on the trail, 0.43 on the street and 1.16 near the shop. The 80 m results were within 0.02 of those
+values. Repeated stock captures matched exactly. Stills cannot show popping or shadow shimmer.
+
+### Where the time goes
+
+- **Reserve foliage.** In a separate 150-frame sweep at stock shadow settings, switching from 110 m to 90 m alone
+  took the overlook from 119 to 142 FPS and the trail from 103 to 118. It only took the street from 97 to 102. The
+  tree distance, material fades and grass density were unchanged.
+- **Town shadows.** At 110 m detail distance, two cascades at 35 m took the street from about 99 to 107 FPS. The
+  shadow caster count fell from 1,686 to 626 and draw calls from 6,511 to 5,444. Reducing just the URP render scale
+  to 0.8 returned about 98 FPS, within the baseline spread. Keep native resolution here.
+- **Density.** All 25 terrain prototypes have `useDensityScaling` off. On a temporary TerrainData copy with scaling
+  enabled, 50% density cut the overlook from 33.1M to 17.4M triangles, but only moved it from about 121 to 125 FPS.
+  Reducing density alone loses nearby vegetation for little benefit.
+- **Other options.** Reducing PC LOD bias from 2 to 1 produced little benefit. Unity rejected GPU Resident Drawer
+  on the test pipeline because BatchRendererGroup Variants must be set to Keep All. That option is unmeasured.
+  Test it in a separate build with that setting enabled and check build size as well as frame time.
+
+### Test setup
+
+Unity CLI 1.4.0, Unity 6000.7.0f1, Linux/Vulkan, Radeon RX 7900 XTX, PC_RPAsset, Game view 2560×1440, VSync off and
+target frame rate −1. The working tree included the current scene and imported mesh changes. These are elapsed
+Editor frame times, so the GPU marker times in the older report below are a different metric.
+
+I ran an isolated Play Mode camera test in FishingReserve with the connection overlay hidden. The menu camera used
+the player prefab's 60° vertical field of view, 0.1–1500 m clipping and a 1.30 m offset above terrain, plus the 12
+m lift for S1. The first three views use the coordinates in `AgentScripts/Perf/Perf.cs`. The fourth looks from
+(485, 239) toward (475, 262) in XZ, 3 m above the target ground. Lighting stayed at the scene defaults. This omits
+the hosted day cycle, player, NPC simulation, stocked tanks and multiplayer. A Play Mode startup exception in
+`UpgradeGate.OnEnable` at line 75 also limits conclusions about shop state.
+
+For each view I measured the stock settings, the three alternatives in decreasing distance order and the stock
+settings again. Each block had 80 warm-up frames and 300 timed frames. I counted rendered camera frames against
+elapsed real time. The two baseline runs are pooled per view. For the comparison table, the only experimental
+settings were Terrain detail distance and shadow distance and cascades on a temporary URP asset. Tree distance
+stayed at 220 m, render scale at 1 and the two-cascade split at 0.25. I restored the original settings after
+testing. For a repeat run, read the starting values from the scene. The older `Perf.Exp("reset")` helper still
+sets the detail distance to 157 m, which would invalidate the 110 m baseline.
+
+## Script costs · 2026-12-20
+
+The strongest lead for a **periodic hitch** is sky reflection capture. For **ongoing CPU work in a full shop**,
+start with fish animation. Neither isolated test suggests a 20–30 FPS average gain from script changes alone.
+These Unity CLI tests ran in Editor Play Mode without a host or save slot. No gameplay code was changed.
+
+### Sky reflections
+
+`DayCycle.Update` advances lighting through `DayTimeline.ProgressAt`. Each phase covers a third of the lighting
+curve, and `SkyRenderer.CaptureReflections` refreshes the sky cubemap every 0.005 of that curve. With the configured
+300/300/120 second phases, this happens about every 4.5 seconds by day and 1.8 seconds at night until the clock stops.
+
+With the project sky and its 128 px cubemap, ordinary `SkyRenderer.Apply` calls took a median 0.011 ms. Calls
+that included capture took 7.87 ms over 30 warmed samples. That elapsed call time includes waits. In a separate
+test alternating full capture, single face and no capture ten frames apart, the median Editor frame intervals
+were 18.0, 15.6 and 14.1 ms respectively (30 samples each). The tests triggered captures more often than gameplay
+to isolate the cost. Rendering one face on each of six frames took about 38 ms total inside the calls versus
+7.9 ms for all six at once. Avoid that split. If hitches follow the same cadence in a player build, test a
+longer interval during slow lighting changes while preserving frequent updates around sunrise and sunset.
+
+### Fish animation and refreshes
+
+I used the large tank's fish template, actual species assets and `TankFishView` components off camera. Each
+active view held 30 fish. The tank data was local with no server, tank simulation or visible fish rendering.
+Unity's `Update.ScriptRunBehaviourUpdate` marker measured the whole Update phase for scripts. Each block used
+40 warm-up and 140 measured frames. Reversing species order gave similar results.
+
+| Active fish | Median script Update time |
+|---|---:|
+| None | 0.009 ms |
+| 30 neon tetras | 0.064 ms |
+| 150 neon tetras | 0.224–0.241 ms |
+| 300 neon tetras | 0.438–0.439 ms |
+| 300 guppies | 0.232–0.298 ms |
+
+- Cache the model and renderer when dressing a fish. `TankFishView.Beat` searches the transform hierarchy
+  every frame and reads and writes a material property block for each active model. Skip invisible tanks'
+  visual work while keeping care, feeding and net interactions accurate.
+- A direct call to refresh all ten full tetra views took about 0.55 ms combined. Dirt, feeding and record
+  changes all raise `FishTank.Changed`. Avoid dressing every fish again when only care values changed.
+  The care tick is every five seconds. Actual tank updates can be staggered.
+- A separate unmeasured risk is customer arrivals. `Customer.ChooseWants` calls `ShopWares.List`, which
+  searches the scene and checks paths to shelves and sale tanks before testing their contents. Check for
+  empty stock first. Measure this during busy hosted gameplay before adding more complex caching.
+
+## Earlier measurements · 2026-12-16 and 2026-12-17
+
 Measured 2026-12-16 with Unity 6000.7.0f1, URP 17.7 (Forward+), Editor Play Mode on Linux/Vulkan.
 Report only: nothing under `Assets/`, `ProjectSettings/` or `Packages/` was changed. Every experiment was a runtime
 toggle on a scene object or a throw-away Volume, and all of it vanished when Play Mode stopped.

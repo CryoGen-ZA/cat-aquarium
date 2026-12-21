@@ -8,6 +8,9 @@ SAMPLER(sampler_CloudShape);
 TEXTURE3D(_CloudDetail);
 SAMPLER(sampler_CloudDetail);
 
+// Shared by the menu sky and the runtime sky material, including reflection captures.
+float _CQ_CloudsDisabled;
+
 CBUFFER_START(UnityPerMaterial)
     float4 _CQ_SunDir;
     float4 _CQ_MoonDir;
@@ -393,6 +396,10 @@ float4 Frag(Varyings input) : SV_Target
     float disc = smoothstep(discCosine, lerp(discCosine, 1.0, 0.35), dot(dir, sunDir));
     disc *= smoothstep(0.0, 0.012, dir.y);
     sky += input.sunTransmittance * _SunDiscPower * disc;
+
+    UNITY_BRANCH
+    if (_CQ_CloudsDisabled > 0.5)
+        return float4(sky, 1.0);
 
     CloudLight light;
     light.direction = input.lightDirection;

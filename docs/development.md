@@ -38,19 +38,51 @@ settings are under the same path in `Content/` as its code is in `Scripts/`. Nam
 | `Core/DevConsole/` | The developer console, with no game code, and its tests |
 | `Core/Events/` | `EventBus<T>` |
 | `Core/Items/` | `Inventory<T>`, a generic size-limited list |
-| `Core/Net/` | Co-op settings and the host/join menu |
+| `Core/Net/` | Co-op settings and the title menu |
 | `Core/Save/` | Saving and loading |
-| `Core/UI/` | The shared scrolling list and other UI pieces |
+| `Core/UI/` | Video settings, the shared scrolling list and other UI pieces |
 | `Editor/` | The road tool, the NavMesh and lighting bakes, and finding content by name |
 | `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, free placing, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, running cost, aquascaping, reputation, computer pointing, shop expansion, breeding rules and falling leaf numbering |
 
 Layouts are the `.uxml` files in each feature's `UI/` folder under `Content/` (the HUD's is in `Content/Core/UI/`);
-change colours and sizes in `Game.uss` (screens) and `WorldText.uss` (signs and crate labels). Scripts find elements by
-name, so keep the names when editing a layout. The developer console keeps its own styles in `Content/Core/DevConsole/`.
+the shared colours and button states live in `Content/Core/UI/Palette.uss`. Edit `Game.uss` for the HUD,
+`ConnectionMenu.uss` for title menus, `Computer.uss` for Cat-OS and `WorldText.uss` for signs, bubbles and
+the 560 × 360 register. Keep the register Done button aligned with its collider. The developer console
+keeps its own styles in `Content/Core/DevConsole/`.
 
-Sign and crate-label text (`.sign`, `.crate-label`) is lit: `WorldText.uss` gives it the `WorldTextLit` material
+Scripts find elements by name. Use `HudHint` for prompts that disappear when their text clears.
+Modal panels hide sibling HUD elements during use. The day and bucket share the top left, while the
+balance and reputation share the top right. Each pair wraps within its corner to leave room for
+delivery text. The hotbar centres itself around the configured slot count. Each slot uses the
+equipment sprite, with the equipment name as a fallback. Check screen layouts
+at 1920 × 1080 and 1280 × 800, and Cat-OS on its own 1200 × 800 render texture.
+
+Keep signs and crate labels transparent so the artwork on the prop stays visible. `DocumentLabel` applies
+the configured text on enable in Edit Mode and Play Mode. `FittedLabel` scales standard text to fit the
+surface when the text or layout changes. `WorldText.uss` gives the lettering the `WorldTextLit` material
 (`Content/Core/UI/Shaders/`), a UI Shader Graph that applies the sun, lamps, shadows and ambient light to the text.
 Speech bubbles and the register screen stay unlit on purpose so they remain readable at night.
+
+## Title screen and video settings
+
+`ConnectionMenu` uses the live aquarium exterior for the main, play and save pages. Settings has separate
+town and reserve previews. The three views use terrain-relative positions in
+`Content/Core/UI/Resources/GraphicsPresets.asset`. Menu layouts live in `Content/Core/Net/UI`.
+
+The graphics asset also defines the five fidelity presets. The first is the initial Ultra preset. Each preset defines
+a Shadows level (distance, sun map resolution and cascade count) and a Vegetation View Distance level
+(detail and tree distances). Keep each group's values distinct so the menu can identify its level. Older
+combinations retain their individual values and display as Custom. Model Quality adjusts LOD bias.
+Clouds defaults to off for Low and Steam Deck. The global `_CQ_CloudsDisabled` skips cloud ray marching
+in the menu, gameplay and sky reflections. Display controls are independent, so choosing Steam Deck
+leaves the player's resolution and FPS limit intact. Start with 1280 × 800 and 30 FPS for Deck testing.
+`VideoSettingsPanel` stages edits and `VideoOptions` stores applied values under `CatQuarium.Video.v1` in
+PlayerPrefs. The tests in `VideoOptionsTests` parse preferences without writing to the player's profile.
+
+`VideoRuntime` clones URP settings for the local machine and adds a global volume. It adjusts terrain detail
+fades to fit the cutoff, restores the original material values on teardown and sets both FishNet frame
+limits. `LocalPlayerSetup` enables colour processing for the owning camera when brightness or contrast
+differs from neutral. See [the menu controls](design/controls-and-coop.md#main-menu) for joining behaviour.
 
 ## Tuning
 Each feature keeps its settings in a `Config/` folder under `Content/`: `TownNpc` (how the townsfolk wander),
@@ -231,7 +263,7 @@ step overwrites the reserve texture maps, so use the Terrain tools' brush to pai
 **Plants.** The terrain's tree and detail palettes hold the MegaKit plants as prefabs in `Content/Environment/World/Reserve/Prefabs`
 (`RT_` trees, bushes and rocks, `RD_` details). Their colliders are on the prefab root, because terrain trees ignore
 child colliders, and the terrain must have **Enable Tree Colliders** on. Their materials have GPU instancing switched
-on. The MegaKit meshes have no LODs, so a view over the whole forest is heavy. Adjust tree and detail distance in
+on. Nineteen tree prefabs use explicit LOD groups. Other MegaKit FBXs request Mesh LOD generation on import. Adjust tree and detail distance in
 **Terrain Settings**. Keep colliders off the waterline: a fishing cast stops at the first solid thing.
 
 `ReserveBuilder.TownVegetation` filled the gap between the original reserve planting and the town. It reads the

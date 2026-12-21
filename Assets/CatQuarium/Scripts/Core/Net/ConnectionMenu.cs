@@ -1,4 +1,5 @@
 using CatQuarium.Core.Save;
+using CatQuarium.Core.UI;
 using FishNet;
 using FishNet.Managing;
 using FishNet.Transporting;
@@ -8,7 +9,7 @@ using Cursor = UnityEngine.Cursor;
 
 namespace CatQuarium.Core.Net
 {
-    /// Host and join screen, shown whenever this machine is not in a game.
+    /// Title screen and session selection, shown while this machine is out of game.
     public class ConnectionMenu : MonoBehaviour
     {
         [SerializeField] private CoopSO config;
@@ -16,12 +17,16 @@ namespace CatQuarium.Core.Net
         [SerializeField] private GameObject menuCamera;
 
         private VisualElement _panel;
-        private TextField _address;
+        private VisualElement _main;
+        private VisualElement _play;
+        private VisualElement _saves;
+        private VisualElement _settings;
+        private VisualElement _current;
+        private Label _status;
         private GameSave _save;
         private SaveSlotRows _slots;
-        private VisualElement _slotList;
-        private Button _joinButton;
-        private Label _status;
+        private VideoRuntime _video;
+        private VideoSettingsPanel _options;
         private NetworkManager _network;
         private bool _connected;
 
@@ -34,26 +39,51 @@ namespace CatQuarium.Core.Net
         private void Start()
         {
             _network = InstanceFinder.NetworkManager;
-            _network.ClientManager.OnClientConnectionState += OnClientState;
-            VisualElement root = document.rootVisualElement;
-            _panel = root.Q("connectionPanel");
-            _address = root.Q<TextField>("address");
-            _slotList = root.Q("saveSlots");
-            _joinButton = root.Q<Button>("joinButton");
-            _status = root.Q<Label>("status");
-            _address.value = config.DefaultAddress;
             _save = _network.GetComponent<GameSave>();
-            _slots = new SaveSlotRows(root, _save.Store, Host);
-            _joinButton.clicked += Join;
+            _panel = document.rootVisualElement.Q("connectionPanel");
+            _main = _panel.Q("mainPage");
+            _play = _panel.Q("playPage");
+            _saves = _panel.Q("savePage");
+            _settings = _panel.Q("settingsPage");
+            _status = _panel.Q<Label>("status");
+            _video = new VideoRuntime(_network, menuCamera.GetComponent<Camera>());
+            _options = new VideoSettingsPanel(_settings, _video, () => Show(_main, "settingsButton"));
+            _slots = new SaveSlotRows(_saves, _save.Store, Host);
+
+            _main.Q<Button>("playButton").clicked += () => Show(_play, "startButton");
+            _main.Q<Button>("customiseButton").SetEnabled(false);
+            _main.Q<Button>("settingsButton").clicked += () =>
+            {
+                _options.Open();
+                Show(_settings, "resolution");
+            };
+            _main.Q<Button>("quitButton").clicked += Quit;
+            _play.Q<Button>("startButton").clicked += () =>
+            {
+                _slots.Refresh();
+                Show(_saves, "saveBack");
+            };
+            _play.Q<Button>("joinButton").clicked += Join;
+            _play.Q<Button>("playBack").clicked += Back;
+            _saves.Q<Button>("saveBack").clicked += Back;
+            _settings.Q<Button>("settingsBack").clicked += Back;
+            _panel.RegisterCallback<NavigationCancelEvent>(evt =>
+            {
+                Back();
+                evt.StopPropagation();
+            });
+            _network.ClientManager.OnClientConnectionState += OnClientState;
             ShowMenu(true);
         }
 
         private void OnDestroy()
         {
-            if (_network != null)
+            if (_network != null && _network.ClientManager != null)
             {
                 _network.ClientManager.OnClientConnectionState -= OnClientState;
             }
+
+            _video?.Dispose();
         }
 
         /// Starts a server on this machine with a save slot, and joins it.
@@ -61,7 +91,7 @@ namespace CatQuarium.Core.Net
         {
             if (!_save.TryChoose(slot, newGame))
             {
-                _status.text = "That save cannot be read.";
+                Status("That save cannot be read.");
                 return;
             }
 
@@ -69,18 +99,78 @@ namespace CatQuarium.Core.Net
             if (!_network.ServerManager.StartConnection())
             {
                 _save.Cancel();
-                _status.text = $"Could not host. Is port {config.Port} already in use?";
+                Status($"Could not host. Is port {config.Port} already in use?");
                 return;
             }
 
-            _network.ClientManager.StartConnection("localhost");
+            if (!_network.ClientManager.StartConnection("localhost"))
+            {
+                _save.Cancel();
+                _network.ServerManager.StopConnection(true);
+                _panel.SetEnabled(true);
+                Status("Could not connect to the local server.");
+            }
         }
 
-        /// Joins the host at the address typed in the menu.
+        /// Opens Steam Friends in a build, or connects to the local test host in the Editor.
         public void Join()
         {
-            _network.TransportManager.Transport.SetPort(config.Port);
-            _network.ClientManager.StartConnection(_address.value.Trim());
+#if UNITY_EDITOR
+            if (!_network.ClientManager.StartConnection("127.0.0.1", config.Port))
+            {
+                _panel.SetEnabled(true);
+                Status("Could not connect to the local server.");
+            }
+#else
+            Application.OpenURL("steam://open/friends");
+#endif
+        }
+
+        private static void Quit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        private void Back()
+        {
+            if (!_panel.enabledSelf || _current == _main) return;
+            if (_current == _settings)
+            {
+                _options.Cancel();
+                Show(_main, "settingsButton");
+            }
+            else if (_current == _saves)
+            {
+                Show(_play, "startButton");
+            }
+            else
+            {
+                Show(_main, "playButton");
+            }
+        }
+
+        private void Show(VisualElement page, string focus)
+        {
+            Status(string.Empty);
+            _current?.AddToClassList("hidden");
+            _current = page;
+            page.RemoveFromClassList("hidden");
+            if (page == _main)
+            {
+                _options.ShowTitleView();
+            }
+
+            page.schedule.Execute(() => page.Q(focus).Focus());
+        }
+
+        private void Status(string message)
+        {
+            _status.text = message;
+            _status.EnableInClassList("hidden", string.IsNullOrEmpty(message));
         }
 
         private void OnClientState(ClientConnectionStateArgs args)
@@ -88,12 +178,11 @@ namespace CatQuarium.Core.Net
             switch (args.ConnectionState)
             {
                 case LocalConnectionState.Starting:
-                    SetButtons(false);
-                    _status.text = "Connecting...";
+                    _panel.SetEnabled(false);
+                    Status("Connecting...");
                     break;
                 case LocalConnectionState.Stopping:
-                    // A host leaving saves now, while its player still holds what it held and the world is whole:
-                    // FishNet removes the world before it says the server is stopping.
+                    // Save before FishNet removes the host's player and their fish.
                     if (_network.ServerManager.Started)
                     {
                         _save.Save();
@@ -105,39 +194,31 @@ namespace CatQuarium.Core.Net
                     ShowMenu(false);
                     break;
                 case LocalConnectionState.Stopped:
-                    _status.text = _connected ? "Disconnected." : "Could not connect.";
-                    _connected = false;
-                    // A host without its own player has no way to stop the server later.
                     if (_network.ServerManager.Started)
                     {
                         _network.ServerManager.StopConnection(true);
                     }
 
                     ShowMenu(true);
+                    Status(_connected ? "Disconnected." : "Could not connect.");
+                    _connected = false;
                     break;
             }
         }
 
         private void ShowMenu(bool show)
         {
-            // The scene may be unloading when the connection closes.
             if (menuCamera == null) return;
 
             _panel.EnableInClassList("hidden", !show);
             menuCamera.SetActive(show);
-            SetButtons(show);
             if (show)
             {
-                _slots.Refresh();
+                _panel.SetEnabled(true);
+                Show(_main, "playButton");
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
             }
-        }
-
-        private void SetButtons(bool interactable)
-        {
-            _slotList.SetEnabled(interactable);
-            _joinButton.SetEnabled(interactable);
         }
     }
 }

@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 
 namespace CatQuarium.Shop.Computer
 {
-    /// The skill tree app: a tab of upgrades for the business and one for the player, each track a column of tiers.
+    /// The skill tree app: a tab of upgrades for the business and one for the player, each track a row of tiers.
     internal class UpgradesApp
     {
         private class Node
@@ -21,6 +21,7 @@ namespace CatQuarium.Shop.Computer
         private readonly VisualElement _root;
         private readonly TabView _tabs = new TabView();
         private readonly Label _name = new Label();
+        private readonly Label _cost = new Label();
         private readonly Label _description = new Label();
         private readonly Button _buy = new Button();
         private readonly List<Node> _nodes = new List<Node>();
@@ -34,8 +35,10 @@ namespace CatQuarium.Shop.Computer
         {
             _root = root;
             root.Clear();
+            root.AddToClassList("upgrades");
             _tabs.AddToClassList("tree-tabs");
             root.Add(_tabs);
+            _tabs.activeTabChanged += (_, tab) => Select(tab?.userData as Node);
 
             VisualElement detail = new VisualElement();
             detail.AddToClassList("tree-detail");
@@ -44,10 +47,13 @@ namespace CatQuarium.Shop.Computer
             _name.AddToClassList("tree-detail__name");
             _description.AddToClassList("tree-detail__description");
             text.Add(_name);
+            _cost.AddToClassList("tree-detail__cost");
+            text.Add(_cost);
             text.Add(_description);
             detail.Add(text);
             _buy.AddToClassList("os-button");
             _buy.AddToClassList("tree-detail__buy");
+            _buy.AddToClassList("primary");
             _buy.clicked += Buy;
             detail.Add(_buy);
             root.Add(detail);
@@ -107,41 +113,42 @@ namespace CatQuarium.Shop.Computer
         private void AddTab(string title, UpgradeHolder holder)
         {
             Tab tab = new Tab(title);
-            VisualElement columns = new VisualElement();
-            columns.AddToClassList("tree");
-            tab.Add(columns);
+            VisualElement tracks = new VisualElement();
+            tracks.AddToClassList("tree");
+            tab.Add(tracks);
             _tabs.Add(tab);
 
             foreach (UpgradeTrack track in holder.Catalog.Tracks)
             {
                 if (track.Scope != holder.Scope) continue;
 
-                VisualElement column = new VisualElement();
-                column.AddToClassList("tree-column");
+                VisualElement row = new VisualElement();
+                row.AddToClassList("tree-track");
                 Label heading = new Label(track.Title);
-                heading.AddToClassList("tree-column__title");
-                column.Add(heading);
+                heading.AddToClassList("tree-track__title");
+                row.Add(heading);
                 for (int i = 0; i < track.Tiers.Count; i++)
                 {
                     if (i > 0)
                     {
                         VisualElement link = new VisualElement();
                         link.AddToClassList("tree-link");
-                        column.Add(link);
+                        row.Add(link);
                     }
 
                     Node node = new Node
                     {
                         Holder = holder, Track = track, Tier = i + 1,
-                        Button = new Button { text = track.Tiers[i].Name }
+                        Button = new Button { text = (i + 1).ToString(), tooltip = track.Tiers[i].Name }
                     };
                     node.Button.AddToClassList("node");
                     node.Button.clicked += () => Select(node);
-                    column.Add(node.Button);
+                    row.Add(node.Button);
                     _nodes.Add(node);
+                    tab.userData ??= node;
                 }
 
-                columns.Add(column);
+                tracks.Add(row);
             }
         }
 
@@ -165,7 +172,9 @@ namespace CatQuarium.Shop.Computer
 
             UpgradeTier tier = _selected.Track.Tiers[_selected.Tier - 1];
             string refusal = Refusal(_selected);
-            _name.text = $"{tier.Name}   {tier.RunningCosts.Describe(_account.Config.BilledHoursPerDay)}";
+            _name.text = tier.Name;
+            _cost.text = tier.RunningCosts.Describe(_account.Config.BilledHoursPerDay);
+            _cost.EnableInClassList("hidden", string.IsNullOrEmpty(_cost.text));
             _description.text = refusal == "Locked"
                 ? $"{tier.Description}\nBuy {_selected.Track.Tiers[_selected.Tier - 2].Name} first."
                 : tier.Description;

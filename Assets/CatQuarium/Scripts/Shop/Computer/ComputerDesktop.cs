@@ -31,6 +31,7 @@ namespace CatQuarium.Shop.Computer
         private VisualElement _screensaver;
         private VisualElement _window;
         private Label _windowTitle;
+        private Button _openIcon;
         private Label _screensaverText;
         private Label _balanceLabel;
         private Label _clock;
@@ -162,31 +163,35 @@ namespace CatQuarium.Shop.Computer
 
         public void OpenStock()
         {
-            Show("Stock", "stockApp");
+            Show("Stock", "stock");
         }
 
         public void OpenUpgrades()
         {
-            Show("Upgrades", "upgradesApp");
+            Show("Upgrades", "upgrades");
         }
 
         public void OpenBills()
         {
-            Show("Bills", "billsApp");
+            Show("Bills", "bills");
         }
 
         public void OpenHiring()
         {
-            Show("Hiring", "hiringApp");
+            Show("Hiring", "hiring");
         }
 
         private void Show(string title, string app)
         {
+            _openIcon?.RemoveFromClassList("icon--open");
+            _openIcon = _desktop.Q<Button>(app + "Icon");
+            _openIcon.AddToClassList("icon--open");
             _windowTitle.text = title;
             _window.RemoveFromClassList("hidden");
+            string appName = app + "App";
             foreach (VisualElement each in _window.Q(className: "window__body").Children())
             {
-                each.EnableInClassList("hidden", each.name != app);
+                each.EnableInClassList("hidden", each.name != appName);
             }
 
             _stale = true;
@@ -194,6 +199,8 @@ namespace CatQuarium.Shop.Computer
 
         private void CloseWindow()
         {
+            _openIcon?.RemoveFromClassList("icon--open");
+            _openIcon = null;
             _window.AddToClassList("hidden");
         }
 

@@ -1,33 +1,61 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Style src="../../UI/Game.uss" />
-    <ui:VisualElement class="screen" picking-mode="Ignore">
-        <ui:VisualElement name="connectionPanel" class="overlay">
-            <ui:VisualElement class="panel connection">
-                <ui:Label text="Cat-Quarium" class="connection__title" />
-                <ui:VisualElement name="saveSlots" class="connection__slots">
+    <ui:Style src="ConnectionMenu.uss" />
+    <ui:VisualElement name="connectionPanel" class="screen title-screen">
+        <ui:VisualElement name="mainPage" class="title-actions">
+            <ui:Button name="playButton" text="Play" class="menu-button primary" />
+            <ui:Button name="customiseButton" text="Customise" class="menu-button" />
+            <ui:Button name="settingsButton" text="Settings" class="menu-button" />
+            <ui:Button name="quitButton" text="Quit" class="menu-button" />
+        </ui:VisualElement>
+        <ui:VisualElement name="playPage" class="title-actions hidden">
+            <ui:Button name="startButton" text="Start" class="menu-button primary" />
+            <ui:Button name="joinButton" text="Join" class="menu-button" />
+            <ui:Button name="playBack" text="Back" class="menu-button back" />
+        </ui:VisualElement>
+        <ui:VisualElement name="savePage" class="save-overlay hidden">
+            <ui:VisualElement class="menu-sheet saves">
+                <ui:Label text="Choose a save" class="sheet-title" />
+                <ui:VisualElement name="saveSlots" class="slots">
                     <ui:VisualElement class="row">
                         <ui:Label name="slot1Label" class="row__label" />
-                        <ui:Button name="slot1Continue" text="Continue" class="button row__button" />
-                        <ui:Button name="slot1New" text="New game" class="button row__button" />
-                        <ui:Button name="slot1Delete" text="Delete" class="button row__button" />
+                        <ui:Button name="slot1Continue" text="Continue" class="menu-button slot-button primary" />
+                        <ui:Button name="slot1New" text="New game" class="menu-button slot-button" />
+                        <ui:Button name="slot1Delete" text="Delete" class="menu-button slot-button delete" />
                     </ui:VisualElement>
                     <ui:VisualElement class="row">
                         <ui:Label name="slot2Label" class="row__label" />
-                        <ui:Button name="slot2Continue" text="Continue" class="button row__button" />
-                        <ui:Button name="slot2New" text="New game" class="button row__button" />
-                        <ui:Button name="slot2Delete" text="Delete" class="button row__button" />
+                        <ui:Button name="slot2Continue" text="Continue" class="menu-button slot-button primary" />
+                        <ui:Button name="slot2New" text="New game" class="menu-button slot-button" />
+                        <ui:Button name="slot2Delete" text="Delete" class="menu-button slot-button delete" />
                     </ui:VisualElement>
                     <ui:VisualElement class="row">
                         <ui:Label name="slot3Label" class="row__label" />
-                        <ui:Button name="slot3Continue" text="Continue" class="button row__button" />
-                        <ui:Button name="slot3New" text="New game" class="button row__button" />
-                        <ui:Button name="slot3Delete" text="Delete" class="button row__button" />
+                        <ui:Button name="slot3Continue" text="Continue" class="menu-button slot-button primary" />
+                        <ui:Button name="slot3New" text="New game" class="menu-button slot-button" />
+                        <ui:Button name="slot3Delete" text="Delete" class="menu-button slot-button delete" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:TextField name="address" class="connection__address" />
-                <ui:Button name="joinButton" text="Join" class="button connection__button" />
-                <ui:Label name="status" class="connection__status" />
+                <ui:Button name="saveBack" text="Back" class="menu-button back" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="settingsPage" class="settings-overlay hidden">
+            <ui:VisualElement class="menu-sheet settings">
+                <ui:Label text="Settings" class="sheet-title" />
+                <ui:ScrollView name="options" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
+                    <ui:Label text="DISPLAY" class="group-heading" />
+                    <ui:VisualElement name="displayRows" />
+                    <ui:Label text="GRAPHICS" class="group-heading" />
+                    <ui:VisualElement name="graphicsRows" />
+                </ui:ScrollView>
+                <ui:VisualElement class="settings-footer">
+                    <ui:Button name="settingsBack" text="Back" class="menu-button back" />
+                    <ui:Button name="defaultsButton" text="Defaults" class="menu-button" />
+                    <ui:Button name="applyButton" text="Apply" class="menu-button primary" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Button name="previewButton" class="menu-button back view-button" />
+        </ui:VisualElement>
+        <ui:Label name="status" class="menu-status hidden" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

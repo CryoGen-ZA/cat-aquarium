@@ -159,7 +159,7 @@ namespace CatQuarium.Aquatics.Tanks
             aquascape.LooksChanged += ShowContent;
             aquascape.PiecesChanged += OnPiecesChanged;
             _openedFrame = Time.frameCount;
-            _pointer = new Vector2(Screen.width * 0.4f, Screen.height * 0.4f);
+            _pointer = new Vector2(Screen.width * 0.65f, Screen.height * 0.4f);
             _stick = false;
             _sculpting = false;
             _glide.Begin();
@@ -205,7 +205,7 @@ namespace CatQuarium.Aquatics.Tanks
             float halfHeight = Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad);
             float halfWidth = halfHeight * view.aspect;
             // The side panel covers part of the screen, so the tank is framed in what is left.
-            float covered = Mathf.Clamp(_side.resolvedStyle.width / Mathf.Max(1f, Panel.resolvedStyle.width), 0f, 0.5f);
+            float covered = Mathf.Clamp(_side.layout.xMax / Mathf.Max(1f, Panel.resolvedStyle.width), 0f, 0.5f);
             if (float.IsNaN(covered))
             {
                 covered = 0f;
@@ -215,7 +215,7 @@ namespace CatQuarium.Aquatics.Tanks
             Quaternion rotation = floor.rotation * Quaternion.Euler(ViewPitch, 180f, 0f);
             Vector3 focus = floor.TransformPoint(new Vector3(0f, ViewHeight, 0f));
             Vector3 position = focus - rotation * Vector3.forward * (distance + size.y * 0.5f)
-                + rotation * Vector3.right * (distance * halfWidth * covered);
+                - rotation * Vector3.right * (distance * halfWidth * covered);
             return new Pose(position, rotation);
         }
 
@@ -761,6 +761,7 @@ namespace CatQuarium.Aquatics.Tanks
 
                     AddHeader(string.Empty);
                     _clear = AddChoice("Clear tank", false, Clear);
+                    _clear.AddToClassList("danger");
                     _hint.text = _piece >= 0
                         ? "Click: place   R: turn   Scroll: size\n"
                           + (kind == AquaPieceKind.Plant ? "V: next look   " : string.Empty)

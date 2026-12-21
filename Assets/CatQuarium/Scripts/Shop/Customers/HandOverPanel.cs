@@ -146,6 +146,7 @@ namespace CatQuarium.Shop.Customers
         {
             if (!customer.TryGetFishWanted(out FishSO reserved) || !TryOpenPanel()) return;
 
+            CoverHud(true);
             _customer = customer;
             _customer.BagAccepted += OnAccepted;
             _sent = false;
@@ -249,7 +250,6 @@ namespace CatQuarium.Shop.Customers
             _service.RemoveFromClassList("hidden");
             _bag.AddToClassList("hidden");
             _net.RemoveFromClassList("hidden");
-            CoverHud(true);
             UnityEngine.Cursor.visible = false;
             if (!_fromTank)
             {

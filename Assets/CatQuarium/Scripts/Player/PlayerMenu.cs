@@ -26,6 +26,7 @@ namespace CatQuarium.Player
             if (IsOpen || player.MenuOpen) return false;
 
             Panel.RemoveFromClassList(HiddenClass);
+            if (Panel.ClassListContains("modal")) CoverHud(true);
             player.MenuOpen = true;
             return true;
         }
@@ -35,6 +36,7 @@ namespace CatQuarium.Player
             if (!IsOpen) return;
 
             Hide();
+            if (Panel.ClassListContains("modal")) CoverHud(false);
             player.MenuOpen = false;
             OnClosed();
         }
@@ -44,7 +46,7 @@ namespace CatQuarium.Player
         {
         }
 
-        /// For screens that look at the world: hides the rest of the HUD, which would lie over it.
+        /// Temporarily hides sibling prompts and counters while a menu owns the view.
         protected void CoverHud(bool cover)
         {
             VisualElement panel = Panel;

@@ -1,4 +1,4 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" authoring-id="508698178" editor-extension-mode="False">
-    <Style src="project://database/Assets/CatQuarium/Content/Core/UI/WorldText.uss?fileID=7433441132597879392&amp;guid=151c0ce7ab50a5afcacfd17b5d740587&amp;type=3#WorldText"/>
-    <ui:Label name="label" text="TEXT&#10;" class="world-text sign" style="text-shadow: 0 0 0 rgba(0, 0, 0, 0);"/>
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:cq="CatQuarium.Core.UI">
+    <ui:Style src="../../Core/UI/WorldText.uss" />
+    <cq:FittedLabel name="label" class="world-text sign" />
 </ui:UXML>

@@ -1,4 +1,4 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:cq="CatQuarium.Core.UI">
     <ui:Style src="../../../Core/UI/WorldText.uss" />
-    <ui:Label name="label" class="world-text crate-label" />
+    <cq:FittedLabel name="label" class="world-text crate-label" />
 </ui:UXML>

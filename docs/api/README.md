@@ -102,7 +102,7 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 
 ## [CatQuarium.Core.Net](CatQuarium.Core.Net.md)
 
-- [`ConnectionMenu`](CatQuarium.Core.Net.md#connectionmenu): Host and join screen, shown whenever this machine is not in a game.
+- [`ConnectionMenu`](CatQuarium.Core.Net.md#connectionmenu): Title screen and session selection, shown while this machine is out of game.
 - [`CoopSO`](CatQuarium.Core.Net.md#coopso): Connection settings for co-op play.
 - [`PlayerIdentity`](CatQuarium.Core.Net.md#playeridentity): A random id kept on this machine, so a host's save can recognise the player again.
 

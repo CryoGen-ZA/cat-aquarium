@@ -36,6 +36,8 @@ namespace CatQuarium.Shop.Computer
 
             _main.clicked += PressMain;
             _other.clicked += PressOther;
+            _main.AddToClassList("primary");
+            _other.AddToClassList("danger");
             card.Add(buttons);
             root.Add(card);
         }

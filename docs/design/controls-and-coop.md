@@ -30,10 +30,29 @@
 
 Bindings come from `Assets/InputSystem_Actions.inputactions` (the `Player` map).
 
+## Main menu
+
+- **Play → Start** opens the three existing save slots. Choose Continue or New game. Replacing or deleting
+  a save requires confirmation.
+- **Play → Join** opens the Steam friends list in desktop builds. In the Editor it connects directly to a
+  local host at `127.0.0.1`. Opening the friends list does not establish a FishNet session. Steam lobby and
+  invitation handling are not integrated yet.
+- **Customise** is reserved for character creation and currently disabled.
+- **Settings** opens with the display controls for resolution, frame rate, brightness and contrast.
+  Preview graphics in town or at the reserve. Choose Ultra, High, Medium, Low or Steam Deck without
+  changing display settings. **Shadows** adjusts distance, resolution and cascades together.
+  **Vegetation View Distance** sets the range for grass, flowers and trees. **Model Quality** controls
+  how far away models keep their detail. Toggle **Clouds** on any preset. Low and Steam Deck start
+  with clouds off. **Apply** saves changes on this device, **Back** cancels
+  the preview, and **Defaults** stages the starting settings for review. Resolution changes take effect in
+  standalone builds. The Unity Editor controls its own Game view size.
+- **Quit** exits the game or stops Play Mode in the Editor.
+
 ## Co-op
-One player hosts. Others type the host's IP address and click **Join** (default port 7770, UDP; over the internet the
-host must forward it). Settings are in `Content/Core/Net/Config/Coop`. Up to 4 players (see [Editing the world](../development.md#editing-the-world)). Closing the game leaves the session, and if the
-host leaves everyone is returned to the menu.
+
+One player hosts. FishNet uses the UDP port in `Content/Core/Net/Config/Coop` (7770 by default).
+Up to four players can share a session (see [Editing the world](../development.md#editing-the-world)).
+When the host leaves, everyone returns to the menu.
 
 | Thing | Decided by |
 | --- | --- |

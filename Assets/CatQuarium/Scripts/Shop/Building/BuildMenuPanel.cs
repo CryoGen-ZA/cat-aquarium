@@ -18,6 +18,7 @@ namespace CatQuarium.Shop.Building
         private readonly List<List<int>> _items = new List<List<int>>();
         private int _shownBalance;
         private RowList _sell;
+        private Label _balance;
 
         protected override string PanelName => "buildMenu";
         protected override string TabViewName => "buildTabs";
@@ -34,6 +35,7 @@ namespace CatQuarium.Shop.Building
 
         protected override void SetUpTabs(TabView tabs)
         {
+            _balance = Panel.Q<Label>("buildBalance");
             _lists.Clear();
             _items.Clear();
             tabs.Clear();
@@ -49,6 +51,7 @@ namespace CatQuarium.Shop.Building
             }
 
             Tab sellTab = new Tab("Sell");
+            sellTab.AddToClassList("sell-tab");
             tabs.Add(sellTab);
             _sell = new RowList(sellTab, "Sell", "Nothing to sell.");
             _sell.Clicked += row => StartSelling();
@@ -68,6 +71,7 @@ namespace CatQuarium.Shop.Building
         private void Refresh()
         {
             _shownBalance = builder.Balance;
+            _balance.text = Money.Format(_shownBalance);
             for (int column = 0; column < _lists.Count; column++)
             {
                 RowList list = _lists[column];
