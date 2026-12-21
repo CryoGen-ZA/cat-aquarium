@@ -61,14 +61,15 @@ namespace CatQuarium.Player.Interaction
             Forget();
         }
 
-        /// Starts a conversation, unless another screen is open.
-        public void Open(DialogueSO dialogue, IDialogueHost host)
+        /// Starts a conversation, unless another screen is open. Returns whether it started.
+        public bool Open(DialogueSO dialogue, IDialogueHost host)
         {
-            if (!TryOpenPanel()) return;
+            if (!TryOpenPanel()) return false;
 
             _host = host;
             _session = new DialogueSession(dialogue);
             ShowMove();
+            return true;
         }
 
         /// Goes on to the next line. A question waits for an answer instead.
@@ -94,8 +95,10 @@ namespace CatQuarium.Player.Interaction
 
         private void Forget()
         {
+            IDialogueHost host = _host;
             _session = null;
             _host = null;
+            host?.OnDialogueClosed();
         }
 
         private void OnChoice(InputAction.CallbackContext context)

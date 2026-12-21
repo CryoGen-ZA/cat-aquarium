@@ -276,5 +276,22 @@
                 <cq:PromptLabel text="{CloseBuild} to close" class="panel__close" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="pausePanel" class="overlay modal hidden">
+            <ui:VisualElement name="pauseSheet" class="panel pause">
+                <ui:Label name="pauseTitle" class="panel__title heading--cat" />
+                <ui:VisualElement name="pauseActions" class="pause__actions">
+                    <ui:Button name="pauseContinue" text="Continue" class="button primary pause__button" />
+                    <ui:Button name="pauseInvite" text="Invite friends" class="button secondary pause__button" />
+                    <ui:Button name="pauseSettings" text="Settings" class="button secondary pause__button" />
+                    <ui:Button name="pauseQuit" text="Quit to menu" class="button secondary pause__button" />
+                </ui:VisualElement>
+                <ui:VisualElement name="pauseConfirm" class="pause__actions hidden">
+                    <ui:Label text="This ends the game for everyone. Your game is saved." class="pause__warning" />
+                    <ui:Button name="pauseQuitConfirm" text="Quit" class="button danger pause__button" />
+                    <ui:Button name="pauseQuitCancel" text="Cancel" class="button secondary pause__button" />
+                </ui:VisualElement>
+                <ui:Label name="pauseCode" class="pause__code hidden" />
+            </ui:VisualElement>
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

@@ -1,0 +1,14 @@
+{
+    "name": "FishyEOS",
+    "rootNamespace": "FishNet.Transporting.FishyEOSPlugin",
+    "references": [ "FishNet.Runtime", "com.Epic.OnlineServices", "com.playeveryware.eos.core" ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

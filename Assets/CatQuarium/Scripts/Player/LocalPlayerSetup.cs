@@ -21,6 +21,7 @@ namespace CatQuarium.Player
         [SerializeField] private MusicSO music;
 
         private bool _playingMusic;
+        private bool _following;
 
         public override void OnStartClient()
         {
@@ -35,6 +36,8 @@ namespace CatQuarium.Player
             if (mine)
             {
                 view.GetUniversalAdditionalCameraData().renderPostProcessing = VideoRuntime.Grading;
+                VideoRuntime.GradingPreviewed += OnGradingPreviewed;
+                _following = true;
                 _playingMusic = true;
                 Music.Play(music);
             }
@@ -42,11 +45,23 @@ namespace CatQuarium.Player
 
         public override void OnStopClient()
         {
+            if (_following)
+            {
+                _following = false;
+                VideoRuntime.GradingPreviewed -= OnGradingPreviewed;
+            }
+
             // Remembered rather than asked, as ownership may already be gone by now.
             if (!_playingMusic) return;
 
             _playingMusic = false;
             Music.Stop();
+        }
+
+        // Settings can be changed from the pause menu while this camera is the one in use.
+        private void OnGradingPreviewed(bool grading)
+        {
+            view.GetUniversalAdditionalCameraData().renderPostProcessing = grading;
         }
     }
 }

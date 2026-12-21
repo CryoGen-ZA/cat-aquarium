@@ -79,6 +79,8 @@ In the evening, players complete any leftover maintenance, buy fresh stock, and 
 If players run out of money or fall into debt, they can sell items at the pawn shop to recuperate their costs and keep functioning.
 
 ### Documentation
-Documentation lives in `docs/`: game design in `docs/design/`, code and tooling notes in `docs/development.md`. Update
-the matching page in the same change as the system. `docs/api/` is generated: never edit it by hand; rerun
-`dotnet run --project Tools/ApiDocs` after changing public types, members, their `///` comments or RPCs.
+Documentation lives in two Word documents in `docs/`: `Cat-Quarium Game Design Document.docx` (how the game plays; no
+code, class names or asset paths) and `Cat-Quarium Technical Document.docx` (architecture, systems, workflows,
+performance). Update the matching section in the same change as the system. The technical document's Scripting API
+chapter is generated: never edit it by hand; rerun `dotnet run --project Tools/ApiDocs`, with the document closed, after
+changing public types, members, their `///` comments or RPCs.

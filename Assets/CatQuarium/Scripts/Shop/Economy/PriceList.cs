@@ -41,11 +41,20 @@ namespace CatQuarium.Shop.Economy
         [ServerRpc(RequireOwnership = false)]
         public void RequestStep(string key, int defaultPrice, int step)
         {
-            if (string.IsNullOrEmpty(key) || key.Length > MaxKeyLength) return;
+            if (!IsValid(key)) return;
 
             // A step, not a new price, so quick presses and two players at once all count.
             int price = _prices.TryGetValue(key, out int current) ? current : defaultPrice;
             _prices[key] = Stepped(price, step / Money.Smallest * Money.Smallest, config.MaxPrice);
+        }
+
+        /// Asks the host to drop the price the players set, so the item sells at its default again.
+        [ServerRpc(RequireOwnership = false)]
+        public void RequestReset(string key)
+        {
+            if (!IsValid(key)) return;
+
+            _prices.Remove(key);
         }
 
         /// Sets a saved price. Host only.
@@ -59,6 +68,11 @@ namespace CatQuarium.Shop.Economy
         public static int Stepped(int price, int step, int max)
         {
             return (int)Math.Clamp((long)price + step, 0L, max);
+        }
+
+        private static bool IsValid(string key)
+        {
+            return !string.IsNullOrEmpty(key) && key.Length <= MaxKeyLength;
         }
 
         private void OnPricesChanged(SyncDictionaryOperation operation, string key, int value, bool asServer)

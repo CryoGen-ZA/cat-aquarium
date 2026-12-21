@@ -17,6 +17,7 @@ public static partial class TownBuilder
 {
     const float DoorHalf = 0.65f, DoorHeight = 2.2f, ShellThickness = 0.5f, CeilingY = 4.5f;
     const string NpcDir = "Assets/CatQuarium/Content/Environment/Npc/Config/Shops/";
+    const string StandingNpcPath = "Assets/CatQuarium/Content/Environment/Npc/Prefabs/StandingNpc.prefab";
 
     struct Theme
     {
@@ -210,27 +211,23 @@ public static partial class TownBuilder
     static void MakeNpc(Theme th, Transform room, Vector3 localPos)
     {
         string configPath = NpcDir + th.building + ".asset";
-        var cfg = AssetDatabase.LoadAssetAtPath<ShopNpcSO>(configPath);
-        if (cfg == null) Debug.LogError($"{th.building}: create its shop NPC config at {configPath}, then assign it to {th.npc}.");
+        var cfg = AssetDatabase.LoadAssetAtPath<TalkingNpcSO>(configPath);
+        if (cfg == null) Debug.LogError($"{th.building}: create its talking NPC config at {configPath}, then assign it to {th.npc}.");
 
-        var townNpc = Object.FindAnyObjectByType<TownNpc>();
-        var go = new GameObject(th.npc);
-        go.transform.SetParent(room, false);
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(StandingNpcPath);
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, room);
+        go.name = th.npc;
         go.transform.localPosition = localPos;
         go.transform.localRotation = Quaternion.identity;
-        var body = Object.Instantiate(townNpc.transform.Find("Body").gameObject, go.transform);
-        body.name = "Body"; body.transform.localPosition = Vector3.zero; body.transform.localRotation = Quaternion.identity;
-        foreach (var c in body.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
-        var cap = go.AddComponent<CapsuleCollider>(); cap.center = new Vector3(0, 0.8f, 0); cap.radius = 0.35f; cap.height = 1.7f;
-        var npc = go.AddComponent<ShopNpc>();
-        var nso = new SerializedObject(npc); nso.FindProperty("config").objectReferenceValue = cfg; nso.ApplyModifiedPropertiesWithoutUndo();
+        var body = go.transform.Find("Body");
+        var nso = new SerializedObject(go.GetComponent<TalkingNpc>()); nso.FindProperty("config").objectReferenceValue = cfg; nso.ApplyModifiedPropertiesWithoutUndo();
 
         // A fur colour of their own, so they can be told apart.
         string matPath = "Assets/CatQuarium/Content/Environment/Npc/Materials/Fur_" + th.building.Replace(" ", "") + ".mat";
         var fur = AssetDatabase.LoadAssetAtPath<Material>(matPath);
         if (fur == null)
         {
-            var template = body.transform.Find("Torso").GetComponent<Renderer>().sharedMaterial;
+            var template = body.Find("Torso").GetComponent<Renderer>().sharedMaterial;
             fur = new Material(template) { name = System.IO.Path.GetFileNameWithoutExtension(matPath) };
             var col = Color.HSVToRGB(Mathf.Abs(th.building.GetHashCode() % 100) / 100f, 0.35f, 0.85f);
             if (fur.HasProperty("_BaseColor")) fur.SetColor("_BaseColor", col);

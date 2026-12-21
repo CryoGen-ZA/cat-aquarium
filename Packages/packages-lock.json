@@ -16,6 +16,23 @@
       },
       "hash": "a2e2c3e12f5f4e18c96e402113e14030ae7849f0"
     },
+    "com.playeveryware.eos": {
+      "version": "https://github.com/EOS-Contrib/eos_plugin_for_unity_upm.git#v6.3.2",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.nuget.newtonsoft-json": "3.0.2",
+        "com.unity.editorcoroutines": "1.0.0"
+      },
+      "hash": "9b0eca7f6e3e294dfcc77ef27c25dd543b8ea36b"
+    },
+    "com.rlabrecque.steamworks.net": {
+      "version": "https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net#2025.162.1",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "af710043b9097e8ffedf74d67503c3a7eb498260"
+    },
     "com.unity.ai.navigation": {
       "version": "2.0.17",
       "depth": 0,
@@ -77,6 +94,12 @@
         "com.unity.modules.screencapture": "1.0.0"
       },
       "url": "https://packages.unity.com"
+    },
+    "com.unity.editorcoroutines": {
+      "version": "6.6.0",
+      "depth": 1,
+      "source": "builtin",
+      "dependencies": {}
     },
     "com.unity.ext.nunit": {
       "version": "2.1.1",

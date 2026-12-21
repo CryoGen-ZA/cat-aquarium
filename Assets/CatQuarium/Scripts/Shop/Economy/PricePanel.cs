@@ -20,12 +20,14 @@ namespace CatQuarium.Shop.Economy
             _row = new PriceRow();
             host.Add(_row.Element);
             _row.Stepped += Step;
+            _row.Reset += ResetPrice;
             Hide();
         }
 
         private void OnDisable()
         {
             _row.Stepped -= Step;
+            _row.Reset -= ResetPrice;
             Forget();
         }
 
@@ -61,12 +63,19 @@ namespace CatQuarium.Shop.Economy
 
         private void Refresh()
         {
-            _row.Show(_item.DisplayName, Money.Format(_prices.Get(_item)));
+            int price = _prices.Get(_item);
+            _row.Show(_item.DisplayName, Money.Format(price), Money.Format(_item.DefaultPrice),
+                price != _item.DefaultPrice);
         }
 
         private void Step(int step)
         {
             _prices.RequestStep(_item.PriceKey, _item.DefaultPrice, step);
+        }
+
+        private void ResetPrice()
+        {
+            _prices.RequestReset(_item.PriceKey);
         }
     }
 }

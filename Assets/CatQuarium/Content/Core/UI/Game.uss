@@ -324,7 +324,7 @@ Label, HudHint {
 .panel--build { width: 1220px; height: 820px; }
 .panel--menu { width: 1550px; height: 890px; }
 .panel--tank { width: 1660px; height: 918px; }
-.panel--price { width: 1150px; height: 306px; }
+.panel--price { width: 1330px; height: 306px; }
 #deliveryPanel .panel { height: 820px; }
 
 .panel__title {
@@ -435,8 +435,11 @@ Label, HudHint {
 
 .panel__prices .row { min-height: 74px; padding: 8px 16px; margin-bottom: 8px; }
 
-.price__amount { width: 180px; font-size: 26px; color: var(--sea); -unity-font-style: bold; }
+.price__amounts { flex-shrink: 0; width: 240px; }
+.price__amount { font-size: 26px; color: var(--sea); -unity-font-style: bold; }
 .price__button { flex-shrink: 0; width: 92px; height: 50px; margin-left: 8px; font-size: 21px; }
+.price__recommended { font-size: 18px; color: var(--muted); }
+.price__reset { width: 112px; margin-left: 20px; }
 
 .menu-tabs .unity-tab-view__header-container {
     width: 100%;
@@ -1009,4 +1012,28 @@ Label, HudHint {
     background-repeat: no-repeat;
     background-position: left 18px top 15px;
     padding-left: 73px;
+}
+
+.pause { width: 640px; }
+.pause__actions {
+    align-self: stretch;
+    align-items: stretch;
+}
+.pause__button {
+    height: 64px;
+    margin-top: 14px;
+    font-size: 28px;
+    border-radius: 32px;
+}
+.pause__warning {
+    font-size: 25px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-bottom: 6px;
+}
+.pause__code {
+    margin-top: 22px;
+    font-size: 25px;
+    color: var(--sea);
+    -unity-font-style: bold;
 }

@@ -1,0 +1,38 @@
+{
+  "ProductName": "Cat-Quarium",
+  "ProductId": "e18022bef4de4beea2a59cd5cc57cb50",
+  "ProductVersion": null,
+  "imported": true,
+  "Clients": [
+    {
+      "Value": {
+        "ClientId": "xyza7891Skv20AKRbZRR7HgNrTCfgSxZ",
+        "ClientSecret": "B81KuTjQvUUVcdvsZw2wLnvliloDt+swOfpwGlnEZ6k",
+        "EncryptionKey": "BE8399091A961AC9F5A3CAAB959B76A04ADFC6A05AE1E715922DC19B245F3F91"
+      },
+      "Name": "Client"
+    }
+  ],
+  "Environments": {
+    "Deployments": [
+      {
+        "Value": {
+          "SandboxId": {
+            "Value": "32eac99be7ca476793bcf856de1009d3"
+          },
+          "DeploymentId": "837018eed4094dfa9278f80b29175734"
+        },
+        "Name": "Deployment"
+      }
+    ],
+    "Sandboxes": [
+      {
+        "Value": {
+          "Value": "32eac99be7ca476793bcf856de1009d3"
+        },
+        "Name": "Sandbox"
+      }
+    ]
+  },
+  "schemaVersion": "1.0"
+}

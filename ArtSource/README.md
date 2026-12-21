@@ -12,7 +12,7 @@ Export only the intended base objects with their original names, pivot transform
 
 129 FBXs request native Mesh LOD generation on import. Unity determines the number of levels and can skip small or constrained meshes. The Blender previews are independent of the Unity levels. The other 19 tree FBXs have existing three-level prefab groups using Reserve/TreeLODs. Scene groups with only a distance cutoff still use their existing cutoff.
 
-MeshAudit.csv records Blender triangle counts for all 214 imported mesh objects. To check actual Unity levels after import, run **Cat-Quarium → Audit Imported Mesh LODs** and inspect Library/ImportedMeshLODs.tsv. Check near and distant silhouettes, wheel rotation, truck door motion, building windows at night, pier colours and foliage coverage. Profile town and reserve views using the same settings as docs/performance-report.md. Recheck baked lighting for changed geometry.
+MeshAudit.csv records Blender triangle counts for all 214 imported mesh objects. To check actual Unity levels after import, run **Cat-Quarium → Audit Imported Mesh LODs** and inspect Library/ImportedMeshLODs.tsv. Check near and distant silhouettes, wheel rotation, truck door motion, building windows at night, pier colours and foliage coverage. Profile town and reserve views using the same settings as the Performance chapter of docs/Cat-Quarium Technical Document.docx. Recheck baked lighting for changed geometry.
 
 | Optimised FBXs | Original triangles | Current triangles |
 | --- | ---: | ---: |

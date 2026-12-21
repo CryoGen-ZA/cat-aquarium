@@ -25,6 +25,8 @@ namespace CatQuarium.Aquatics.Fishing
 
         private Inventory<FishCatch> _store;
         private Fishdex _dex;
+        // Set when the transport named the player, whose own claim is then ignored.
+        private bool _verified;
 
         /// Raised on the owner and the host after the contents change.
         public event Action Changed;
@@ -55,6 +57,12 @@ namespace CatQuarium.Aquatics.Fishing
             _dex = store.DexFor(Owner.ClientId);
             _dex.Changed += MirrorDex;
             MirrorDex();
+            string verified = PlayerIdentity.Verified(Owner);
+            _verified = verified != null;
+            if (_verified)
+            {
+                Name(verified);
+            }
         }
 
         public override void OnStopServer()
@@ -149,11 +157,16 @@ namespace CatQuarium.Aquatics.Fishing
         [ServerRpc]
         private void Identify(string player)
         {
-            if (!string.IsNullOrEmpty(player) && player.Length <= MaxPlayerIdLength)
+            if (!_verified && !string.IsNullOrEmpty(player) && player.Length <= MaxPlayerIdLength)
             {
-                NetworkManager.GetComponent<FishBucketStore>().Identify(Owner.ClientId, player);
-                upgrades.Refresh();
+                Name(player);
             }
+        }
+
+        private void Name(string player)
+        {
+            NetworkManager.GetComponent<FishBucketStore>().Identify(Owner.ClientId, player);
+            upgrades.Refresh();
         }
 
         // A bigger bucket changes what the owner is shown even though the fish are the same.

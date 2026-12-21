@@ -6,8 +6,8 @@ using UnityEngine.InputSystem;
 namespace CatQuarium.Player
 {
     /// <summary>
-    /// First-person movement and look. Escape frees the cursor; a click or the south button captures it again. While
-    /// seated, looking only records the direction, for whatever is filming the seat.
+    /// First-person movement and look. An open screen frees the cursor; a click or the south button captures it again
+    /// after the window lost focus. While seated, looking only records the direction, for whatever is filming the seat.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class FirstPersonController : MonoBehaviour
@@ -49,6 +49,9 @@ namespace CatQuarium.Player
                 CaptureCursor(!value);
             }
         }
+
+        /// True on the frame a screen opened or closed, so one press does not also open another.
+        public bool MenuChangedThisFrame => Time.frameCount == _capturedFrame;
 
         /// The screen that is open, which the back button and the right stick work. Null for none.
         public PlayerMenu Menu { get; set; }
@@ -172,11 +175,8 @@ namespace CatQuarium.Player
             // The press that closed a screen this frame does nothing more.
             if (Time.frameCount == _capturedFrame) return;
 
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            {
-                CaptureCursor(false);
-            }
-            else if (Cursor.lockState != CursorLockMode.Locked && StickPointer.Pressed)
+            // Escape opens the pause menu, which frees the cursor. This takes it back after the window lost focus.
+            if (Cursor.lockState != CursorLockMode.Locked && StickPointer.Pressed)
             {
                 CaptureCursor(true);
             }

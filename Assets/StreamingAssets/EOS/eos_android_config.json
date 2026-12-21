@@ -1,0 +1,36 @@
+{
+  "GoogleLoginClientID": null,
+  "GoogleLoginNonce": null,
+  "deployment": {
+    "SandboxId": {
+      "Value": "32eac99be7ca476793bcf856de1009d3"
+    },
+    "DeploymentId": "837018eed4094dfa9278f80b29175734"
+  },
+  "clientCredentials": {
+    "ClientId": "xyza7891Skv20AKRbZRR7HgNrTCfgSxZ",
+    "ClientSecret": "B81KuTjQvUUVcdvsZw2wLnvliloDt+swOfpwGlnEZ6k",
+    "EncryptionKey": "BE8399091A961AC9F5A3CAAB959B76A04ADFC6A05AE1E715922DC19B245F3F91"
+  },
+  "isServer": false,
+  "platformOptionsFlags": "None",
+  "authScopeOptionsFlags": "NoFlags",
+  "integratedPlatformManagementFlags": 0,
+  "tickBudgetInMilliseconds": 0,
+  "taskNetworkTimeoutSeconds": 0.0,
+  "threadAffinity": {
+    "NetworkWork": 0,
+    "StorageIo": 0,
+    "WebSocketIo": 0,
+    "P2PIo": 0,
+    "HttpRequestIo": 0,
+    "RTCIo": 0,
+    "EmbeddedOverlayMainThread": 0,
+    "EmbeddedOverlayWorkerThreads": 0
+  },
+  "alwaysSendInputToOverlay": false,
+  "initialButtonDelayForOverlay": 0.0,
+  "repeatButtonDelayForOverlay": 0.0,
+  "toggleFriendsButtonCombination": "SpecialLeft",
+  "schemaVersion": "1.0"
+}
