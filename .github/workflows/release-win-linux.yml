@@ -23,10 +23,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - label: win-x86
-            targetPlatform: StandaloneWindows
-            image: windows-mono
-            archive_ext: zip
           - label: win-x64
             targetPlatform: StandaloneWindows64
             image: windows-mono
