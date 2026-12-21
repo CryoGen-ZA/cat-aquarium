@@ -269,6 +269,7 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`PlayerMenu`](CatQuarium.Player.md#playermenu): Base for screens that take over the cursor.
 - [`PlayerMovementSO`](CatQuarium.Player.md#playermovementso): Tuning for the first-person controller.
 - [`SelectionInput`](CatQuarium.Player.md#selectioninput): Choosing one of a row of things with number keys, the mouse wheel or previous and next buttons.
+- [`SprintInput`](CatQuarium.Player.md#sprintinput): Whether to sprint: a key is held for it, but a gamepad button turns it on and off, as holding down a stick that is also steering is awkward.
 - [`StickPointer`](CatQuarium.Player.md#stickpointer): A pointer for the screens worked by pointing at things: the mouse, or the left stick with the south button.
 - [`TabbedMenu`](CatQuarium.Player.md#tabbedmenu): A screen split into tabs, opened and closed by one action, with two more to step between the tabs.
 - [`ViewGlide`](CatQuarium.Player.md#viewglide): Moves the player's camera smoothly to something being used, and back to the cat's eyes afterwards.

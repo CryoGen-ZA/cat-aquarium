@@ -326,6 +326,33 @@ public static int Wrap(int position, int count)
 
 Brings a position that has stepped off either end back round.
 
+## SprintInput
+
+```csharp
+public class SprintInput
+```
+
+Source: [SprintInput.cs](../../Assets/CatQuarium/Scripts/Player/SprintInput.cs)
+
+Whether to sprint: a key is held for it, but a gamepad button turns it on and off, as holding down a stick that is also steering is awkward.
+
+**Methods**
+
+```csharp
+public bool Read(InputAction sprint, bool moving)
+```
+
+Call once a frame.
+
+- `sprint`: The sprint action.
+- `moving`: Whether the player is asking to go anywhere.
+
+```csharp
+public void Stop()
+```
+
+Turns a gamepad's sprint off.
+
 ## StickPointer
 
 ```csharp

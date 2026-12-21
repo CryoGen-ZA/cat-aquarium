@@ -46,7 +46,7 @@ A new shop's 500 Fins buy a tank shelf, a cash register and two small tanks, wit
 Looking at a tank puts a circle on the crosshair with its name, water, space used and dirt. Tap **E** to open its
 screen, where you move fish between it and your bucket, clean it (see Cleaning a tank) and price its fish. Or hold **E** for two choices
 around the circle: **i** (the screen) and a sponge (clean it). The view stays still while they show; move the mouse or
-right stick towards one and let go, or let go in the middle to do nothing.
+left stick towards one and let go, or let go in the middle to do nothing.
 
 ### Cleaning a tank
 As a tank gets dirty, an even green film grows over its glass. To scrape it off, choose the sponge, or press **Clean

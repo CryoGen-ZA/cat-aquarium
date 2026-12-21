@@ -6,13 +6,14 @@
 | Action | Keyboard and mouse | Gamepad |
 | --- | --- | --- |
 | Move / look | WASD / mouse | Left / right stick |
-| Sprint / jump | Shift / Space | Left stick press / A |
+| Sprint | Hold Shift | Left stick press, on and off |
+| Jump | Space | A |
 | Cast, strike, reel | Left click | Right trigger |
 | Open / close your [menu](shop.md#player-menu) | Tab | Select (View) |
 | Close a screen | Escape | B |
 | In your menu or the build menu: change tab | Click the tab | Left / right shoulder |
 | In a menu: move the selection / choose / scroll | Mouse | Left stick or D-pad / A / right stick |
-| At a tank: open its screen / choose from its wheel | Tap E / hold E, move the mouse, let go | Tap / hold Y, right stick |
+| At a tank: open its screen / choose from its wheel | Tap E / hold E, move the mouse, let go | Tap / hold Y, left stick, let go |
 | In a dialogue: continue | E or Escape | Y or B |
 | In a dialogue: choose an answer | A, B or C, or click it | Left stick or D-pad, A |
 | Use the computer, pick up a rod, pick up or put down a crate | E | Y |
@@ -30,11 +31,15 @@
 | Move a placed item | X | Right stick press |
 | Sell an item (Sell mode, from the build menu) | Left click | Right trigger |
 | Get on / off a bicycle | E | Y |
-| Driving a bicycle: pedal and reverse, steer / brake / pedal hard | W, S, A, D / Space / Shift | Left stick / A / left stick press |
+| Driving a bicycle: pedal / reverse / steer | W / S / A, D | Right trigger / none / left stick |
+| Driving a bicycle: brake / pedal hard | Space / hold Shift | Left trigger / left stick press, on and off |
 | Free the cursor | Escape (click, or A on a gamepad, to capture it again) | |
 
 Bindings come from `Assets/InputSystem_Actions.inputactions` (the `Player` map). Gamepad buttons are named as on an Xbox
 controller. X does something only while [aquascaping](shop.md#display-tank), and Start is not used.
+
+On a gamepad, sprint also turns itself off when you stop walking or pedalling. The triggers pedal and brake harder the
+further they are squeezed.
 
 Prompts name the controls of whichever device was used last, and use a PlayStation controller's own names for its buttons.
 In a dialogue, B goes on like Y and does nothing on a question, so that an answer is never skipped.

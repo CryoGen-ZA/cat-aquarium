@@ -32,6 +32,7 @@ namespace CatQuarium.Tests.EditMode
             "Rotate", "RotateFine", "Remove", "Drop", "PickUp")]
         [TestCase("Move", "Look", "Place", "Interact", "Jump", "Previous", "Next", "Sprint", "Inventory", "Build",
             "Rotate", "RotateFine", "Remove", "Drop", "PickUp")]
+        [TestCase("Move", "Look", "Pedal", "Brake", "Sprint", "Interact")]
         [TestCase("Back", "PreviousTab", "NextTab", "Interact", "Inventory", "UI/Navigate")]
         public void ActionsUsedTogetherHaveTheirOwnButtons(params string[] actions)
         {

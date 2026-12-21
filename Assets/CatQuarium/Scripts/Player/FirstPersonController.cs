@@ -25,6 +25,7 @@ namespace CatQuarium.Player
         [SerializeField] private LayerMask groundMask;
         [SerializeField] private LayerMask waterMask;
 
+        private readonly SprintInput _sprint = new SprintInput();
         private CharacterController _body;
         private float _pitch;
         private float _verticalSpeed;
@@ -127,6 +128,7 @@ namespace CatQuarium.Player
         public void Sit(float yaw)
         {
             _seated = true;
+            _sprint.Stop();
             _lookYaw = yaw;
             _pitch = 0f;
             _body.enabled = false;
@@ -219,7 +221,8 @@ namespace CatQuarium.Player
             Vector2 input = _menuOpen || MoveLocked
                 ? Vector2.zero
                 : Vector2.ClampMagnitude(move.action.ReadValue<Vector2>(), 1f);
-            float speed = (sprint.action.IsPressed() ? config.SprintSpeed : config.WalkSpeed) * SpeedMultiplier;
+            bool sprinting = _sprint.Read(sprint.action, input != Vector2.zero);
+            float speed = (sprinting ? config.SprintSpeed : config.WalkSpeed) * SpeedMultiplier;
             Vector3 velocity = (transform.right * input.x + transform.forward * input.y) * speed;
             velocity = LimitToShallows(velocity);
 

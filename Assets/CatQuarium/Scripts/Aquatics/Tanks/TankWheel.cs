@@ -1,3 +1,4 @@
+using CatQuarium.Core.Controls;
 using CatQuarium.Player.Interaction;
 using CatQuarium.Player;
 using UnityEngine;
@@ -8,7 +9,7 @@ namespace CatQuarium.Aquatics.Tanks
 {
     /// <summary>
     /// The circle on the crosshair for the tank you are looking at. Tapping the interact button opens the tank's screen;
-    /// holding it brings up choices, picked by moving the mouse or stick towards one and letting go.
+    /// holding it brings up choices, picked by moving the mouse or left stick towards one and letting go.
     /// </summary>
     public class TankWheel : MonoBehaviour
     {
@@ -49,7 +50,6 @@ namespace CatQuarium.Aquatics.Tanks
         private bool _holding;
         private float _held;
         private Vector2 _pointer;
-        private bool _usingStick;
         private int _choice;
         private bool _hungry;
 
@@ -76,7 +76,6 @@ namespace CatQuarium.Aquatics.Tanks
             _holding = true;
             _held = 0f;
             _pointer = Vector2.zero;
-            _usingStick = false;
             Choose(RadialChoice.None);
         }
 
@@ -109,6 +108,8 @@ namespace CatQuarium.Aquatics.Tanks
             if (!SlicesShown) return;
 
             player.LookLocked = true;
+            // The stick that walks is the one that chooses.
+            player.MoveLocked = ActiveDevice.IsGamepad;
             _slices.RemoveFromClassList(HiddenClass);
             Point();
         }
@@ -150,20 +151,10 @@ namespace CatQuarium.Aquatics.Tanks
 
         private void Point()
         {
-            Vector2 input = look.action.ReadValue<Vector2>();
-            if (input != Vector2.zero)
-            {
-                _usingStick = !(look.action.activeControl?.device is Pointer);
-                // The mouse gives movement to add up; a stick gives where it is.
-                _pointer = _usingStick
-                    ? input * PointerReach
-                    : Vector2.ClampMagnitude(_pointer + input, PointerReach);
-            }
-            else if (_usingStick)
-            {
-                _pointer = Vector2.zero;
-            }
-
+            // The mouse gives movement to add up; a stick gives where it is.
+            _pointer = ActiveDevice.IsGamepad
+                ? ActiveDevice.Pad.leftStick.ReadValue() * PointerReach
+                : Vector2.ClampMagnitude(_pointer + look.action.ReadValue<Vector2>(), PointerReach);
             Choose(RadialChoice.Pick(_pointer, Choices, FirstChoiceAngle, DeadZone));
         }
 
@@ -204,6 +195,7 @@ namespace CatQuarium.Aquatics.Tanks
             _holding = false;
             _pressed = null;
             player.LookLocked = false;
+            player.MoveLocked = false;
             _slices?.AddToClassList(HiddenClass);
         }
     }

@@ -1667,7 +1667,7 @@ public class TankWheel : MonoBehaviour
 
 Source: [TankWheel.cs](../../Assets/CatQuarium/Scripts/Aquatics/Tanks/TankWheel.cs)
 
-The circle on the crosshair for the tank you are looking at. Tapping the interact button opens the tank's screen; holding it brings up choices, picked by moving the mouse or stick towards one and letting go.
+The circle on the crosshair for the tank you are looking at. Tapping the interact button opens the tank's screen; holding it brings up choices, picked by moving the mouse or left stick towards one and letting go.
 
 **Methods**
 

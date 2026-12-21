@@ -33,8 +33,9 @@ namespace CatQuarium.Core.Controls
                 { "Place", new Control("Left click", "rightTrigger", "Place") },
                 { "Cancel", new Control("Right click", "leftTrigger", "Remove") },
                 { "Sprint", new Control("Shift", "leftStickPress", "Sprint") },
-                { "Brake", new Control("Space", "buttonSouth", "Jump") },
-                { "Move", new Control("WASD", "leftStick", "Move") },
+                { "Pedal", new Control("W/S", "rightTrigger", "Pedal") },
+                { "Steer", new Control("A/D", "leftStick", "Move") },
+                { "Brake", new Control("Space", "leftTrigger", "Brake") },
                 { "Look", new Control("Mouse", "rightStick", "Look") },
                 // The rest are read straight from the device by the screens with a pointer.
                 { "Press", new Control("Left click", "buttonSouth") },
