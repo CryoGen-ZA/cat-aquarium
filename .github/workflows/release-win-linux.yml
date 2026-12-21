@@ -39,6 +39,15 @@ jobs:
           ref: release
           lfs: true
 
+      # Must run after checkout, which cleans the workspace.
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-${{ matrix.targetPlatform }}-${{ env.EDITOR_VERSION }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-${{ matrix.targetPlatform }}-${{ env.EDITOR_VERSION }}-
+
       # unity-builder@v4 defaults to "-3" images, which are not published for Unity 6000.7.
       # Keep EDITOR_VERSION in sync with ProjectSettings/ProjectVersion.txt.
       - name: Build Unity project
