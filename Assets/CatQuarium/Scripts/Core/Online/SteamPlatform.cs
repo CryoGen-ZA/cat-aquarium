@@ -1,5 +1,6 @@
 using System;
 using Steamworks;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -10,6 +11,8 @@ namespace CatQuarium.Core.Online
     /// only in builds; in the Editor, or when Steam is not running, <see cref="IsRunning"/> is false and every call
     /// does nothing.
     /// </summary>
+    // Statics are reset by hand on entering Play Mode.
+    [NoAutoStaticsCleanup]
     public static class SteamPlatform
     {
         // Steam answers within a second or two; past this the ticket is given up on.
