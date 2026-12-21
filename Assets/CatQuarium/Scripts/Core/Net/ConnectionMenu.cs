@@ -35,6 +35,7 @@ namespace CatQuarium.Core.Net
         private CoopTransport _transport;
         private bool _connected;
         private bool _leaving;
+        private bool _lostOnline;
         private bool _inGame;
         private Action _settingsClosed;
 
@@ -94,6 +95,7 @@ namespace CatQuarium.Core.Net
             _network.ClientManager.OnClientConnectionState += OnClientState;
             SteamPlatform.JoinRequested += JoinCoded;
             CoopLobby.Lost += OnLobbyLost;
+            EosLogin.SignedOut += OnSignedOut;
             ShowMenu(true);
             if (SteamPlatform.TryTakeLaunchJoin(out string code))
             {
@@ -110,6 +112,7 @@ namespace CatQuarium.Core.Net
 
             SteamPlatform.JoinRequested -= JoinCoded;
             CoopLobby.Lost -= OnLobbyLost;
+            EosLogin.SignedOut -= OnSignedOut;
             _transport?.Dispose();
             _video?.Dispose();
         }
@@ -321,6 +324,16 @@ namespace CatQuarium.Core.Net
             }
         }
 
+        // EOS could not renew this player's sign-in, so the lobby and connections are going. A host saves on the
+        // way out.
+        private void OnSignedOut()
+        {
+            if (!_transport.UsesEos || !_network.ClientManager.Started) return;
+
+            _lostOnline = true;
+            _network.ClientManager.StopConnection();
+        }
+
         private void Busy(string message)
         {
             _panel.SetEnabled(false);
@@ -368,9 +381,12 @@ namespace CatQuarium.Core.Net
                     CoopLobby.Leave();
 
                     ShowMenu(true);
-                    Status(_leaving ? string.Empty : _connected ? "Disconnected." : "Could not connect.");
+                    Status(_lostOnline ? "Lost the connection to online play."
+                        : _leaving ? string.Empty
+                        : _connected ? "Disconnected." : "Could not connect.");
                     _connected = false;
                     _leaving = false;
+                    _lostOnline = false;
                     break;
             }
         }

@@ -2,6 +2,7 @@ using System;
 using Epic.OnlineServices;
 using Epic.OnlineServices.Lobby;
 using PlayEveryWare.EpicOnlineServices;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using Random = System.Random;
 
@@ -11,6 +12,8 @@ namespace CatQuarium.Core.Online
     /// The EOS lobby of the online game this player is in. Its id is the game's <see cref="JoinCode"/>, its owner is
     /// the host, and it tells friends on Steam how to join. Sign in with <see cref="EosLogin"/> first.
     /// </summary>
+    // Statics are reset by hand on entering Play Mode.
+    [NoAutoStaticsCleanup]
     public static class CoopLobby
     {
         // Codes are random, so a clash with a lobby already open is rare; this many tries is plenty.
