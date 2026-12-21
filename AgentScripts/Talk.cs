@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using CatQuarium.Environment.Npc;
 using CatQuarium.Player.Interaction;
-var npc = GameObject.Find("Town/Hardware/Interior").GetComponentInChildren<ShopNpc>();
+var npc = GameObject.Find("Town/Hardware/Interior").GetComponentInChildren<TalkingNpc>();
 var who = Object.FindAnyObjectByType<PlayerInteractor>();
 string prompt = npc.GetPrompt(who);
 npc.Interact(who);

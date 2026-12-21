@@ -29,11 +29,11 @@ namespace CatQuarium.Tests.EditMode
 
         // Attack and Place share the trigger on purpose: fishing and placing are never on together.
         [TestCase("Move", "Look", "Attack", "Interact", "Jump", "Previous", "Next", "Sprint", "Inventory", "Build",
-            "Rotate", "RotateFine", "Remove", "Drop", "PickUp")]
+            "Rotate", "RotateFine", "Remove", "Drop", "PickUp", "Pause")]
         [TestCase("Move", "Look", "Place", "Interact", "Jump", "Previous", "Next", "Sprint", "Inventory", "Build",
-            "Rotate", "RotateFine", "Remove", "Drop", "PickUp")]
+            "Rotate", "RotateFine", "Remove", "Drop", "PickUp", "Pause")]
         [TestCase("Move", "Look", "Pedal", "Brake", "Sprint", "Interact")]
-        [TestCase("Back", "PreviousTab", "NextTab", "Interact", "Inventory", "UI/Navigate")]
+        [TestCase("Back", "PreviousTab", "NextTab", "Interact", "Inventory", "Pause", "UI/Navigate")]
         public void ActionsUsedTogetherHaveTheirOwnButtons(params string[] actions)
         {
             var seen = new Dictionary<string, string>();

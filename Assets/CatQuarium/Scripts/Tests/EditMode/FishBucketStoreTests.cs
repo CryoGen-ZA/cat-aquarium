@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CatQuarium.Aquatics.Fishing;
 using CatQuarium.Core.Items;
 using NUnit.Framework;
@@ -75,6 +76,49 @@ namespace CatQuarium.Tests.EditMode
             _store.Identify(2, "tom");
 
             Assert.AreEqual(0, _store.For(2, 5).Count);
+        }
+
+        [Test]
+        public void ARenamedPlayerGetsTheirFishBackUnderTheNewName()
+        {
+            _store.Keep("guid", new List<FishCatch> { default });
+
+            Assert.IsTrue(_store.Rename("guid", "online"));
+            _store.For(1, 5);
+            _store.Identify(1, "online");
+
+            Assert.AreEqual(1, _store.For(1, 5).Count);
+        }
+
+        [Test]
+        public void RenamingLeavesTheOldNameEmpty()
+        {
+            _store.Keep("guid", new List<FishCatch> { default });
+            _store.Rename("guid", "online");
+
+            _store.For(1, 5);
+            _store.Identify(1, "guid");
+
+            Assert.AreEqual(0, _store.For(1, 5).Count);
+        }
+
+        [Test]
+        public void RenamingNeverReplacesWhatTheNewNameHas()
+        {
+            _store.Keep("guid", new List<FishCatch> { default, default });
+            _store.Keep("online", new List<FishCatch> { default });
+
+            Assert.IsFalse(_store.Rename("guid", "online"));
+            _store.For(1, 5);
+            _store.Identify(1, "online");
+
+            Assert.AreEqual(1, _store.For(1, 5).Count);
+        }
+
+        [Test]
+        public void RenamingSomeoneUnknownDoesNothing()
+        {
+            Assert.IsFalse(_store.Rename("nobody", "online"));
         }
 
         [Test]

@@ -1,4 +1,5 @@
-// Writes docs/api/ from the source of the game's scripts. Run from the repository root:
+// Rewrites the scripting API chapter of the Technical Document from the source of the game's scripts, leaving the rest
+// of the document as it is. Close the document, then run from the repository root:
 //   dotnet run --project Tools/ApiDocs
 using System;
 using System.Collections.Generic;
@@ -11,7 +12,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 const string SourceRoot = "Assets/CatQuarium/Scripts";
-const string OutputRoot = "docs/api";
+const string DocumentPath = "docs/Cat-Quarium Technical Document.docx";
 string[] rpcNames = { "ServerRpc", "ObserversRpc", "TargetRpc" };
 
 if (!Directory.Exists(SourceRoot))
@@ -39,43 +40,23 @@ foreach (string path in files)
     }
 }
 
-Directory.CreateDirectory(OutputRoot);
-foreach (string old in Directory.GetFiles(OutputRoot, "*.md"))
+try
 {
-    File.Delete(old);
-}
-
-var index = new StringBuilder("# API reference\n\n");
-index.Append("Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDocs`. Do not edit by hand.\n");
-foreach (var space in types.Values.GroupBy(type => type.Namespace).OrderBy(group => group.Key, StringComparer.Ordinal))
-{
-    var page = new StringBuilder($"# {space.Key}\n\n[API index](README.md)\n");
-    index.Append($"\n## [{space.Key}]({space.Key}.md)\n\n");
-    foreach (ApiType type in space)
+    List<string> deadLinks = ApiChapter.Write(DocumentPath, types.Values);
+    Console.WriteLine($"Wrote {types.Count} types to {DocumentPath}.");
+    Console.WriteLine("If its length changed, click in the contents page and press F9 to refresh the page numbers.");
+    foreach (string link in deadLinks)
     {
-        string summary = FirstSentence(type.Doc);
-        index.Append($"- [`{type.Name}`]({space.Key}.md#{Anchor(type.Name)})");
-        index.Append(summary.Length > 0 ? $": {summary}\n" : "\n");
-        page.Append($"\n## {Escape(type.Name)}\n\n```csharp\n{type.Signature}\n```\n\n");
-        page.Append($"Source: {string.Join(", ", type.Files.Select(Link))}\n");
-        if (type.Doc.Length > 0) page.Append($"\n{type.Doc}\n");
-        foreach (var (title, members) in type.Sections())
-        {
-            page.Append($"\n**{title}**\n");
-            foreach (ApiMember member in members)
-            {
-                page.Append($"\n```csharp\n{member.Signature}\n```\n");
-                if (member.Doc.Length > 0) page.Append($"\n{member.Doc}\n");
-            }
-        }
+        Console.WriteLine($"Warning: the document links to a type that is gone: {link}");
     }
 
-    File.WriteAllText($"{OutputRoot}/{space.Key}.md", page.ToString());
+    return 0;
 }
-
-File.WriteAllText($"{OutputRoot}/README.md", index.ToString());
-Console.WriteLine($"Wrote {types.Count} types to {OutputRoot}.");
-return 0;
+catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is InvalidDataException)
+{
+    Console.Error.WriteLine($"{e.Message} Nothing was changed.");
+    return 1;
+}
 
 void AddType(MemberDeclarationSyntax node, string path)
 {
@@ -103,7 +84,7 @@ void AddType(MemberDeclarationSyntax node, string path)
     {
         foreach (EnumMemberDeclarationSyntax value in enumeration.Members)
         {
-            type.Add("Values", Clean(value.WithAttributeLists(default).ToString()), Doc(value));
+            type.Add("Values", value.Identifier.Text, Clean(value.WithAttributeLists(default).ToString()), Doc(value));
         }
     }
     else if (node is TypeDeclarationSyntax declaration)
@@ -128,31 +109,31 @@ void AddMember(ApiType type, MemberDeclarationSyntax member, bool inInterface)
     switch (member)
     {
         case ConstructorDeclarationSyntax constructor:
-            type.Add("Constructors", Header(constructor.WithBody(null).WithExpressionBody(null)
+            type.Add("Constructors", constructor.Identifier.Text, Header(constructor.WithBody(null).WithExpressionBody(null)
                 .WithInitializer(null).WithSemicolonToken(default)), Doc(member));
             break;
         case MethodDeclarationSyntax method:
             string signature = Header(method.WithBody(null).WithExpressionBody(null).WithSemicolonToken(default));
             if (rpc != null) signature = $"[{rpc}]\n{signature}";
-            type.Add(rpc != null ? "Network calls" : "Methods", signature, Doc(member));
+            type.Add(rpc != null ? "Network calls" : "Methods", method.Identifier.Text, signature, Doc(member));
             break;
         case OperatorDeclarationSyntax op:
-            type.Add("Operators", Header(op.WithBody(null).WithExpressionBody(null).WithSemicolonToken(default)),
-                Doc(member));
+            type.Add("Operators", "operator",
+                Header(op.WithBody(null).WithExpressionBody(null).WithSemicolonToken(default)), Doc(member));
             break;
         case PropertyDeclarationSyntax property:
-            type.Add("Properties", $"{Header(property.WithAccessorList(null).WithExpressionBody(null)
+            type.Add("Properties", property.Identifier.Text, $"{Header(property.WithAccessorList(null).WithExpressionBody(null)
                 .WithInitializer(null).WithSemicolonToken(default))} {Accessors(property.AccessorList)}", Doc(member));
             break;
         case IndexerDeclarationSyntax indexer:
-            type.Add("Properties", $"{Header(indexer.WithAccessorList(null).WithExpressionBody(null)
+            type.Add("Properties", "this", $"{Header(indexer.WithAccessorList(null).WithExpressionBody(null)
                 .WithSemicolonToken(default))} {Accessors(indexer.AccessorList)}", Doc(member));
             break;
         case EventFieldDeclarationSyntax events:
-            type.Add("Events", Header(events), Doc(member));
+            type.Add("Events", events.Declaration.Variables[0].Identifier.Text, Header(events), Doc(member));
             break;
         case EventDeclarationSyntax custom:
-            type.Add("Events", Header(custom.WithAccessorList(null).WithSemicolonToken(default)), Doc(member));
+            type.Add("Events", custom.Identifier.Text, Header(custom.WithAccessorList(null).WithSemicolonToken(default)), Doc(member));
             break;
         case FieldDeclarationSyntax field:
             bool constant = field.Modifiers.Any(SyntaxKind.ConstKeyword);
@@ -160,7 +141,7 @@ void AddMember(ApiType type, MemberDeclarationSyntax member, bool inInterface)
                 ? field
                 : field.WithDeclaration(field.Declaration.WithVariables(SyntaxFactory.SeparatedList(
                     field.Declaration.Variables.Select(variable => variable.WithInitializer(null)))));
-            type.Add("Fields", Header(shown), Doc(member));
+            type.Add("Fields", field.Declaration.Variables[0].Identifier.Text, Header(shown), Doc(member));
             break;
     }
 }
@@ -266,8 +247,8 @@ static string Inline(XmlNodeSyntax node)
     switch (node)
     {
         case XmlTextSyntax text:
-            return Escape(string.Concat(text.TextTokens
-                .Select(token => token.IsKind(SyntaxKind.XmlTextLiteralNewLineToken) ? " " : token.ValueText)));
+            return string.Concat(text.TextTokens
+                .Select(token => token.IsKind(SyntaxKind.XmlTextLiteralNewLineToken) ? " " : token.ValueText));
         case XmlEmptyElementSyntax empty:
             XmlAttributeSyntax attribute = empty.Attributes.FirstOrDefault();
             return attribute switch
@@ -286,27 +267,9 @@ static string Inline(XmlNodeSyntax node)
 
 static string Squash(string text) => Regex.Replace(text, @"\s+", " ").Trim();
 
-static string Escape(string text) => text.Replace("<", "&lt;").Replace(">", "&gt;");
-
-static string FirstSentence(string doc)
-{
-    string first = doc.Split("\n\n")[0];
-    if (first.StartsWith("- ")) return "";
-
-    int end = first.IndexOf(". ", StringComparison.Ordinal);
-    return end < 0 ? first : first.Substring(0, end + 1);
-}
-
-// The anchor GitHub gives a heading.
-static string Anchor(string heading)
-{
-    return Regex.Replace(heading.ToLowerInvariant(), @"[^\w\- ]", "").Replace(' ', '-');
-}
-
-static string Link(string path) => $"[{Path.GetFileName(path)}](../../{path.Replace(" ", "%20")})";
-
 internal sealed class ApiMember
 {
+    public string Name;
     public string Signature;
     public string Doc;
 }
@@ -324,7 +287,7 @@ internal sealed class ApiType
     public string Doc = "";
     public readonly SortedSet<string> Files = new SortedSet<string>(StringComparer.Ordinal);
 
-    public void Add(string section, string signature, string doc)
+    public void Add(string section, string name, string signature, string doc)
     {
         if (!_members.TryGetValue(section, out List<ApiMember> list))
         {
@@ -332,7 +295,7 @@ internal sealed class ApiType
             _members.Add(section, list);
         }
 
-        list.Add(new ApiMember { Signature = signature, Doc = doc });
+        list.Add(new ApiMember { Name = name, Signature = signature, Doc = doc });
     }
 
     public IEnumerable<(string, List<ApiMember>)> Sections()

@@ -7,7 +7,7 @@ namespace CatQuarium.Core.UI
     /// One line in a list, usually with a button that acts on it.
     public class ListRow
     {
-        private const string RefusedClass = "button--refused";
+        internal const string RefusedClass = "button--refused";
 
         private readonly VisualElement _icon = new VisualElement();
         private readonly Label _label = new Label();

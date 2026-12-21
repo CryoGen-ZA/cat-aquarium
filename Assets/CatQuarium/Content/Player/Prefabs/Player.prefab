@@ -401,6 +401,7 @@ GameObject:
   - component: {fileID: 2975465912299424138}
   - component: {fileID: 2495154575450563082}
   - component: {fileID: 8955105874962761923}
+  - component: {fileID: 825780878947960619}
   m_Layer: 0
   m_Name: HUD
   m_TagString: Untagged
@@ -856,6 +857,21 @@ MonoBehaviour:
   document: {fileID: 1960285610803788654}
   interactor: {fileID: 1788388536459108767}
   choice: {fileID: -114817758471286584, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+--- !u!114 &825780878947960619
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2005365252226361987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6093dbd03ed488029c8609f9cd845db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Player.Menu.PauseMenu
+  player: {fileID: 2830076117649074953}
+  document: {fileID: 1960285610803788654}
+  pause: {fileID: -8338598726356848359, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!1 &2611621138194381269
 GameObject:
   m_ObjectHideFlags: 0

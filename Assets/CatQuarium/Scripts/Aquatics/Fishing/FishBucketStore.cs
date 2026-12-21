@@ -131,6 +131,21 @@ namespace CatQuarium.Aquatics.Fishing
             _keptDexes[player] = dex ?? new Fishdex();
         }
 
+        /// <summary>
+        /// Moves what is kept for an absent player to a new name, unless something is already kept under it. For a
+        /// player whose id changed, such as when they first play online.
+        /// </summary>
+        public bool Rename(string from, string to)
+        {
+            if (from == to || !_kept.TryGetValue(from, out List<FishCatch> fish) || _kept.ContainsKey(to)) return false;
+
+            Keep(to, fish, _keptLevels[from], _keptDexes[from]);
+            _kept.Remove(from);
+            _keptLevels.Remove(from);
+            _keptDexes.Remove(from);
+            return true;
+        }
+
         /// Every named player's fish, upgrade levels and Fishdex, whether they are here or not.
         public IEnumerable<(string player, IReadOnlyList<FishCatch> fish, int[] levels, Fishdex dex)> All()
         {

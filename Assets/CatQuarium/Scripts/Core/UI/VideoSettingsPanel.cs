@@ -78,9 +78,15 @@ namespace CatQuarium.Core.UI
             };
         }
 
-        internal void Open()
+        /// In game the player's own view shows the changes, so the menu camera's views are not offered.
+        internal void Open(bool inGame)
         {
-            ShowView(false);
+            _view.EnableInClassList("hidden", inGame);
+            if (!inGame)
+            {
+                ShowView(false);
+            }
+
             _edit = _saved;
             _refresh();
             _scroll.scrollOffset = Vector2.zero;

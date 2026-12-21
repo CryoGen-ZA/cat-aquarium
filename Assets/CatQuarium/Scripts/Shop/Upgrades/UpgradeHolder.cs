@@ -56,9 +56,11 @@ namespace CatQuarium.Shop.Upgrades
             Publish();
         }
 
-        /// Sends the host's record to everyone. Host only.
+        /// Sends the host's record to everyone, once it is bound. Host only.
         protected void Publish()
         {
+            if (_levels == null) return;
+
             for (int i = 0; i < _levels.Length; i++)
             {
                 if (i >= _synced.Count)

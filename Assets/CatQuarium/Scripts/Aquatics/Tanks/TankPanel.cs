@@ -178,7 +178,10 @@ namespace CatQuarium.Aquatics.Tanks
                     AddPriceRow(i);
                 }
 
-                _priceRows[i].Show(_species[i].DisplayName, Money.Format(_prices.Get(_species[i])));
+                FishSO species = _species[i];
+                int price = _prices.Get(species);
+                _priceRows[i].Show(species.DisplayName, Money.Format(price), Money.Format(species.DefaultPrice),
+                    price != species.DefaultPrice);
             }
 
             for (int i = _species.Count; i < _priceRows.Count; i++)
@@ -191,6 +194,7 @@ namespace CatQuarium.Aquatics.Tanks
         {
             PriceRow row = new PriceRow();
             row.Stepped += step => _prices.RequestStep(_species[index].PriceKey, _species[index].DefaultPrice, step);
+            row.Reset += () => _prices.RequestReset(_species[index].PriceKey);
             _priceRows.Add(row);
             _priceList.Add(row.Element);
         }

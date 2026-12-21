@@ -57,3 +57,6 @@ Thumbs.db
 /Tools/ApiDocs/bin/
 /Tools/ApiDocs/obj/
 !/Tools/ApiDocs/ApiDocs.csproj
+
+# Written by Steamworks.NET in the Editor; builds get their own
+/steam_appid.txt

@@ -12,5 +12,11 @@ namespace CatQuarium.Player.Interaction
         /// Called on the talking player's machine when the dialogue passes an event, after its screen has moved on or
         /// closed.
         void OnDialogueEvent(string eventName, PlayerInteractor who);
+
+        /// Called on the talking player's machine once the dialogue has closed, however it ended. The last events come
+        /// after it.
+        void OnDialogueClosed()
+        {
+        }
     }
 }

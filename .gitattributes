@@ -24,6 +24,9 @@
 *.mask text merge=unityyamlmerge
 *.preset text merge=unityyamlmerge
 
+# Documents
+*.[dD][oO][cC][xX] filter=lfs diff=lfs merge=lfs -text
+
 # Images
 *.[pP][nN][gG] filter=lfs diff=lfs merge=lfs -text
 *.[jJ][pP][gG] filter=lfs diff=lfs merge=lfs -text

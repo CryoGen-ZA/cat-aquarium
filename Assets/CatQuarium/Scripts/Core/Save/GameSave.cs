@@ -10,6 +10,7 @@ using CatQuarium.Environment.Day;
 using CatQuarium.Shop.Economy;
 using CatQuarium.Shop;
 using CatQuarium.Core.Events;
+using CatQuarium.Core.Net;
 using CatQuarium.Shop.Expenses;
 using CatQuarium.Shop.Staff;
 using CatQuarium.Aquatics.Fishing;
@@ -122,8 +123,12 @@ namespace CatQuarium.Core.Save
         /// </summary>
         /// <param name="slot">Numbered from 1.</param>
         /// <param name="newGame">Start afresh, replacing whatever the slot holds at the first save.</param>
+        /// <param name="hostId">
+        /// The host's id for this game when the transport names players, so the host's fish saved under this
+        /// machine's local id are theirs again. Null in local play.
+        /// </param>
         /// <returns>False if there is no readable save to continue.</returns>
-        public bool TryChoose(int slot, bool newGame)
+        public bool TryChoose(int slot, bool newGame, string hostId = null)
         {
             Cancel();
             SaveData data = null;
@@ -138,6 +143,11 @@ namespace CatQuarium.Core.Save
                 foreach (SavedBucket bucket in data.buckets)
                 {
                     _buckets.Keep(bucket.player, ToCatches(bucket.fish), bucket.upgrades, ToDex(bucket.fishdex));
+                }
+
+                if (hostId != null)
+                {
+                    _buckets.Rename(PlayerIdentity.Local, hostId);
                 }
             }
 

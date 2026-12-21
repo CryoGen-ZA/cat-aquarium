@@ -39,6 +39,18 @@
                 <ui:Button name="saveBack" text="Back" class="menu-button back" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="joinPage" class="save-overlay hidden">
+            <ui:VisualElement class="menu-sheet join">
+                <ui:Label text="Join a friend" class="sheet-title" />
+                <ui:Label text="Type the code from their menu, or join them from your Steam friends list." class="join-hint" />
+                <ui:TextField name="joinCode" max-length="9" class="join-code" />
+                <ui:VisualElement class="join-footer">
+                    <ui:Button name="joinBack" text="Back" class="menu-button back" />
+                    <ui:Button name="joinFriends" text="Steam friends" class="menu-button" />
+                    <ui:Button name="joinConfirm" text="Join" class="menu-button primary" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="settingsPage" class="settings-overlay hidden">
             <ui:VisualElement class="menu-sheet settings">
                 <ui:Label text="Settings" class="sheet-title" />

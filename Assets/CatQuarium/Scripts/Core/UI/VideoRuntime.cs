@@ -33,6 +33,9 @@ namespace CatQuarium.Core.UI
         // The player camera is created after the menu hands off to FishNet.
         internal static bool Grading { get; private set; }
 
+        /// Whether the shown settings grade the picture, raised on each preview so the player camera can follow.
+        internal static event System.Action<bool> GradingPreviewed;
+
         internal VideoRuntime(NetworkManager network, Camera camera)
         {
             _network = network;
@@ -116,6 +119,7 @@ namespace CatQuarium.Core.UI
             _colour.postExposure.Override(options.brightness / 50f);
             _colour.contrast.Override(options.contrast);
             _camera.renderPostProcessing = options.Grading;
+            GradingPreviewed?.Invoke(options.Grading);
         }
 
         internal void Apply(VideoOptions options)
@@ -134,6 +138,13 @@ namespace CatQuarium.Core.UI
                 Screen.SetResolution(size.x, size.y, Screen.fullScreenMode);
             }
 #endif
+        }
+
+        // The class opts out of automatic cleanup, and the Editor keeps statics between Play sessions.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            GradingPreviewed = null;
         }
 
         internal void Dispose()
