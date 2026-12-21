@@ -10,7 +10,7 @@ public class ReputationHud : MonoBehaviour
 
 Source: [ReputationHud.cs](../../Assets/CatQuarium/Scripts/Shop/Reputation/ReputationHud.cs)
 
-The shop's reputation as stars, under its money in the corner of the screen.
+The shop's reputation as stars beside its balance.
 
 ## ReputationRules
 

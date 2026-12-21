@@ -61,7 +61,8 @@ namespace CatQuarium.Core.Net
             _play.Q<Button>("startButton").clicked += () =>
             {
                 _slots.Refresh();
-                Show(_saves, "saveBack");
+                // Not Back, from which a gamepad cannot move up to every slot.
+                Show(_saves, _slots.First()?.name ?? "saveBack");
             };
             _play.Q<Button>("joinButton").clicked += Join;
             _play.Q<Button>("playBack").clicked += Back;

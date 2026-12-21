@@ -12,7 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3ac221a6ecf377728577ff3537e6737, type: 3}
   m_Name: FishRequest
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Environment.Npc.FishRequestSO
-  npcName: Old Whiskers
+  character: {fileID: 11400000, guid: 57285ee4c3eb78dbe8a74e663d02d385, type: 2}
   deadlineDays: 2
   rewardMultiplier: 4
   cooldownDays: 1
+  offer: {fileID: 2757037704936936944, guid: 6d2c857358027734499a9c2a0da1a348, type: 3}
+  waiting: {fileID: 2757037704936936944, guid: 77889250dbb3ea462986ff6dc12d530c, type: 3}
+  due: {fileID: 2757037704936936944, guid: dd6665b52886343648c8da6b9b488a39, type: 3}
+  nothingNeeded: {fileID: 2757037704936936944, guid: 677edba12c1df7ec79caab7b0fe8036e, type: 3}
+  visitChance: 0.04
+  checkSeconds: 10
+  visitSeconds: 120

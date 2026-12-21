@@ -2,6 +2,78 @@
 
 [API index](README.md)
 
+## DialoguePanel
+
+```csharp
+public class DialoguePanel : InteractionPanel
+```
+
+Source: [DialoguePanel.cs](../../Assets/CatQuarium/Scripts/Player/Interaction/DialoguePanel.cs)
+
+The dialogue box: who is speaking, what they say, and up to three answers lettered A, B and C.
+
+**Properties**
+
+```csharp
+protected override string PanelName { get; }
+```
+
+**Methods**
+
+```csharp
+public void Open(DialogueSO dialogue, IDialogueHost host)
+```
+
+Starts a conversation, unless another screen is open.
+
+```csharp
+public override void Interact(PlayerInteractor who)
+```
+
+Goes on to the next line. A question waits for an answer instead.
+
+```csharp
+public override void OnBack()
+```
+
+Goes on like the interact button, as leaving part way would skip the events still to come.
+
+```csharp
+protected override void OnClosed()
+```
+
+## IDialogueHost
+
+```csharp
+public interface IDialogueHost
+```
+
+Source: [IDialogueHost.cs](../../Assets/CatQuarium/Scripts/Player/Interaction/IDialogueHost.cs)
+
+Whoever a dialogue is held with. It fills in the words that change and acts on the dialogue's events.
+
+**Properties**
+
+```csharp
+bool CanTalk { get; }
+```
+
+Whether the conversation still makes sense. Read every frame; the dialogue closes when it turns false.
+
+**Methods**
+
+```csharp
+string Resolve(string token)
+```
+
+What to show for a word written as {token} in the text, or null to leave it as it is.
+
+```csharp
+void OnDialogueEvent(string eventName, PlayerInteractor who)
+```
+
+Called on the talking player's machine when the dialogue passes an event, after its screen has moved on or closed.
+
 ## IInteractable
 
 ```csharp
@@ -32,7 +104,13 @@ public abstract class InteractionPanel : PlayerMenu, IInteractable
 
 Source: [InteractionPanel.cs](../../Assets/CatQuarium/Scripts/Player/Interaction/InteractionPanel.cs)
 
-A screen opened by interacting with something, and closed by pressing the button again.
+A screen opened by interacting with something, and closed by pressing the button again unless overridden.
+
+**Properties**
+
+```csharp
+protected PlayerInteractor Interactor { get; }
+```
 
 **Methods**
 
@@ -41,7 +119,7 @@ public string GetPrompt(PlayerInteractor who)
 ```
 
 ```csharp
-public void Interact(PlayerInteractor who)
+public virtual void Interact(PlayerInteractor who)
 ```
 
 ```csharp

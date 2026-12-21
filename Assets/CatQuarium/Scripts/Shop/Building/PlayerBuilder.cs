@@ -36,6 +36,8 @@ namespace CatQuarium.Shop.Building
         [SerializeField] private PlacementPreview preview;
         [SerializeField] private DocumentLabel hint;
         [SerializeField] private InputActionReference rotate;
+        [Tooltip("Turns by the finer step. On the keyboard, Shift does this with the usual button.")]
+        [SerializeField] private InputActionReference rotateFine;
         [SerializeField] private InputActionReference place;
         [SerializeField] private InputActionReference cancel;
         [SerializeField] private InputActionReference pickUp;
@@ -160,6 +162,7 @@ namespace CatQuarium.Shop.Building
             _account = FindAnyObjectByType<BusinessAccount>();
             _dirt = FindAnyObjectByType<ShopDirt>();
             rotate.action.Enable();
+            rotateFine.action.Enable();
             place.action.Enable();
             cancel.action.Enable();
             pickUp.action.Enable();
@@ -244,14 +247,14 @@ namespace CatQuarium.Shop.Building
                 case Mode.Moving:
                     PlaceableSO moving = catalog.Items[_selected];
                     hint.Text = $"Moving: {moving.DisplayName}\n"
-                        + $"Click put down   {TurnHint(moving)}Right click leave it";
+                        + $"{{Place}} put down   {TurnHint(moving)}{{Cancel}} leave it";
                     AddDirtWarning();
                     break;
                 case Mode.Selling:
-                    hint.Text = $"{DescribeSale()}\nClick sell   Right click stop   B menu";
+                    hint.Text = $"{DescribeSale()}\n{{Place}} sell   {{Cancel}} stop   {{Build}} menu";
                     break;
                 default:
-                    hint.Text = CanOpenMenu ? "B: build menu   X: move" : string.Empty;
+                    hint.Text = CanOpenMenu ? "{Build}: build menu   {PickUp}: move" : string.Empty;
                     break;
             }
         }
@@ -268,13 +271,13 @@ namespace CatQuarium.Shop.Building
             }
 
             hint.Text = $"Placing: {item.DisplayName} ({cost})\n"
-                + $"Click place   {TurnHint(item)}Right click cancel   B menu   X move";
+                + $"{{Place}} place   {TurnHint(item)}{{Cancel}} cancel   {{Build}} menu   {{PickUp}} move";
             AddDirtWarning();
         }
 
         private static string TurnHint(PlaceableSO item)
         {
-            return item.GoesOnWall ? string.Empty : "R rotate (Shift: fine)   ";
+            return item.GoesOnWall ? string.Empty : "{Rotate} rotate ({RotateFine}: fine)   ";
         }
 
         private void AddDirtWarning()
@@ -392,10 +395,10 @@ namespace CatQuarium.Shop.Building
                 ShowHint();
             }
 
-            if (rotate.action.WasPressedThisFrame())
+            bool finely = rotateFine.action.WasPressedThisFrame();
+            if (finely || rotate.action.WasPressedThisFrame())
             {
-                // Shift for finer turns.
-                bool fine = Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
+                bool fine = finely || Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
                 _yaw = Mathf.Repeat(_yaw + (fine ? FineTurn : Turn), 360f);
             }
 

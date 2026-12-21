@@ -12,9 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 116aeeb1509054fa78701b0750992071, type: 3}
   m_Name: Toys
   m_EditorClassIdentifier: CatQuarium::CatQuarium.Environment.Npc.ShopNpcSO
-  npcName: Bobbin
-  role: Toymaker
-  lines:
-  - Wind it up and it swims! Mostly in circles.
-  - Every kitten asks for a fish that squeaks.
-  - Look all you like. Pounce on nothing.
+  character: {fileID: 11400000, guid: 1568a2e265d33b6e1bc0535b5a8196f2, type: 2}
+  dialogue: {fileID: 2757037704936936944, guid: ef8c853c5db5c2bbc82bb0ba458b7541, type: 3}

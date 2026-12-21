@@ -16,8 +16,8 @@ namespace CatQuarium.Shop.Checkout
         {
             _customer = customer;
             _index = index;
-            _scanPrompt = $"E: scan {itemName}";
-            _bagPrompt = $"E: bag {itemName}";
+            _scanPrompt = $"{{Interact}}: scan {itemName}";
+            _bagPrompt = $"{{Interact}}: bag {itemName}";
         }
 
         public string GetPrompt(PlayerInteractor who)

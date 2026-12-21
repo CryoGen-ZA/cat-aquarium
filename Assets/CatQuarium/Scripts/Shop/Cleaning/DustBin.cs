@@ -10,7 +10,7 @@ namespace CatQuarium.Shop.Cleaning
     public class DustBin : MonoBehaviour, IInteractable
     {
         private const string EmptyPrompt = "Dustbin";
-        private const string ThrowPrompt = "E: empty the dustpan";
+        private const string ThrowPrompt = "{Interact}: empty the dustpan";
 
         public string GetPrompt(PlayerInteractor who)
         {

@@ -79,6 +79,11 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`TankSO`](CatQuarium.Aquatics.Tanks.md#tankso): A tank size.
 - [`TankWheel`](CatQuarium.Aquatics.Tanks.md#tankwheel): The circle on the crosshair for the tank you are looking at.
 
+## [CatQuarium.Core.Controls](CatQuarium.Core.Controls.md)
+
+- [`ActiveDevice`](CatQuarium.Core.Controls.md#activedevice): Whether the player last used a gamepad or the keyboard and mouse.
+- [`ControlNames`](CatQuarium.Core.Controls.md#controlnames): Names the keys and buttons in prompts.
+
 ## [CatQuarium.Core.DevConsole](CatQuarium.Core.DevConsole.md)
 
 - [`CommandException`](CatQuarium.Core.DevConsole.md#commandexception): Thrown by a console command that can't do what was asked; the message is shown to the user.
@@ -90,6 +95,14 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`DevConsole`](CatQuarium.Core.DevConsole.md#devconsole): The developer console: runs commands and tracks whether its window is open.
 - [`DevConsoleSettingsSO`](CatQuarium.Core.DevConsole.md#devconsolesettingsso): Setup of the developer console window.
 - [`FrameStats`](CatQuarium.Core.DevConsole.md#framestats): Rolling record of the most recent frame times, for the average and the 1% low frame rate.
+
+## [CatQuarium.Core.Dialogue](CatQuarium.Core.Dialogue.md)
+
+- [`DialogueCharacterSO`](CatQuarium.Core.Dialogue.md#dialoguecharacterso): Someone who speaks in dialogues: their name, role and artwork.
+- [`DialogueChoice`](CatQuarium.Core.Dialogue.md#dialoguechoice): One thing the player can answer, and where that leads.
+- [`DialogueSO`](CatQuarium.Core.Dialogue.md#dialogueso): A conversation, built from a dialogue graph file when Unity imports it.
+- [`DialogueSession`](CatQuarium.Core.Dialogue.md#dialoguesession): One run through a dialogue: which line is being said, and the events passed on the way to it.
+- [`DialogueStep`](CatQuarium.Core.Dialogue.md#dialoguestep): One step of a dialogue: a line someone says, or an event sent to the game.
 
 ## [CatQuarium.Core.Events](CatQuarium.Core.Events.md)
 
@@ -142,11 +155,23 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 ## [CatQuarium.Editor](CatQuarium.Editor.md)
 
 - [`ContentAssets`](CatQuarium.Editor.md#contentassets): Finds assets of the game by name, so that tools and tests need not know which folder each is kept in.
+- [`MeshLodAudit`](CatQuarium.Editor.md#meshlodaudit)
 - [`RoadLine`](CatQuarium.Editor.md#roadline): The middle of a road as a run of points, measured along from its start.
 - [`RoadMesh`](CatQuarium.Editor.md#roadmesh): The shapes making up one road: flat strips along its line, cut away where other roads cross it.
 - [`RoadMesh.Strips`](CatQuarium.Editor.md#roadmeshstrips)
 - [`TownBuilder`](CatQuarium.Editor.md#townbuilder): Rebuilds the town's buildings and street furniture as ProBuilder meshes, keeping footprints, names and colliders.
 - [`TownPrefabs`](CatQuarium.Editor.md#townprefabs): Turns the town's shops and houses into prefabs, so a building is edited in one place.
+
+## [CatQuarium.Editor.Dialogue](CatQuarium.Editor.Dialogue.md)
+
+- [`DialogueCompiler`](CatQuarium.Editor.Dialogue.md#dialoguecompiler): Checks a dialogue graph and turns it into the steps the game runs.
+- [`DialogueGraph`](CatQuarium.Editor.Dialogue.md#dialoguegraph): The graph a dialogue is written in.
+- [`DialogueImporter`](CatQuarium.Editor.Dialogue.md#dialogueimporter): Builds a dialogue graph file into the `DialogueSO` the game reads, as the file's main asset.
+- [`DialogueNode`](CatQuarium.Editor.Dialogue.md#dialoguenode): A node that can be reached from another one.
+- [`DialogueProblem`](CatQuarium.Editor.Dialogue.md#dialogueproblem): Something wrong with a dialogue graph, and the node it is about, if any.
+- [`EventNode`](CatQuarium.Editor.Dialogue.md#eventnode): Tells the character's script that the conversation got here, by name.
+- [`LineNode`](CatQuarium.Editor.Dialogue.md#linenode): Something a character says, with up to three answers for the player.
+- [`StartNode`](CatQuarium.Editor.Dialogue.md#startnode): Where the conversation begins.
 
 ## [CatQuarium.Editor.Items](CatQuarium.Editor.Items.md)
 
@@ -197,9 +222,8 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`FishRequestLedger`](CatQuarium.Environment.Npc.md#fishrequestledger): The fish the collector is asking for and by when.
 - [`FishRequestRules`](CatQuarium.Environment.Npc.md#fishrequestrules): The rules for a fish request: which fish may be asked for, how long a request lasts and what it pays.
 - [`FishRequestSO`](CatQuarium.Environment.Npc.md#fishrequestso): What a fish-collecting townsperson asks for, how long they give you and what they pay.
-- [`RequestPanel`](CatQuarium.Environment.Npc.md#requestpanel): The screen for talking to a fish-collecting townsperson: what they want, by when, taking it on, and which fish to hand over.
+- [`RequestPanel`](CatQuarium.Environment.Npc.md#requestpanel): The screen for choosing which fish to hand to a fish-collecting townsperson.
 - [`ShopNpc`](CatQuarium.Environment.Npc.md#shopnpc): A shopkeeper who stands in a town shop and talks.
-- [`ShopNpcPanel`](CatQuarium.Environment.Npc.md#shopnpcpanel): The screen for talking to a shopkeeper: their name, role and what they say.
 - [`ShopNpcSO`](CatQuarium.Environment.Npc.md#shopnpcso): Who stands in a town shop and what they say.
 - [`TownNpc`](CatQuarium.Environment.Npc.md#townnpc): A cat that walks to a spot in the town, pauses, and picks another.
 - [`TownNpcSO`](CatQuarium.Environment.Npc.md#townnpcso): The townsfolk and how they wander.
@@ -245,6 +269,7 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 - [`PlayerMenu`](CatQuarium.Player.md#playermenu): Base for screens that take over the cursor.
 - [`PlayerMovementSO`](CatQuarium.Player.md#playermovementso): Tuning for the first-person controller.
 - [`SelectionInput`](CatQuarium.Player.md#selectioninput): Choosing one of a row of things with number keys, the mouse wheel or previous and next buttons.
+- [`StickPointer`](CatQuarium.Player.md#stickpointer): A pointer for the screens worked by pointing at things: the mouse, or the left stick with the south button.
 - [`TabbedMenu`](CatQuarium.Player.md#tabbedmenu): A screen split into tabs, opened and closed by one action, with two more to step between the tabs.
 - [`ViewGlide`](CatQuarium.Player.md#viewglide): Moves the player's camera smoothly to something being used, and back to the cat's eyes afterwards.
 
@@ -262,8 +287,10 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 
 ## [CatQuarium.Player.Interaction](CatQuarium.Player.Interaction.md)
 
+- [`DialoguePanel`](CatQuarium.Player.Interaction.md#dialoguepanel): The dialogue box: who is speaking, what they say, and up to three answers lettered A, B and C.
+- [`IDialogueHost`](CatQuarium.Player.Interaction.md#idialoguehost): Whoever a dialogue is held with.
 - [`IInteractable`](CatQuarium.Player.Interaction.md#iinteractable): Something the interact button acts on.
-- [`InteractionPanel`](CatQuarium.Player.Interaction.md#interactionpanel): A screen opened by interacting with something, and closed by pressing the button again.
+- [`InteractionPanel`](CatQuarium.Player.Interaction.md#interactionpanel): A screen opened by interacting with something, and closed by pressing the button again unless overridden.
 - [`PlayerInteractor`](CatQuarium.Player.Interaction.md#playerinteractor): The local player's interact button: acts on what they look at, and says what it will do.
 - [`RadialChoice`](CatQuarium.Player.Interaction.md#radialchoice): Which of the equal slices of a wheel a direction points at.
 
@@ -398,7 +425,7 @@ Generated from `Assets/CatQuarium/Scripts` by `dotnet run --project Tools/ApiDoc
 
 ## [CatQuarium.Shop.Reputation](CatQuarium.Shop.Reputation.md)
 
-- [`ReputationHud`](CatQuarium.Shop.Reputation.md#reputationhud): The shop's reputation as stars, under its money in the corner of the screen.
+- [`ReputationHud`](CatQuarium.Shop.Reputation.md#reputationhud): The shop's reputation as stars beside its balance.
 - [`ReputationRules`](CatQuarium.Shop.Reputation.md#reputationrules): The sums behind reputation and decoration, apart from the shop they are about.
 - [`ReputationSO`](CatQuarium.Shop.Reputation.md#reputationso): How the shop earns its reputation, what decorations add, and what both do to customers.
 - [`ReputationSummary`](CatQuarium.Shop.Reputation.md#reputationsummary): The reputation and decoration bonus spelled out, with what they do to customers.

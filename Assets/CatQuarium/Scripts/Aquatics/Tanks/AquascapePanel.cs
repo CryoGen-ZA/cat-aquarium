@@ -64,8 +64,7 @@ namespace CatQuarium.Aquatics.Tanks
         private Button _clear;
         private LineRenderer _brushRing;
         private GameObject _preview;
-        private Vector2 _pointer;
-        private bool _stick;
+        private readonly StickPointer _pointer = new StickPointer();
         private int _openedFrame;
         private int _tab;
         // The piece being placed, -1 for none.
@@ -113,6 +112,7 @@ namespace CatQuarium.Aquatics.Tanks
             _status = Panel.Q<Label>("aquaStatus");
             _hint = Panel.Q<Label>("aquaHint");
             _reticle = Panel.Q("aquaPointer");
+            _pointer.TakeOver(Panel);
             _gimbal?.RemoveFromHierarchy();
             _gimbal = new Gimbal();
             // Behind the side panel and the pointer.
@@ -122,12 +122,6 @@ namespace CatQuarium.Aquatics.Tanks
 
         private void LateUpdate()
         {
-            // Here, after the controller's update, so that the same press does not also free the cursor.
-            if (_aquascape != null && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            {
-                Close();
-            }
-
             if (_aquascape == null)
             {
                 _glide.Update(null, glideSeconds);
@@ -159,8 +153,7 @@ namespace CatQuarium.Aquatics.Tanks
             aquascape.LooksChanged += ShowContent;
             aquascape.PiecesChanged += OnPiecesChanged;
             _openedFrame = Time.frameCount;
-            _pointer = new Vector2(Screen.width * 0.65f, Screen.height * 0.4f);
-            _stick = false;
+            _pointer.Reset(0.65f, 0.4f);
             _sculpting = false;
             _glide.Begin();
             CoverHud(true);
@@ -174,6 +167,7 @@ namespace CatQuarium.Aquatics.Tanks
             base.OnClosed();
             Aquascape aquascape = _aquascape;
             _aquascape = null;
+            _pointer.Leave();
             DropPreview();
             ShowRing(false);
             if (ReferenceEquals(aquascape, null)) return;
@@ -221,20 +215,13 @@ namespace CatQuarium.Aquatics.Tanks
 
         private void Point()
         {
-            TankPointer.Move(ref _pointer, ref _stick, StickSpeed);
-
-            _reticle.EnableInClassList("hidden", !_stick);
-            if (_stick && _reticle.panel != null)
-            {
-                Vector2 spot = PanelPoint();
-                _reticle.style.left = spot.x;
-                _reticle.style.top = spot.y;
-            }
+            _pointer.Move(StickSpeed);
+            _pointer.Draw(_reticle);
         }
 
         private Vector2 PanelPoint()
         {
-            return RuntimePanelUtils.ScreenToPanel(Panel.panel, new Vector2(_pointer.x, Screen.height - _pointer.y));
+            return _pointer.On(Panel.panel);
         }
 
         private void Act()
@@ -242,19 +229,15 @@ namespace CatQuarium.Aquatics.Tanks
             Mouse mouse = Mouse.current;
             Gamepad pad = Gamepad.current;
             bool fresh = Time.frameCount != _openedFrame;
-            bool pressed = fresh && (mouse != null && mouse.leftButton.wasPressedThisFrame
-                || pad != null && pad.buttonSouth.wasPressedThisFrame);
-            bool held = mouse != null && mouse.leftButton.isPressed || pad != null && pad.buttonSouth.isPressed;
+            bool pressed = fresh && StickPointer.Pressed;
+            bool held = StickPointer.Held;
             bool remove = fresh && (mouse != null && mouse.rightButton.wasPressedThisFrame
                 || pad != null && pad.buttonWest.wasPressedThisFrame);
             bool overSide = _side.worldBound.Contains(PanelPoint());
 
-            // The mouse clicks the panel's buttons by itself; a gamepad's pointer has to be told to.
-            if (_stick && overSide && pad != null && pad.buttonSouth.wasPressedThisFrame)
-            {
-                Submit();
-                return;
-            }
+            _pointer.Work(Panel.panel, PanelPoint());
+            // The press went to the side panel, which may have closed or changed what is being placed.
+            if (_pointer.UsingStick && overSide && pressed) return;
 
             Resize(mouse, pad);
             if (!held)
@@ -262,7 +245,7 @@ namespace CatQuarium.Aquatics.Tanks
                 _sculpting = false;
             }
 
-            Ray ray = view.ScreenPointToRay(_pointer);
+            Ray ray = view.ScreenPointToRay(_pointer.Position);
             bool onGround = _aquascape.Field.Raycast(OnFloor(ray), out Vector3 hit) && !overSide;
             Vector2 point = new Vector2(hit.x, hit.z);
 
@@ -516,7 +499,8 @@ namespace CatQuarium.Aquatics.Tanks
             }
 
             float angle = Gimbal.Angle(PanelPoint() - _grabbedAt, _along, DegreesPerUnit);
-            if (Keyboard.current != null && Keyboard.current.shiftKey.isPressed)
+            if (Keyboard.current != null && Keyboard.current.shiftKey.isPressed
+                || Gamepad.current != null && Gamepad.current.leftTrigger.isPressed)
             {
                 angle = Mathf.Round(angle / SnapAngle) * SnapAngle;
             }
@@ -536,7 +520,7 @@ namespace CatQuarium.Aquatics.Tanks
 
             Vector2 at = new Vector2(piece.X, piece.Z);
             Vector3 foot = new Vector3(at.x, _aquascape.Field.HeightAt(at), at.y);
-            _grabOffset = (Vector2)view.WorldToScreenPoint(_aquascape.Floor.TransformPoint(foot)) - _pointer;
+            _grabOffset = (Vector2)view.WorldToScreenPoint(_aquascape.Floor.TransformPoint(foot)) - _pointer.Position;
             _handled = piece;
             _moving = true;
             _dragged = false;
@@ -561,7 +545,8 @@ namespace CatQuarium.Aquatics.Tanks
 
             // So that a click which only selects does not nudge.
             _dragged |= Vector2.Distance(PanelPoint(), _pressedAt) > DragThreshold;
-            if (!_dragged || !TryFindFloor(view.ScreenPointToRay(_pointer + _grabOffset), out Vector2 to)) return;
+            Ray ray = view.ScreenPointToRay(_pointer.Position + _grabOffset);
+            if (!_dragged || !TryFindFloor(ray, out Vector2 to)) return;
 
             to = AquaPiece.Inside(to, _aquascape.FloorSize);
             _handled.X = to.x;
@@ -630,7 +615,7 @@ namespace CatQuarium.Aquatics.Tanks
         private void CycleVariantOnButton(Gamepad pad)
         {
             if (_piece >= 0 && (Keyboard.current != null && Keyboard.current.vKey.wasPressedThisFrame
-                    || pad != null && pad.buttonEast.wasPressedThisFrame))
+                    || pad != null && (pad.dpad.left.wasPressedThisFrame || pad.dpad.right.wasPressedThisFrame)))
             {
                 CycleVariant(_piece);
             }
@@ -643,23 +628,6 @@ namespace CatQuarium.Aquatics.Tanks
 
             _variants[item] = (VariantOf(item) + 1) % looks;
             Choose(item);
-        }
-
-        private void Submit()
-        {
-            VisualElement element = Panel.panel.Pick(PanelPoint());
-            while (element != null && !(element is Button))
-            {
-                element = element.parent;
-            }
-
-            if (element == null) return;
-
-            using (NavigationSubmitEvent submit = NavigationSubmitEvent.GetPooled())
-            {
-                submit.target = element;
-                element.SendEvent(submit);
-            }
         }
 
         private void BuildTabs()
@@ -720,7 +688,7 @@ namespace CatQuarium.Aquatics.Tanks
 
                     AddHeader(string.Empty);
                     AddChoice("Reset ground", false, () => _aquascape.RequestResetGround());
-                    _hint.text = "Hold click: sculpt or paint\nScroll: brush size   E or Esc: done";
+                    _hint.text = "Hold {press}: sculpt or paint\n{Size}: brush size   {Interact}: done";
                     break;
                 case LightTab:
                     for (int i = 0; i < catalog.Lights.Count; i++)
@@ -730,7 +698,7 @@ namespace CatQuarium.Aquatics.Tanks
                             () => _aquascape.RequestLamp(lamp));
                     }
 
-                    _hint.text = "E or Esc: done";
+                    _hint.text = "{Interact}: done";
                     break;
                 default:
                     AquaPieceKind kind = _tab == PlantTab ? AquaPieceKind.Plant : AquaPieceKind.Hardscape;
@@ -763,11 +731,11 @@ namespace CatQuarium.Aquatics.Tanks
                     _clear = AddChoice("Clear tank", false, Clear);
                     _clear.AddToClassList("danger");
                     _hint.text = _piece >= 0
-                        ? "Click: place   R: turn   Scroll: size\n"
-                          + (kind == AquaPieceKind.Plant ? "V: next look   " : string.Empty)
-                          + "Right click: remove\nE or Esc: done"
-                        : "Drag: move   Click: select\nDrag a ring to rotate (Shift: snap)\n"
-                          + "Right click: remove   E or Esc: done";
+                        ? "{Press}: place   {Rotate}: turn   {Size}: size\n"
+                          + (kind == AquaPieceKind.Plant ? "{NextLook}: next look   " : string.Empty)
+                          + "{TakeOut}: remove\n{Interact}: done"
+                        : "Drag: move   {Press}: select\nDrag a ring to rotate ({Snap}: snap)\n"
+                          + "{TakeOut}: remove   {Interact}: done";
                     break;
             }
 

@@ -13,7 +13,7 @@ namespace CatQuarium.Shop.Stock
 
         public string GetPrompt(PlayerInteractor who)
         {
-            return who.Hands.IsFree && !Stock.IsEmpty ? "E: set price" : null;
+            return who.Hands.IsFree && !Stock.IsEmpty ? "{Interact}: set price" : null;
         }
 
         public void Interact(PlayerInteractor who)

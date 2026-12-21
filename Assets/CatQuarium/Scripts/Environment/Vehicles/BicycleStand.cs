@@ -41,7 +41,7 @@ namespace CatQuarium.Environment.Vehicles
 
         public string GetPrompt(PlayerInteractor who)
         {
-            return "E: recall bicycles";
+            return "{Interact}: recall bicycles";
         }
 
         public void Interact(PlayerInteractor who)

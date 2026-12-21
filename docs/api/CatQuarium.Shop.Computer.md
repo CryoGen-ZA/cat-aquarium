@@ -27,6 +27,12 @@ public void Open(Camera viewer, PlayerCarrier carrier, PlayerUpgrades upgrades)
 Shows the desktop to the local player, who sees it through `viewer`.
 
 ```csharp
+public void Work(StickPointer pointer)
+```
+
+Works the desktop with a pointer. Call once a frame while the local player is at the computer.
+
+```csharp
 public void ShowIdle(bool inUse)
 ```
 
@@ -67,12 +73,16 @@ public class ComputerPanel : InteractionPanel
 
 Source: [ComputerPanel.cs](../../Assets/CatQuarium/Scripts/Shop/Computer/ComputerPanel.cs)
 
-The local player sitting at the computer: the camera moves up to the monitor and the cursor works its desktop. E or Escape leaves.
+The local player sitting at the computer: the camera moves up to the monitor and the cursor works its desktop. A gamepad moves a pointer with the left stick and clicks with the south button.
 
 **Properties**
 
 ```csharp
 protected override string PanelName { get; }
+```
+
+```csharp
+protected override VisualElement Scrolled { get; }
 ```
 
 **Methods**

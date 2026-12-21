@@ -49,7 +49,7 @@ namespace CatQuarium.Shop.Computer
         {
             if (!who.Hands.IsFree) return null;
 
-            return _user.Value == null ? "E: use computer" : "The computer is in use";
+            return _user.Value == null ? "{Interact}: use computer" : "The computer is in use";
         }
 
         public void Interact(PlayerInteractor who)

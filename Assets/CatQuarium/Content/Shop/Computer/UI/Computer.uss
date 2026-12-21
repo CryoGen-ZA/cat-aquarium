@@ -60,7 +60,7 @@ Label { margin: 0; padding: 0; white-space: normal; }
     background-position: center;
 }
 
-.icon--open .icon__picture, .icon:hover .icon__picture, .icon:focus .icon__picture { background-color: var(--gold); }
+.icon--open .icon__picture, .icon:hover .icon__picture, .icon:focus .icon__picture, .icon.pointed .icon__picture { background-color: var(--gold); }
 .icon__picture--stock { background-image: url("../../../Core/UI/Icons/Stock.png"); }
 .icon__picture--upgrades { background-image: url("../../../Core/UI/Icons/Up.png"); }
 .icon__picture--bills { background-image: url("../../../Core/UI/Icons/Bills.png"); }
@@ -214,7 +214,7 @@ Label { margin: 0; padding: 0; white-space: normal; }
     border-color: var(--sand);
 }
 
-.node:hover, .node:focus { border-color: var(--ink); }
+.node:hover, .node:focus, .node.pointed { border-color: var(--ink); }
 
 .node--selected {
     border-color: var(--ink);

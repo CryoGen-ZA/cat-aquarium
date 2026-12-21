@@ -7,28 +7,37 @@
 | --- | --- | --- |
 | Move / look | WASD / mouse | Left / right stick |
 | Sprint / jump | Shift / Space | Left stick press / A |
-| Cast, strike, reel | Left click | X |
-| Open / close your [menu](shop.md#player-menu) | Tab | Select |
-| In your menu or the build menu: change tab | Click the tab | D-pad left, right |
+| Cast, strike, reel | Left click | Right trigger |
+| Open / close your [menu](shop.md#player-menu) | Tab | Select (View) |
+| Close a screen | Escape | B |
+| In your menu or the build menu: change tab | Click the tab | Left / right shoulder |
+| In a menu: move the selection / choose / scroll | Mouse | Left stick or D-pad / A / right stick |
 | At a tank: open its screen / choose from its wheel | Tap E / hold E, move the mouse, let go | Tap / hold Y, right stick |
+| In a dialogue: continue | E or Escape | Y or B |
+| In a dialogue: choose an answer | A, B or C, or click it | Left stick or D-pad, A |
 | Use the computer, pick up a rod, pick up or put down a crate | E | Y |
+| At the computer: point / click / leave | Mouse / left click / E or Escape | Left stick / A / Y or B |
 | At a waiting cat, start fish service or cancel | E | Y |
 | Aim the net and scoop | Mouse, left click | Left stick, A |
 | Fill the bag and seal it | Hold and release left click | Hold and release A |
-| At a till: pick up money, give change, press Done / leave | Left click / E or Escape | Left stick moves the pointer, south button / Y |
+| At a till: pick up money, give change, press Done / leave | Left click / E or Escape | Left stick moves the pointer, A / Y or B |
 | Choose a hotbar slot | 1-9, mouse wheel | D-pad left, right |
 | Drop the selected item | G | D-pad down |
 | Carrying a crate: stock the aimed shelf spot / take back (hold) | Left / right click | Right / left trigger |
-| Build menu (inside the Fish Shop) | B | Left shoulder |
-| Rotate | R | Right shoulder |
+| Build menu (inside the Fish Shop) | B | D-pad up |
+| Rotate / by a finer step | R / Shift+R | Right shoulder / left shoulder |
 | Place / cancel placing | Left / right click | Right / left trigger |
 | Move a placed item | X | Right stick press |
 | Sell an item (Sell mode, from the build menu) | Left click | Right trigger |
-| Get on / off a bicycle | E | North button |
-| Driving a bicycle: pedal and reverse, steer / brake / pedal hard | W, S, A, D / Space / Shift | Left stick / south button / left stick press |
-| Free the cursor | Escape (click to capture again) | |
+| Get on / off a bicycle | E | Y |
+| Driving a bicycle: pedal and reverse, steer / brake / pedal hard | W, S, A, D / Space / Shift | Left stick / A / left stick press |
+| Free the cursor | Escape (click, or A on a gamepad, to capture it again) | |
 
-Bindings come from `Assets/InputSystem_Actions.inputactions` (the `Player` map).
+Bindings come from `Assets/InputSystem_Actions.inputactions` (the `Player` map). Gamepad buttons are named as on an Xbox
+controller. X does something only while [aquascaping](shop.md#display-tank), and Start is not used.
+
+Prompts name the controls of whichever device was used last, and use a PlayStation controller's own names for its buttons.
+In a dialogue, B goes on like Y and does nothing on a question, so that an answer is never skipped.
 
 ## Main menu
 

@@ -23,7 +23,7 @@ Sends the collector now, unless they are already here. Host only.
 ## CollectorVisitor
 
 ```csharp
-public class CollectorVisitor : NetworkBehaviour, IInteractable
+public class CollectorVisitor : NetworkBehaviour, IInteractable, IDialogueHost
 ```
 
 Source: [CollectorVisitor.cs](../../Assets/CatQuarium/Scripts/Environment/Npc/CollectorVisitor.cs)
@@ -56,6 +56,12 @@ public bool CanBeFilled { get; }
 public bool Accepted { get; }
 ```
 
+```csharp
+public bool CanTalk { get; }
+```
+
+Turns false when what they want changes under the conversation, such as another player accepting.
+
 **Methods**
 
 ```csharp
@@ -76,6 +82,14 @@ public string GetPrompt(PlayerInteractor who)
 
 ```csharp
 public void Interact(PlayerInteractor who)
+```
+
+```csharp
+public string Resolve(string token)
+```
+
+```csharp
+public void OnDialogueEvent(string eventName, PlayerInteractor who)
 ```
 
 **Network calls**
@@ -292,6 +306,22 @@ public string NpcName { get; }
 ```
 
 ```csharp
+public DialogueSO Offer { get; }
+```
+
+```csharp
+public DialogueSO Waiting { get; }
+```
+
+```csharp
+public DialogueSO Due { get; }
+```
+
+```csharp
+public DialogueSO NothingNeeded { get; }
+```
+
+```csharp
 public int DeadlineDays { get; }
 ```
 
@@ -311,7 +341,7 @@ public class RequestPanel : InteractionPanel
 
 Source: [RequestPanel.cs](../../Assets/CatQuarium/Scripts/Environment/Npc/RequestPanel.cs)
 
-The screen for talking to a fish-collecting townsperson: what they want, by when, taking it on, and which fish to hand over.
+The screen for choosing which fish to hand to a fish-collecting townsperson.
 
 **Properties**
 
@@ -325,7 +355,7 @@ protected override string PanelName { get; }
 public void Open(CollectorVisitor npc)
 ```
 
-Opens the conversation, unless another screen is open.
+Shows the fish the player could hand over, unless another screen is open.
 
 ```csharp
 protected override void OnClosed()
@@ -334,7 +364,7 @@ protected override void OnClosed()
 ## ShopNpc
 
 ```csharp
-public class ShopNpc : MonoBehaviour, IInteractable
+public class ShopNpc : MonoBehaviour, IInteractable, IDialogueHost
 ```
 
 Source: [ShopNpc.cs](../../Assets/CatQuarium/Scripts/Environment/Npc/ShopNpc.cs)
@@ -347,13 +377,11 @@ A shopkeeper who stands in a town shop and talks. It is part of the scene on eve
 public ShopNpcSO Config { get; }
 ```
 
-**Methods**
-
 ```csharp
-public static int NextLine(int previous, int count)
+public bool CanTalk { get; }
 ```
 
-The line to say after `previous`, going round the list; the first line when none was said.
+**Methods**
 
 ```csharp
 public string GetPrompt(PlayerInteractor who)
@@ -363,29 +391,13 @@ public string GetPrompt(PlayerInteractor who)
 public void Interact(PlayerInteractor who)
 ```
 
-## ShopNpcPanel
-
 ```csharp
-public class ShopNpcPanel : InteractionPanel
+public string Resolve(string token)
 ```
 
-Source: [ShopNpcPanel.cs](../../Assets/CatQuarium/Scripts/Environment/Npc/ShopNpcPanel.cs)
-
-The screen for talking to a shopkeeper: their name, role and what they say.
-
-**Properties**
-
 ```csharp
-protected override string PanelName { get; }
+public void OnDialogueEvent(string eventName, PlayerInteractor who)
 ```
-
-**Methods**
-
-```csharp
-public void Open(ShopNpc npc, string line)
-```
-
-Shows the shopkeeper saying a line, unless another screen is open.
 
 ## ShopNpcSO
 
@@ -400,15 +412,11 @@ Who stands in a town shop and what they say.
 **Properties**
 
 ```csharp
-public string NpcName { get; }
+public DialogueCharacterSO Character { get; }
 ```
 
 ```csharp
-public string Role { get; }
-```
-
-```csharp
-public string[] Lines { get; }
+public DialogueSO Dialogue { get; }
 ```
 
 ## TownNpc

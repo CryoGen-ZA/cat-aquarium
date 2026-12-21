@@ -61,6 +61,18 @@ namespace CatQuarium.Core.Save
             }
         }
 
+        /// The button most likely wanted: the first one that plays a slot, or null if no save can be read.
+        public Button First()
+        {
+            foreach (Row row in _rows)
+            {
+                if (row.State == SlotState.Used) return row.Continue;
+                if (row.State == SlotState.Empty) return row.New;
+            }
+
+            return null;
+        }
+
         private static string Describe(int slot, SlotState state, SaveData data)
         {
             if (state == SlotState.Empty) return $"Slot {slot}: empty";

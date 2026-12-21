@@ -61,7 +61,9 @@
     border-bottom-color: #c06e40;
 }
 
-.button:hover, .button:focus, .os-button:hover, .os-button:focus, .window__close:hover,
+/* "pointed" is under a gamepad's pointer, which does not hover. */
+.button:hover, .button:focus, .button.pointed, .os-button:hover, .os-button:focus, .os-button.pointed,
+.window__close:hover, .window__close.pointed,
 .menu-button:hover, .menu-button:focus {
     color: var(--ink);
     background-color: #ffe79b;

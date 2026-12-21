@@ -134,8 +134,8 @@ namespace CatQuarium.Environment.Vehicles
             view.Orbit = seat == BikeSeat.Passenger;
             view.Follow(bicycle.transform, bicycle.Config);
             hint.Text = seat == BikeSeat.Driver
-                ? "W/S drive   A/D steer   Space brake   Shift pedal hard   E get off"
-                : "Riding on the back   Mouse look   E get off";
+                ? "{Move} ride   {Brake} brake   {Sprint} pedal hard   {Interact} get off"
+                : "Riding on the back   {Look} look   {Interact} get off";
         }
 
         /// Called by a bicycle this player has left, on every machine.

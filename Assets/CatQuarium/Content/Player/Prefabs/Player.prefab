@@ -399,8 +399,8 @@ GameObject:
   - component: {fileID: 8139234436276361716}
   - component: {fileID: 3688382318592846321}
   - component: {fileID: 2975465912299424138}
-  - component: {fileID: 4074861033892068319}
   - component: {fileID: 2495154575450563082}
+  - component: {fileID: 8955105874962761923}
   m_Layer: 0
   m_Name: HUD
   m_TagString: Untagged
@@ -552,8 +552,8 @@ MonoBehaviour:
   player: {fileID: 2830076117649074953}
   document: {fileID: 1960285610803788654}
   toggle: {fileID: 5438522192776429761, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  previousTab: {fileID: 2411907206095950430, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  nextTab: {fileID: 7476244043514120974, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  previousTab: {fileID: -938985379808449382, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  nextTab: {fileID: -2914545611653962532, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   bucket: {fileID: 7785739233069183812}
   hotbar: {fileID: 4831766252962463536}
 --- !u!114 &2702323157595949508
@@ -682,8 +682,8 @@ MonoBehaviour:
   player: {fileID: 2830076117649074953}
   document: {fileID: 1960285610803788654}
   toggle: {fileID: -4147378457659487801, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  previousTab: {fileID: 2411907206095950430, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  nextTab: {fileID: 7476244043514120974, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  previousTab: {fileID: -938985379808449382, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  nextTab: {fileID: -2914545611653962532, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   catalog: {fileID: 11400000, guid: 0f98e3d67058954f88143116ef2dec7c, type: 2}
   builder: {fileID: 2036985329859986840}
 --- !u!114 &459870954838015023
@@ -824,21 +824,6 @@ MonoBehaviour:
   document: {fileID: 1960285610803788654}
   interactor: {fileID: 1788388536459108767}
   deliveries: {fileID: 8030456850789983370}
---- !u!114 &4074861033892068319
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2005365252226361987}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5d204caead3610fba90ed20b054c6f1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CatQuarium::CatQuarium.Environment.Npc.ShopNpcPanel
-  player: {fileID: 2830076117649074953}
-  document: {fileID: 1960285610803788654}
-  interactor: {fileID: 1788388536459108767}
 --- !u!114 &2495154575450563082
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -855,6 +840,22 @@ MonoBehaviour:
   view: {fileID: 6140761360386526017}
   document: {fileID: 1960285610803788654}
   beaconPrefab: {fileID: 2406532430599113913, guid: a792c22db27332ef9a4c1fcd29c179b7, type: 3}
+--- !u!114 &8955105874962761923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2005365252226361987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 091d42de102ec163eb6dc9dd0c31dc1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CatQuarium::CatQuarium.Player.Interaction.DialoguePanel
+  player: {fileID: 2830076117649074953}
+  document: {fileID: 1960285610803788654}
+  interactor: {fileID: 1788388536459108767}
+  choice: {fileID: -114817758471286584, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!1 &2611621138194381269
 GameObject:
   m_ObjectHideFlags: 0
@@ -1627,6 +1628,7 @@ MonoBehaviour:
   look: {fileID: -5630151704836100654, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   jump: {fileID: -2099379676528639254, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   sprint: {fileID: -7471211009204490832, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  back: {fileID: -2452501535086296947, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   groundMask:
     serializedVersion: 2
     m_Bits: 1
@@ -1784,6 +1786,7 @@ MonoBehaviour:
   preview: {fileID: 2775364496236602813}
   hint: {fileID: 3742114276264990863}
   rotate: {fileID: -3615467076261730738, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  rotateFine: {fileID: 6947647636778020322, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   place: {fileID: -992904887993503783, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   cancel: {fileID: 5064049572594578400, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   pickUp: {fileID: 4623768242044180387, guid: 052faaac586de48259a63d0c4782560b, type: 3}

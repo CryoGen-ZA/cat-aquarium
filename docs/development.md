@@ -9,9 +9,9 @@ settings are under the same path in `Content/` as its code is in `Scripts/`. Nam
 
 | Folder | Contents |
 | --- | --- |
-| `Player/` | `FirstPersonController` and the bases for screens, with and without tabs |
+| `Player/` | `FirstPersonController`, the bases for screens, with and without tabs, and the pointer a stick moves |
 | `Player/Equipment/` | Hotbar, equipment pick-ups and the rod rack |
-| `Player/Interaction/` | The interact button and the screens it opens |
+| `Player/Interaction/` | The interact button and the screens it opens, including the dialogue box |
 | `Player/Menu/` | The player's own screen: inventory and store status |
 | `Shop/` | The open/closed sign |
 | `Shop/Building/` | Build mode, free placing on the shop floor and tank shelves |
@@ -31,18 +31,21 @@ settings are under the same path in `Content/` as its code is in `Scripts/`. Nam
 | `Environment/Audio/` | The music |
 | `Environment/Day/` | The shared clock, its events, lighting, HUD timeline and End of Day button |
 | `Environment/Sky/` | The sky config, and the renderer that drives the sky material, haze and fog |
-| `Environment/Npc/` | The wandering townsfolk and their settings |
+| `Environment/Npc/` | The wandering townsfolk, the shopkeepers, the Fish Collector and their settings |
 | `Environment/Vehicles/` | Bicycles: motor, wheels, lean, chase camera, the networked bike, the stand, the rider and no-riding zones |
 | `Environment/World/` | `Road`, street lamps, `WaterBody`, water depth probe |
+| `Core/Controls/` | Which device the player is using, and the names of its controls for prompts |
 | `Core/DevCommands/` | This game's console commands and input blocking |
 | `Core/DevConsole/` | The developer console, with no game code, and its tests |
+| `Core/Dialogue/` | Dialogue characters, the dialogues built from graphs, and the rules for running through one |
 | `Core/Events/` | `EventBus<T>` |
 | `Core/Items/` | `Inventory<T>`, a generic size-limited list |
 | `Core/Net/` | Co-op settings and the title menu |
 | `Core/Save/` | Saving and loading |
 | `Core/UI/` | Video settings, the shared scrolling list and other UI pieces |
+| `Editor/Dialogue/` | The dialogue graph, its checks and its importer |
 | `Editor/` | The road tool, the NavMesh and lighting bakes, and finding content by name |
-| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, free placing, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, running cost, aquascaping, reputation, computer pointing, shop expansion, breeding rules and falling leaf numbering |
+| `Tests/EditMode/` | Road mesh, inventory, bucket store, fishing, tank, stock, hotbar, free placing, resting place, event bus, day, bicycle, save, money, till, price, quality, tank care, opening, wander point, upgrade, running cost, aquascaping, reputation, computer pointing, shop expansion, breeding rules, dialogue rules and graphs, and falling leaf numbering |
 
 Layouts are the `.uxml` files in each feature's `UI/` folder under `Content/` (the HUD's is in `Content/Core/UI/`);
 the shared colours and button states live in `Content/Core/UI/Palette.uss`. Edit `Game.uss` for the HUD,
@@ -90,6 +93,40 @@ Each feature keeps its settings in a `Config/` folder under `Content/`: `TownNpc
 species in `Content/Aquatics/Fishing/Config/Fish/`.
 
 To add a fish, use **Create > Cat-Quarium > Fish**, give it one water type, and add it to the list in `Fishing`.
+
+## Prompts and gamepads
+Never write a key into a prompt. Write the action in braces, as in `"{Interact}: talk"`, and show it in a `PromptLabel` or
+`HudHint`, which fills in the name for the device in use and changes it when the player picks up another. The names are
+in `ControlNames`; a new action needs a line there. `ControlsTests` checks that the names match the bindings, and that no
+two actions used at the same time share a button.
+
+A new screen derives from `PlayerMenu`, which closes it with Escape or B and scrolls its list with the right stick. If the
+player works it by pointing rather than by moving a selection, use a `StickPointer`.
+
+## Writing dialogues
+Dialogues are node graphs, made with Unity's Graph Toolkit and saved as `.dialogue` files. The townsfolk's are in
+`Content/Environment/Npc/Dialogues/`.
+
+1. **Create > Cat-Quarium > Dialogue Character** makes a speaker: name, role and **Portrait**. The portrait is a sprite
+   (Texture Type *Sprite (2D and UI)*), square with a transparent background. A cat icon stands in while it is empty.
+2. **Create > Cat-Quarium > Dialogue** makes a graph. Double-click it to open it, and press Space to add nodes.
+3. Connect the nodes, save, and drag the file into a field that takes a dialogue, such as the one on a shop NPC's settings.
+
+| Node | Use |
+| --- | --- |
+| **Start** | Where the conversation begins. One per graph. |
+| **Line** | Who speaks, what they say and up to three choices. Each filled-in choice gets its own output, A, B or C. With none there is one **Next** output. |
+| **Event** | Sends a named event to the character's script, then goes on. |
+
+An output that leads nowhere ends the conversation. Mistakes are marked on their node, and are errors in the Console when
+the file is saved. A graph with errors imports as an empty dialogue.
+
+**In code**, whoever talks implements `IDialogueHost` and calls `Open` on the player's `DialoguePanel`:
+- `Resolve` supplies words written in braces. The Fish Collector knows `{species}`, `{days}`, `{dueDay}` and `{multiplier}`.
+- `OnDialogueEvent` acts on events. The Fish Collector knows `Accept` and `HandOver`; shopkeepers know none, and log a
+  warning. Events run on the talking player's machine only, after the box has moved on or closed. Use an RPC for anything
+  the host must decide.
+- `CanTalk` closes the dialogue when it turns false.
 
 ## Editing items
 

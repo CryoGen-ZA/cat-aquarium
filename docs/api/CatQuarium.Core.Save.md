@@ -204,6 +204,12 @@ public void Refresh()
 
 Matches the rows to the files.
 
+```csharp
+public Button First()
+```
+
+The button most likely wanted: the first one that plays a slot, or null if no save can be read.
+
 ## SaveStore
 
 ```csharp

@@ -325,7 +325,6 @@ Label, HudHint {
 .panel--menu { width: 1550px; height: 890px; }
 .panel--tank { width: 1660px; height: 918px; }
 .panel--price { width: 1150px; height: 306px; }
-#npcPanel .panel { height: auto; }
 #deliveryPanel .panel { height: 820px; }
 
 .panel__title {
@@ -421,7 +420,6 @@ Label, HudHint {
     white-space: normal;
 }
 
-.button.request-accept { margin-bottom: 16px; padding: 10px 48px; font-size: 28px; }
 .row__button { flex-shrink: 0; width: 148px; height: 52px; font-size: 23px; }
 .clean-tank { width: 226px; height: 56px; font-size: 24px; }
 .tank-actions { flex-direction: row; align-self: stretch; align-items: center; }
@@ -474,6 +472,85 @@ Label, HudHint {
 }
 
 .panel .stock-line { font-size: 23px; }
+
+/* Dialogue: a box at the bottom with the speaker's picture standing on its left end. */
+.dialogue { justify-content: flex-end; padding-bottom: 44px; background-color: rgba(0, 0, 0, 0); }
+.dialogue__stack { width: 1100px; max-width: 94%; padding-top: 206px; }
+.dialogue__box { align-self: stretch; max-width: 100%; max-height: none; padding: 26px 44px 28px; }
+
+.dialogue__frame {
+    position: absolute;
+    left: 36px;
+    top: 0;
+    width: 220px;
+    height: 220px;
+    padding: 12px;
+    background-color: var(--paper);
+    border-color: var(--ink);
+    border-width: 3px;
+    border-bottom-width: 6px;
+    border-radius: 36px;
+}
+
+.dialogue__portrait {
+    flex-grow: 1;
+    background-color: var(--foam);
+    border-radius: 24px;
+    background-image: url("Icons/Cat.png");
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.dialogue__name {
+    align-self: stretch;
+    font-size: 32px;
+    color: var(--sea);
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+}
+
+.dialogue__text {
+    align-self: stretch;
+    min-height: 76px;
+    margin: 8px 0 14px;
+    font-size: 28px;
+    white-space: normal;
+    -unity-text-align: upper-left;
+}
+
+.dialogue__choices { align-self: stretch; flex-shrink: 0; }
+
+.button.dialogue__choice {
+    align-self: stretch;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 62px;
+    margin-top: 10px;
+    padding: 8px 20px 8px 10px;
+}
+
+.dialogue__letter {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    margin-right: 16px;
+    font-size: 24px;
+    color: var(--ink);
+    background-color: var(--gold);
+    border-radius: 21px;
+}
+
+.dialogue__choice-text {
+    flex-grow: 1;
+    flex-basis: 0;
+    font-size: 25px;
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+
+.dialogue__hint { align-self: flex-end; margin-top: 4px; }
 
 /* Tank wheel: a circle of facts on the crosshair, with choices around it while the button is held. */
 .wheel {

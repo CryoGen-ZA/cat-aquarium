@@ -7,7 +7,7 @@ namespace CatQuarium.Shop.Cleaning
     /// One machine's picture of a patch of dirt, which can be aimed at and swept.
     public class DirtSpot : MonoBehaviour, IInteractable
     {
-        private const string SweepPrompt = "Hold E: sweep";
+        private const string SweepPrompt = "Hold {Interact}: sweep";
         private const string NoBroomPrompt = "Needs a broom";
         private const string FullPrompt = "Dustpan full: empty it in the dustbin";
         // What is left of it just before it goes.

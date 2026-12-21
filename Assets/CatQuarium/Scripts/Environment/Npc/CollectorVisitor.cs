@@ -1,4 +1,5 @@
 using CatQuarium.Aquatics.Fishing;
+using CatQuarium.Core.Dialogue;
 using CatQuarium.Environment.Day;
 using CatQuarium.Player.Interaction;
 using CatQuarium.Shop.Building;
@@ -15,11 +16,13 @@ namespace CatQuarium.Environment.Npc
     /// Accepting their request sends them off; on the day it is due they come back and wait for the fish until the day
     /// ends. The host moves them (the agent is off elsewhere); the request itself lives in <see cref="FishRequestLedger"/>.
     /// </summary>
-    public class CollectorVisitor : NetworkBehaviour, IInteractable
+    public class CollectorVisitor : NetworkBehaviour, IInteractable, IDialogueHost
     {
         private const float SampleDistance = 3f;
         private const float Arrived = 0.6f;
         private const float WaitFrom = 0.6f;
+        private const string AcceptEvent = "Accept";
+        private const string HandOverEvent = "HandOver";
 
         [SerializeField] private NavMeshAgent agent;
         [SerializeField] private BuildCatalogSO catalog;
@@ -32,6 +35,7 @@ namespace CatQuarium.Environment.Npc
         private float _waited;
         private bool _leaving;
         private string _prompt;
+        private DialogueSO _talking;
 
         public FishRequestSO Config => Ledger.Config;
         public FishSO Species => Ledger.Species;
@@ -39,7 +43,15 @@ namespace CatQuarium.Environment.Npc
         public int Today => Ledger.Today;
         public bool CanBeFilled => Ledger.CanBeFilled;
         public bool Accepted => Ledger.Accepted;
+
+        /// Turns false when what they want changes under the conversation, such as another player accepting.
+        public bool CanTalk => this != null && IsSpawned && CurrentDialogue == _talking;
+
         public int RewardFor(FishCatch fishCatch) => Ledger.RewardFor(fishCatch);
+
+        private DialogueSO CurrentDialogue => !CanBeFilled ? Config.NothingNeeded
+            : !Accepted ? Config.Offer
+            : Today < DueDay ? Config.Waiting : Config.Due;
 
         private FishRequestLedger Ledger => _ledger != null ? _ledger : _ledger = FindAnyObjectByType<FishRequestLedger>();
 
@@ -72,8 +84,8 @@ namespace CatQuarium.Environment.Npc
             if (_prompt == null)
             {
                 _prompt = Ledger.HasRequest
-                    ? $"E: talk to {Config.NpcName} (wants a {Species.DisplayName})"
-                    : $"E: talk to {Config.NpcName}";
+                    ? $"{{Interact}}: talk to {Config.NpcName} (wants a {Species.DisplayName})"
+                    : $"{{Interact}}: talk to {Config.NpcName}";
             }
 
             return _prompt;
@@ -82,7 +94,37 @@ namespace CatQuarium.Environment.Npc
         public void Interact(PlayerInteractor who)
         {
             _prompt = null;
-            who.GetComponent<RequestPanel>().Open(this);
+            _talking = CurrentDialogue;
+            who.GetComponent<DialoguePanel>().Open(_talking, this);
+        }
+
+        public string Resolve(string token)
+        {
+            switch (token)
+            {
+                case "species": return Species != null ? Species.DisplayName : null;
+                case "days": return Config.DeadlineDays == 1 ? "1 day" : $"{Config.DeadlineDays} days";
+                // An offer's days count from when it is accepted.
+                case "dueDay": return (Accepted ? DueDay : Today + Config.DeadlineDays).ToString();
+                case "multiplier": return Config.RewardMultiplier.ToString("0.#");
+                default: return null;
+            }
+        }
+
+        public void OnDialogueEvent(string eventName, PlayerInteractor who)
+        {
+            switch (eventName)
+            {
+                case AcceptEvent:
+                    RequestAccept();
+                    break;
+                case HandOverEvent:
+                    who.GetComponent<RequestPanel>().Open(this);
+                    break;
+                default:
+                    Debug.LogWarning($"{name}: nothing acts on the dialogue event \"{eventName}\".", this);
+                    break;
+            }
         }
 
         /// Asks the host to take the request on for the sender; the collector then leaves until it is due.

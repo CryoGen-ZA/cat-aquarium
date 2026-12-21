@@ -230,9 +230,9 @@ namespace CatQuarium.Shop.Stock
                 label.Text = text;
             }
 
-            _prompt = IsParcel ? $"E: pick up the parcel for {Destination}"
-                : product == null ? "E: pick up empty crate"
-                : $"E: pick up {product.DisplayName} crate ({Contents.Count})";
+            _prompt = IsParcel ? $"{{Interact}}: pick up the parcel for {Destination}"
+                : product == null ? "{Interact}: pick up empty crate"
+                : $"{{Interact}}: pick up {product.DisplayName} crate ({Contents.Count})";
             MaterialPropertyBlock properties = new MaterialPropertyBlock();
             properties.SetColor(BaseColour, IsParcel ? ParcelColour : product == null ? EmptyColour : product.Colour);
             band.SetPropertyBlock(properties);

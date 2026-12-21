@@ -26,7 +26,7 @@ namespace CatQuarium.Shop.Deliveries
 
         public string GetPrompt(PlayerInteractor who)
         {
-            return "E: delivery jobs";
+            return "{Interact}: delivery jobs";
         }
 
         public void Interact(PlayerInteractor who)

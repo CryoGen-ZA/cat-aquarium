@@ -1,3 +1,4 @@
+using CatQuarium.Core.Dialogue;
 using UnityEngine;
 
 namespace CatQuarium.Environment.Npc
@@ -6,21 +7,18 @@ namespace CatQuarium.Environment.Npc
     [CreateAssetMenu(menuName = "Cat-Quarium/Shop NPC", fileName = "ShopNpc")]
     public class ShopNpcSO : ScriptableObject
     {
-        [SerializeField] private string npcName = "Shopkeeper";
-        [Tooltip("What they do, shown under their name.")]
-        [SerializeField] private string role = "Shopkeeper";
-        [Tooltip("What they say in turn each time you talk to them.")]
-        [SerializeField, TextArea] private string[] lines = { "Welcome!" };
+        [SerializeField] private DialogueCharacterSO character;
+        [Tooltip("The conversation held each time a player talks to them.")]
+        [SerializeField] private DialogueSO dialogue;
 
-        public string NpcName => npcName;
-        public string Role => role;
-        public string[] Lines => lines;
+        public DialogueCharacterSO Character => character;
+        public DialogueSO Dialogue => dialogue;
 
         private void OnValidate()
         {
-            if (string.IsNullOrWhiteSpace(npcName) || lines == null || lines.Length == 0)
+            if (character == null || dialogue == null)
             {
-                Debug.LogError($"{name}: a shop NPC needs a name and at least one line.", this);
+                Debug.LogError($"{name}: a shop NPC needs its character and a dialogue.", this);
             }
         }
     }

@@ -273,8 +273,8 @@ namespace CatQuarium.Shop.Stock
             _shown = state;
             if (Held.IsParcel)
             {
-                hint.Text = $"Carrying a parcel for {Held.Destination}   E: put down\n"
-                    + (bike ? "E: load it on the bicycle" : "Aim at a bicycle to load it on the back seat");
+                hint.Text = $"Carrying a parcel for {Held.Destination}   {{Interact}}: put down\n"
+                    + (bike ? "{Interact}: load it on the bicycle" : "Aim at a bicycle to load it on the back seat");
                 return;
             }
 
@@ -284,27 +284,28 @@ namespace CatQuarium.Shop.Stock
             if (bin)
             {
                 hint.Text = crate.IsEmpty
-                    ? $"{carrying}   E: throw away"
+                    ? $"{carrying}   {{Interact}}: throw away"
                     : $"{carrying}\nOnly empty crates go in the bin";
             }
             else if (shelf == null)
             {
-                hint.Text = carrying + "   E: put down\nAim at a product shelf to "
+                hint.Text = carrying + "   {Interact}: put down\nAim at a product shelf to "
                     + (crate.IsEmpty ? "take items back" : "unload");
             }
             else if (!shelved.IsEmpty && !crate.IsEmpty && shelved.Product != crate.Product)
             {
-                hint.Text = $"{carrying}   E: put down\nThis spot holds {products.Products[shelved.Product].DisplayName}";
+                hint.Text = $"{carrying}   {{Interact}}: put down\n"
+                    + $"This spot holds {products.Products[shelved.Product].DisplayName}";
             }
             else if (crate.IsEmpty && shelved.IsEmpty)
             {
-                hint.Text = $"{carrying}   E: put down\nThis spot is empty";
+                hint.Text = $"{carrying}   {{Interact}}: put down\nThis spot is empty";
             }
             else
             {
                 ProductSO product = crate.IsEmpty ? products.Products[shelved.Product] : Held.Product;
                 hint.Text = $"{carrying}\nSpot {shelved.Count}/{product.PerSpot}"
-                    + "   Hold click: stock   Hold right click: take back   E: put down";
+                    + "   Hold {place}: stock   Hold {cancel}: take back   {Interact}: put down";
             }
         }
     }

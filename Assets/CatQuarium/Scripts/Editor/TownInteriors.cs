@@ -20,26 +20,19 @@ public static partial class TownBuilder
 
     struct Theme
     {
-        public string building, npc, role;
+        public string building, npc;
         public string floor, accent, goods1, goods2;
         public bool tables;
-        public string[] lines;
     }
 
     static readonly Theme[] Themes =
     {
-        new Theme { building = "Hardware", npc = "Gruff Gus", role = "Hardware cat", floor = "Stone", accent = "Roof", goods1 = "AwningGreen", goods2 = "Trim",
-            lines = new[] { "Nails, hinges, buckets. Nothing here swims, mind you.", "A sturdy bucket keeps fish fresh. Or so they tell me.", "Fixing a tank? Come back when it is fixed, I will sell you the sealant." } },
-        new Theme { building = "Cafe", npc = "Latte Lou", role = "Barista cat", floor = "Wood", accent = "Counter", goods1 = "AwningRed", goods2 = "Trim", tables = true,
-            lines = new[] { "One milk, no fish. House rule.", "The tuna toastie is on the board. The board is empty. It always is.", "Tired? A good fisher runs on warm milk." } },
-        new Theme { building = "Books", npc = "Page", role = "Bookseller", floor = "Wood", accent = "Counter", goods1 = "AwningBlue", goods2 = "AwningRed",
-            lines = new[] { "Shh. Well, quietly. Welcome to the bookshop.", "Fifty guides to fishing. Forty-nine are wrong.", "Rare fish like calm water, the old books say." } },
-        new Theme { building = "Florist", npc = "Petal", role = "Florist cat", floor = "Stone", accent = "Counter", goods1 = "Leaves", goods2 = "AwningRed",
-            lines = new[] { "Fresh cut this morning. The cacti too, somehow.", "A plant in the shop brings customers in, you know.", "Mind the ferns. They bite." } },
-        new Theme { building = "Toys", npc = "Bobbin", role = "Toymaker", floor = "Wood", accent = "Counter", goods1 = "AwningRed", goods2 = "AwningBlue",
-            lines = new[] { "Wind it up and it swims! Mostly in circles.", "Every kitten asks for a fish that squeaks.", "Look all you like. Pounce on nothing." } },
-        new Theme { building = "Pawn Shop", npc = "Slick Nick", role = "Pawnbroker", floor = "Stone", accent = "Roof", goods1 = "Trim", goods2 = "AwningBlue",
-            lines = new[] { "Everything here has a story. Most of them are lies.", "I buy, I sell. I do not buy fish. Too smelly.", "Ever lose a rod? Somebody always sells it back to me." } },
+        new Theme { building = "Hardware", npc = "Gruff Gus", floor = "Stone", accent = "Roof", goods1 = "AwningGreen", goods2 = "Trim" },
+        new Theme { building = "Cafe", npc = "Latte Lou", floor = "Wood", accent = "Counter", goods1 = "AwningRed", goods2 = "Trim", tables = true },
+        new Theme { building = "Books", npc = "Page", floor = "Wood", accent = "Counter", goods1 = "AwningBlue", goods2 = "AwningRed" },
+        new Theme { building = "Florist", npc = "Petal", floor = "Stone", accent = "Counter", goods1 = "Leaves", goods2 = "AwningRed" },
+        new Theme { building = "Toys", npc = "Bobbin", floor = "Wood", accent = "Counter", goods1 = "AwningRed", goods2 = "AwningBlue" },
+        new Theme { building = "Pawn Shop", npc = "Slick Nick", floor = "Stone", accent = "Roof", goods1 = "Trim", goods2 = "AwningBlue" },
     };
 
     [MenuItem("Cat-Quarium/Build Shop Interiors")]
@@ -216,15 +209,9 @@ public static partial class TownBuilder
 
     static void MakeNpc(Theme th, Transform room, Vector3 localPos)
     {
-        Directory.CreateAssetFolder();
-        var cfg = AssetDatabase.LoadAssetAtPath<ShopNpcSO>(NpcDir + th.building + ".asset");
-        if (cfg == null) { cfg = ScriptableObject.CreateInstance<ShopNpcSO>(); AssetDatabase.CreateAsset(cfg, NpcDir + th.building + ".asset"); }
-        var so = new SerializedObject(cfg);
-        so.FindProperty("npcName").stringValue = th.npc;
-        so.FindProperty("role").stringValue = th.role;
-        var arr = so.FindProperty("lines"); arr.arraySize = th.lines.Length;
-        for (int i = 0; i < th.lines.Length; i++) arr.GetArrayElementAtIndex(i).stringValue = th.lines[i];
-        so.ApplyModifiedPropertiesWithoutUndo();
+        string configPath = NpcDir + th.building + ".asset";
+        var cfg = AssetDatabase.LoadAssetAtPath<ShopNpcSO>(configPath);
+        if (cfg == null) Debug.LogError($"{th.building}: create its shop NPC config at {configPath}, then assign it to {th.npc}.");
 
         var townNpc = Object.FindAnyObjectByType<TownNpc>();
         var go = new GameObject(th.npc);
@@ -252,15 +239,6 @@ public static partial class TownBuilder
         }
         foreach (var r in body.GetComponentsInChildren<Renderer>())
             if (r.sharedMaterial.name == "NpcFur") r.sharedMaterial = fur;
-    }
-
-    static class Directory
-    {
-        public static void CreateAssetFolder()
-        {
-            string p = "Assets/CatQuarium/Content/Environment/Npc/Config/Shops";
-            if (!AssetDatabase.IsValidFolder(p)) AssetDatabase.CreateFolder("Assets/CatQuarium/Content/Environment/Npc/Config", "Shops");
-        }
     }
 }
 }

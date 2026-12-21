@@ -18,8 +18,8 @@ namespace CatQuarium.Player.Equipment
 
         private void Awake()
         {
-            _recallPrompt = $"E: recall {rack.ItemAt(index).DisplayName}";
-            _hangPrompt = $"E: put back {rack.ItemAt(index).DisplayName}";
+            _recallPrompt = $"{{Interact}}: recall {rack.ItemAt(index).DisplayName}";
+            _hangPrompt = $"{{Interact}}: put back {rack.ItemAt(index).DisplayName}";
         }
 
         public string GetPrompt(PlayerInteractor who)

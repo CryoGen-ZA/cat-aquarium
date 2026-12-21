@@ -38,6 +38,25 @@ namespace CatQuarium.Tests.EditMode
             Assert.IsTrue(prompt.ClassListContains("hidden"));
         }
 
+        [Test]
+        public void TheDialogueBoxHasAPortraitAndLetteredChoices()
+        {
+            var hud = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Content + "Core/UI/Hud.uxml").CloneTree();
+            var panel = hud.Q("dialoguePanel");
+            Assert.IsTrue(panel.ClassListContains("hidden"));
+            foreach (string part in new[] { "dialoguePortrait", "dialogueName", "dialogueText", "dialogueChoices", "dialogueHint" })
+            {
+                Assert.IsNotNull(panel.Q(part), part);
+            }
+
+            foreach (string letter in new[] { "A", "B", "C" })
+            {
+                var choice = panel.Q<Button>("dialogueChoice" + letter);
+                Assert.AreEqual(letter, choice.Q<Label>(className: "dialogue__letter").text);
+                Assert.IsNotNull(choice.Q<Label>(className: "dialogue__choice-text"));
+            }
+        }
+
         [TestCase("FishingRod")]
         [TestCase("Mop")]
         public void HotbarToolsHaveSprites(string asset)

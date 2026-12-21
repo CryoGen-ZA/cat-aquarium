@@ -60,8 +60,9 @@ and they come back on the deadline day to pay a large reward; see [fishing](fish
 
 Each of the six other shops is a room you can walk into through its front door (1.3 m wide). Inside are a floor, a ceiling at
 4.5 m, shelves down both sides, a counter and one **shopkeeper** (Gruff Gus at the Hardware, Latte Lou at the Cafe, Page at the
-Books, Petal at the Florist, Bobbin at the Toys, Slick Nick at the Pawn Shop). Press **E** to talk to them: they say their lines
-in turn (`ShopNpc`, lines in `Content/Environment/Npc/Config/Shops/`). Shopkeepers stand still, keep no state and need no network object.
+Books, Petal at the Florist, Bobbin at the Toys, Slick Nick at the Pawn Shop). Press **E** to talk to them: they greet you and
+answer what you ask (`ShopNpc`, settings in `Content/Environment/Npc/Config/Shops/`, [dialogues](../development.md#writing-dialogues) in
+`Content/Environment/Npc/Dialogues/`). Shopkeepers stand still, keep no state and need no network object.
 
 Each interior sits inside the old block, so the footprints are unchanged. Walls, the doorway and the furniture have their
 own colliders (under `Interior/InteriorColliders`); the interior is marked not walkable for the NavMesh, so townsfolk and

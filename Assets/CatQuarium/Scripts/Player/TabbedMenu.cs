@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.UIElements;
 
 namespace CatQuarium.Player
@@ -14,6 +15,8 @@ namespace CatQuarium.Player
         private TabView _tabs;
         // Kept while the menu is closed, so it can reopen where it was left.
         private int _tab;
+        // What opened the screen, until it is let go.
+        private ButtonControl _opener;
 
         protected int CurrentTab => _tab;
 
@@ -31,6 +34,7 @@ namespace CatQuarium.Player
         {
             _tabs = Panel.Q<TabView>(TabViewName);
             SetUpTabs(_tabs);
+            Panel.RegisterCallback<NavigationMoveEvent>(IgnoreOpener, TrickleDown.TrickleDown);
             _tabs.activeTabChanged += OnTabChanged;
             toggle.action.Enable();
             previousTab.action.Enable();
@@ -44,6 +48,7 @@ namespace CatQuarium.Player
         protected virtual void OnDisable()
         {
             _tabs.activeTabChanged -= OnTabChanged;
+            Panel?.UnregisterCallback<NavigationMoveEvent>(IgnoreOpener, TrickleDown.TrickleDown);
             toggle.action.performed -= OnToggle;
             previousTab.action.performed -= OnPreviousTab;
             nextTab.action.performed -= OnNextTab;
@@ -62,16 +67,35 @@ namespace CatQuarium.Player
         {
             if (IsOpen)
             {
+                // On an open screen the d-pad moves the selection.
+                if (context.control.parent is DpadControl) return;
+
                 Close();
             }
             else if (CanOpen && TryOpen())
             {
+                _opener = context.control as ButtonControl;
                 int tab = OpeningTab;
                 OnOpened();
                 _tab = tab;
                 _tabs.selectedTabIndex = tab;
                 OnTabShown(tab);
             }
+        }
+
+        // A press of the d-pad that opens the screen must not also move the selection on it.
+        private void IgnoreOpener(NavigationMoveEvent e)
+        {
+            if (_opener == null) return;
+
+            if (!_opener.isPressed)
+            {
+                _opener = null;
+                return;
+            }
+
+            e.StopPropagation();
+            ((VisualElement)e.target).focusController.IgnoreEvent(e);
         }
 
         private void OnPreviousTab(InputAction.CallbackContext context)
