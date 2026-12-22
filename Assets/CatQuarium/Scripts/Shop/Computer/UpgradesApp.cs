@@ -5,12 +5,11 @@ using UnityEngine.UIElements;
 
 namespace CatQuarium.Shop.Computer
 {
-    /// The skill tree app: a tab of upgrades for the business and one for the player, each track a row of tiers.
+    /// The skill tree app: the upgrades the business owns, each track a row of tiers.
     internal class UpgradesApp
     {
         private class Node
         {
-            public UpgradeHolder Holder;
             public UpgradeTrack Track;
             public int Tier;
             public Button Button;
@@ -19,14 +18,13 @@ namespace CatQuarium.Shop.Computer
         private static readonly string[] States = { "node--owned", "node--available", "node--poor", "node--locked" };
 
         private readonly VisualElement _root;
-        private readonly TabView _tabs = new TabView();
+        private readonly VisualElement _tracks = new VisualElement();
         private readonly Label _name = new Label();
         private readonly Label _cost = new Label();
         private readonly Label _description = new Label();
         private readonly Button _buy = new Button();
         private readonly List<Node> _nodes = new List<Node>();
 
-        private PlayerUpgrades _personal;
         private BusinessUpgrades _business;
         private BusinessAccount _account;
         private Node _selected;
@@ -36,9 +34,8 @@ namespace CatQuarium.Shop.Computer
             _root = root;
             root.Clear();
             root.AddToClassList("upgrades");
-            _tabs.AddToClassList("tree-tabs");
-            root.Add(_tabs);
-            _tabs.activeTabChanged += (_, tab) => Select(tab?.userData as Node);
+            _tracks.AddToClassList("tree");
+            root.Add(_tracks);
 
             VisualElement detail = new VisualElement();
             detail.AddToClassList("tree-detail");
@@ -59,41 +56,32 @@ namespace CatQuarium.Shop.Computer
             root.Add(detail);
         }
 
-        internal void Bind(PlayerUpgrades personal, BusinessUpgrades business, BusinessAccount account)
+        internal void Bind(BusinessUpgrades business, BusinessAccount account)
         {
             Unbind();
-            _personal = personal;
             _business = business;
             _account = account;
-            _personal.Changed += Refresh;
             _business.Changed += Refresh;
 
-            _tabs.Clear();
+            _tracks.Clear();
             _nodes.Clear();
-            AddTab("Business", business);
-            AddTab("Personal", personal);
+            AddTracks();
             Select(_nodes.Count > 0 ? _nodes[0] : null);
         }
 
         internal void Unbind()
         {
-            if (_personal != null)
-            {
-                _personal.Changed -= Refresh;
-            }
-
             if (_business != null)
             {
                 _business.Changed -= Refresh;
             }
 
-            _personal = null;
             _business = null;
         }
 
         internal void Refresh()
         {
-            if (_personal == null || _account == null) return;
+            if (_business == null || _account == null) return;
 
             foreach (Node node in _nodes)
             {
@@ -110,17 +98,11 @@ namespace CatQuarium.Shop.Computer
             ShowDetail();
         }
 
-        private void AddTab(string title, UpgradeHolder holder)
+        private void AddTracks()
         {
-            Tab tab = new Tab(title);
-            VisualElement tracks = new VisualElement();
-            tracks.AddToClassList("tree");
-            tab.Add(tracks);
-            _tabs.Add(tab);
-
-            foreach (UpgradeTrack track in holder.Catalog.Tracks)
+            foreach (UpgradeTrack track in _business.Catalog.Tracks)
             {
-                if (track.Scope != holder.Scope) continue;
+                if (track.Scope != _business.Scope) continue;
 
                 VisualElement row = new VisualElement();
                 row.AddToClassList("tree-track");
@@ -138,23 +120,22 @@ namespace CatQuarium.Shop.Computer
 
                     Node node = new Node
                     {
-                        Holder = holder, Track = track, Tier = i + 1,
+                        Track = track, Tier = i + 1,
                         Button = new Button { text = (i + 1).ToString(), tooltip = track.Tiers[i].Name }
                     };
                     node.Button.AddToClassList("node");
                     node.Button.clicked += () => Select(node);
                     row.Add(node.Button);
                     _nodes.Add(node);
-                    tab.userData ??= node;
                 }
 
-                tracks.Add(row);
+                _tracks.Add(row);
             }
         }
 
         private string Refusal(Node node)
         {
-            return UpgradeCatalogSO.Refusal(node.Holder.Level(node.Track.Kind), node.Tier,
+            return UpgradeCatalogSO.Refusal(_business.Level(node.Track.Kind), node.Tier,
                 node.Track.Tiers[node.Tier - 1].Price, _account.Balance);
         }
 
@@ -186,14 +167,7 @@ namespace CatQuarium.Shop.Computer
         {
             if (_selected == null || Refusal(_selected) != null) return;
 
-            if (_selected.Holder == _business)
-            {
-                _business.RequestBuy(_selected.Track.Kind, _selected.Tier);
-            }
-            else
-            {
-                _personal.RequestBuy(_selected.Track.Kind, _selected.Tier);
-            }
+            _business.RequestBuy(_selected.Track.Kind, _selected.Tier);
         }
     }
 }

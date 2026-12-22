@@ -455,7 +455,7 @@ MonoBehaviour:
     - rid: 872307934085251323
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
-        m_Value: Ever lose a rod? Somebody always sells it back to me.
+        m_Value: On display, next to the shoes and the bicycle. Don't ask who had them first.
     - rid: 872307934085251324
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:

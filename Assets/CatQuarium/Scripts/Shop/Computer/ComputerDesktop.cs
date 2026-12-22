@@ -127,7 +127,7 @@ namespace CatQuarium.Shop.Computer
         }
 
         /// Shows the desktop to the local player, who sees it through <paramref name="viewer"/>.
-        public void Open(Camera viewer, PlayerCarrier carrier, PlayerUpgrades upgrades)
+        public void Open(Camera viewer, PlayerCarrier carrier)
         {
             _viewer = viewer;
             _account = FindAnyObjectByType<BusinessAccount>();
@@ -135,7 +135,7 @@ namespace CatQuarium.Shop.Computer
             _shownBalance = -1;
             _shownDay = 0;
             _stock.Bind(carrier, _account);
-            _upgrades.Bind(upgrades, BusinessUpgrades.Instance, _account);
+            _upgrades.Bind(BusinessUpgrades.Instance, _account);
             _bills.Bind(_account.GetComponent<ShopBills>(), BusinessUpgrades.Instance);
             StopWatchingHiring();
             _hiring = _account.GetComponent<ShopHiring>();

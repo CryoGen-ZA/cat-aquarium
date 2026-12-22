@@ -1,7 +1,6 @@
 using CatQuarium.Player.Interaction;
 using CatQuarium.Player;
 using CatQuarium.Shop.Stock;
-using CatQuarium.Shop.Upgrades;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -18,7 +17,6 @@ namespace CatQuarium.Shop.Computer
 
         [SerializeField] private Camera view;
         [SerializeField] private PlayerCarrier carrier;
-        [SerializeField] private PlayerUpgrades upgrades;
         [SerializeField] private float glideSeconds = 0.35f;
         [Tooltip("Share of the view's height the monitor fills.")]
         [SerializeField, Range(0.3f, 1f)] private float fill = 0.88f;
@@ -64,7 +62,7 @@ namespace CatQuarium.Shop.Computer
             _pointer.Reset(0.5f, 0.5f);
             _glide.Begin();
             CoverHud(true);
-            terminal.Desktop.Open(view, carrier, upgrades);
+            terminal.Desktop.Open(view, carrier);
             return true;
         }
 

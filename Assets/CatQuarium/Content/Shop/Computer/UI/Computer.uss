@@ -128,37 +128,10 @@ Label { margin: 0; padding: 0; white-space: normal; }
 /* Upgrades */
 .upgrades { flex-direction: row; }
 
-.tree-tabs {
-    flex-grow: 1;
-    margin-right: 22px;
-    flex-basis: 0;
-}
-
-.tree-tabs .unity-tab__header {
-    padding: 9px 38px;
-    border-radius: 30px;
-    border-width: 0;
-    background-color: var(--cream);
-}
-
-.tree-tabs .unity-tab__header:checked {
-    background-color: var(--teal);
-}
-
-.tree-tabs .unity-tab__header:checked .unity-tab__header-label {
-    color: var(--cream);
-}
-
-.tree-tabs .unity-tab__header-label {
-    color: var(--ink);
-    font-size: 24px;
-}
-
-.tree-tabs .unity-tab__header-underline {
-    display: none;
-}
-
 .tree {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: 22px;
     padding-top: 24px;
 }
 

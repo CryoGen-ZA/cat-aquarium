@@ -3,10 +3,12 @@ using System.Linq;
 using CatQuarium.Aquatics.Fishing;
 using CatQuarium.Core.Items;
 using CatQuarium.Core.Save;
+using CatQuarium.Shop.Economy;
 using CatQuarium.Shop.Stock;
 using CatQuarium.Shop.Upgrades;
 using CatQuarium.Editor;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace CatQuarium.Tests.EditMode
@@ -34,6 +36,32 @@ namespace CatQuarium.Tests.EditMode
             Assert.AreEqual("Owned", UpgradeCatalogSO.Refusal(1, 1, 100, 100));
             Assert.AreEqual("Locked", UpgradeCatalogSO.Refusal(0, 2, 100, 100));
             Assert.AreEqual("Not enough Fins", UpgradeCatalogSO.Refusal(0, 1, 101, 100));
+        }
+
+        [Test]
+        public void ADisplayOffersTheNextTierUntilNoneAreLeft()
+        {
+            UpgradeTrack bucket = _catalog.Find(UpgradeKind.Bucket);
+            UpgradeTier first = bucket.Tiers[0];
+            UpgradeTier second = bucket.Tiers[1];
+
+            Assert.AreEqual($"{{Interact}}: buy {first.Name} for {Money.Format(first.Price)}\n{first.Description}",
+                UpgradeDisplay.Prompt(bucket, 0, first.Price));
+            StringAssert.Contains(second.Name, UpgradeDisplay.Prompt(bucket, 1, second.Price));
+            StringAssert.Contains("Not enough Fins", UpgradeDisplay.Prompt(bucket, 1, second.Price - 1));
+            StringAssert.DoesNotContain("{Interact}", UpgradeDisplay.Prompt(bucket, 1, second.Price - 1));
+            Assert.AreEqual("Bucket: sold out", UpgradeDisplay.Prompt(bucket, 3, int.MaxValue));
+        }
+
+        [Test]
+        public void ThePawnShopSellsEveryPersonalUpgradeOnce()
+        {
+            GameObject shop = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/CatQuarium/Content/Environment/World/Buildings/PFB_Pawn Shop.prefab");
+
+            CollectionAssert.AreEquivalent(
+                _catalog.Tracks.Where(track => track.Scope == UpgradeScope.Personal).Select(track => track.Kind),
+                shop.GetComponentsInChildren<UpgradeDisplay>(true).Select(display => display.Kind));
         }
 
         [Test]
